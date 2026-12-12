@@ -1,0 +1,19 @@
+[package]
+name = "playvice"
+version = "1.2.0"
+edition = "2024"
+description = "One launcher for the title's compatibility layers (LarpCity and Leila), on Linux through Proton and on Windows"
+license = "GPL-3.0-or-later"
+publish = false
+
+# Its own workspace: not part of the root Cargo.toml (the repository's own tool, xtask), so this builds on its own.
+[workspace]
+
+[dependencies]
+eframe = { version = "=0.37.0", default-features = false, features = ["default_fonts", "glow", "x11", "wayland"] }
+rfd = "=0.17.2"
+flate2 = "=1.1.11"
+
+[profile.release]
+opt-level = 2
+strip = true

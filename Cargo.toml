@@ -1,0 +1,25 @@
+# The repository's own tool (cargo xtask: the asset check and the git hook). PlayVice itself is launcher/, a
+# workspace of its own.
+[workspace]
+resolver = "3"
+members = ["xtask"]
+exclude = ["launcher"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.89"
+license = "GPL-3.0-or-later"
+publish = false
+
+[workspace.dependencies]
+anyhow = "1.0.104"
+clap = { version = "4.6.9", features = ["derive"] }
+walkdir = "2.5.1"
+
+[workspace.lints.rust]
+unsafe_op_in_unsafe_fn = "deny"
+unused_must_use = "deny"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }

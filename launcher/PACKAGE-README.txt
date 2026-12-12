@@ -1,0 +1,184 @@
+PlayVice
+========
+
+One launcher for LarpCity, the title's compatibility layer: its release v1.3.0 and, where it
+was put, a release candidate; Leila, which is larp with Leila's patches; and Vodka, a fork of larp for NVIDIA cards. v1.3.0 does not come ready-made: it is built from larp's source on your PC
+the first time you press Play on it. No game files are in here: you need your own copy
+of the game (the folder with game_scarlett_master.exe).
+
+Start it
+--------
+Windows: double-click PlayVice.exe. Windows may warn that it does not know the program ("More info", then
+         "Run anyway"). The layers need Microsoft's Visual C++ Redistributable (x64); most gaming PCs have
+         it, and PlayVice says so when it is missing: https://aka.ms/vc14/vc_redist.x64.exe
+Linux:   double-click PlayVice (or run ./PlayVice). It needs Steam with Proton Experimental installed
+         (Steam, Library, Tools, "Proton Experimental") and a Linux from 2022 or later (glibc 2.35:
+         Ubuntu 22.04, Mint 21, Fedora 36, Debian 12 or newer, or Arch).
+
+The first time, press GAME FOLDER and pick the folder of your game. Then press Play.
+PlayVice sees your system and graphics card (NVIDIA or AMD) by itself and starts larp the way its own
+scripts do.
+
+PlayVice.exe needs nothing beside it. Started alone (from the desktop or a downloads folder) it keeps what
+it builds and your saves in a folder of your own: %LOCALAPPDATA%\PlayVice on Windows,
+~/.local/share/PlayVice on Linux (Settings, About opens it).
+
+The window
+----------
+Play      the chosen card, the big button (the sun in the picture starts the game too), and the quick
+          settings (console, upscaler, frame generation, frame cap, Reflex, first person, FPS counter).
+Library   every card, with Play and Uninstall, the installs you already had, and the box for a fork of your own.
+Settings  larp's own settings (the ones of its F10 menu) as a page, the game folder, the controller's
+          button icons, this PC's cores and threads, your saves, and PlayVice's version.
+The graphics settings are locked while a game runs: use F10 in the game then.
+
+Frame rate: while a game runs, the bottom of the window shows the frame rate as the layer itself counts it.
+Settings, This PC shows what the last session came to. "FPS counter" shows the layer's own counter in the
+game (F9 switches it there). "Check this PC" lists what a start needs and what was found.
+The window moves (Settings, About, Motion switches that off); it stands still while you play.
+
+Cards that are not built yet
+---------------------------
+A card that says "BUILDS ON FIRST PLAY" is one whose program is not on this PC yet. Press Play and
+PlayVice downloads larp's source and builds it on your PC, once (a whole build, so it takes a while), then
+starts it. The scripts that do it are inside PlayVice. The build needs Git, Rust and, on Windows, Visual
+Studio's C++ Build Tools: when one is missing on Windows, a window opens that offers to install it (answer
+y there), builds, and closes when it is done. If it stops, do what it names and press Play again: it
+carries on where it was.
+
+Uninstall (Library) deletes a card's program and what its build left behind, so that the next Play builds
+it again from nothing. Your saves and settings stay.
+
+While you play
+--------------
+PlayVice's window closes a few seconds after the game starts and opens again when the game ends. To keep
+it open (Stop, the log, the frame rate): Settings, About, WHILE YOU PLAY. Closing the game's window
+(Alt+F4) ends the game; PlayVice notices and comes back. Only one PlayVice runs at a time: starting it
+again brings the window you have to the front. The upscaler, frame generation, Reflex and frame rate
+PlayVice picks for a new card can be changed in the game's own menu.
+
+Saves
+-----
+Every card keeps saves of its own. Settings, Saves has Export (a copy of the chosen card's saves and
+settings in a folder you pick), Import (the saves of such a folder, or of another LarpCity or Leila install:
+pick its data folder, wherever it is), Leila file (the leila-saves.zip that Leila's launcher exports under
+Settings, "Share and back up") and "Found on this PC": the other builds that have saves, with how far each
+one is. Before an import replaces anything, what the card had is kept in its save-backups folder.
+
+PlayVice keeps track of the newest save for you. A build that has no save yet starts with the furthest one
+on this PC. When you press Play on a build and another save is further, PlayVice asks first: USE, KEEP THIS
+ONE or ALWAYS THE NEWEST. Settings, Saves has the switch (ASK, ALWAYS, NEVER). The save that is clearly
+larger counts as the further one, and of two about as large the one with the higher save number. PlayVice
+looks in its own builds, in another PlayVice folder on this PC (an older one), in your LarpCity and Leila
+installs, in the save-backups folders and in a copy you put in PlayVice's data folder. A new
+build also gets a copy of the pipelines of the build you played before it, so less is compiled again; that
+copy can be 5 to 20 GB and is skipped when the drive has no room for it.
+
+Updates
+-------
+When this PlayVice has an update address (Settings, About shows it), each start looks there for a newer
+PlayVice, fetches it and checks it; it runs from the next start. Without one it stays as it is.
+
+New releases of LarpCity
+------------------------
+Each start asks larp's own site (git.larpcity.xyz/larpcity/larp) and its GitHub repository
+(github.com/larpcity/larp) for its release tags. A release or release
+candidate that came after the cards PlayVice has gets a card of its own in the Library, marked NEW FROM
+LARP, for your card's build (NVIDIA, AMD or Linux). It is built from its source on its first Play, like the
+others, and starts with a copy of your newest saves and settings. The cards you had stay. It needs Git on
+the PC; Settings, About says what the last look found.
+Such a release is built the way the newest one PlayVice knows is built. If larp's makers change how it is
+built, that build stops and says what it could not do, and a newer PlayVice is needed for it.
+
+Which drive it uses
+-------------------
+Everything PlayVice writes is on the drive PlayVice's folder is on, on Windows and Linux. Put that folder on
+the drive you want and nothing is built or kept on the system drive.
+- PlayVice's folder: the game programs it built, your saves and settings, the caches and the logs. It is
+  beside PlayVice.exe when you unpacked the zip, else %LOCALAPPDATA%\PlayVice (Linux: ~/.local/share/PlayVice).
+  Settings, Game, STORAGE, MOVE takes all of it to a folder you pick (PlayVice makes a folder PlayVice in it)
+  and starts PlayVice again there. Nothing is lost; on another drive the files are copied, compared, and
+  only then removed from the old place. USUAL moves them back. A one-line file root.txt stays in the first
+  place: it names the new one. On Linux the folder has to be on a Linux drive (ext4, btrfs, xfs).
+- The download folder: building a card downloads its source and compiles it, about 20 GB on Windows (25 on
+  Linux) with everything built. When PlayVice's folder is on the system drive this is
+  %LOCALAPPDATA%\play-build (Linux: ~/.cache/play-build); on any other drive it is play-build in PlayVice's
+  folder, and it moves with it. On Windows the Rust compiler a build needs, the packages it fetches and its
+  temporary files go there as well. CHANGE picks another folder (a folder play-build in it).
+- Old downloads: when earlier builds left a play-build folder on the system drive that nothing uses any
+  more, STORAGE shows it with its size and DELETE. No game, save or setting is in it.
+What PlayVice cannot place: Git, rustup itself and Visual Studio's Build Tools, which their own installers
+put on the system drive, and what earlier builds left in your user folder (.rustup, .cargo\registry).
+
+A game you already have (Windows)
+---------------------------------
+LarpCity or Leila that is on this PC already does not have to be built or set up again. PlayVice plays it
+where it stands: its program, its compiled pipelines, its saves and its settings stay in its own folder and
+nothing is copied. Its own launcher or scripts keep working beside PlayVice.
+- LarpCity: PlayVice looks for it at every start (the first folders of each drive, Games, your desktop,
+  downloads and documents) and puts it in the Library by itself. Somewhere else? Library, ADD A GAME YOU
+  ALREADY HAVE, and pick its folder (the one with bin\larp.exe in it). It
+  gets two cards, "LarpCity, your install". REMOVE on a card takes it out of PlayVice's list again; the folder
+  is not touched.
+- Leila with its own launcher is found by itself (in %LOCALAPPDATA%\Leila, or where its launcher put it; or
+  add its folder the same way). The Leila cards then use it: see Leila below.
+When PlayVice has no game folder yet it takes the one that install was last started with.
+
+Vodka
+-----
+The cards "Vodka ..., Series S" and "Series X" are Vodka (github.com/skuza-oss/vodka), a fork of larp for
+Windows and NVIDIA RTX cards. The first Play builds it from Vodka's source (a while, once). PlayVice starts
+it the way a LarpCity card starts, without Vodka's own launcher, with saves and settings of its own.
+Vodka is made for Windows. On Linux it runs under Proton: it started in a test (12 Dec 2026) and was not
+played yet. On Windows it is untried. The card stays at Vodka v0.6.3 until a newer PlayVice.
+
+Leila
+-----
+The cards "Leila ..., Series S" and "Series X" start Leila without Leila's launcher, the way a LarpCity card
+starts. Resolution, DLSS or FSR, frame generation and the frame cap are set in the game's own menu (F10), not
+in Leila's launcher.
+- Leila is installed on this PC already (Windows): Play starts it at once, with the pipelines, saves and
+  settings it has. Nothing is built.
+- It is not: the first Play builds it from Leila's source (a while, once). On Windows that needs Git, Rust,
+  Visual Studio's C++ Build Tools and Python 3; a window offers to install what is missing.
+- A new release of Leila or LarpCity: PlayVice finds it at a start. A new stable release is your choice: Play
+  asks once, says what can go wrong, and you pick UPDATE, NOT NOW or SKIP THIS RELEASE. Leila's is then built on
+  that Play; your pipelines, saves and settings stay, and when the build fails you keep playing the Leila you had.
+  LarpCity's gets a card of its own and the card you had stays.
+
+A fork of your own: in the Library, paste its address (https://...) in ADD A FORK OF YOUR OWN and press ADD. It gets a
+card there and is built on its first Play. It has to be built like a VIctory fork. On Linux its
+build runs in a closed box: the fork's code sees its own folder and the compilers, not your home folder,
+and has no network while it compiles. Windows has no such box.
+
+Cores and threads (THIS PC)
+---------------------------
+Settings, This PC shows the processor, memory and card PlayVice found. On AUTOMATIC it fits a
+start to them: a game gets every processor thread, a build takes every thread but two (and no more than
+one for every 3 GB of memory). LarpCity's stream budget is its own, unless cnf_stream_budget in data/play.cfg
+names one. On BY HAND you set how many cores a game gets, with every thread of each core or one, and
+how many threads a build takes. On Linux a game then sees only those processors; on Windows it is held to
+them. Whether fewer threads make the game faster or slower has not been measured.
+
+What a first start does
+-----------------------
+- larp translates and compiles the game's shaders on its first start, with a progress bar at the top: larp
+  says 10 to 30 minutes for v1.3.0, longer on older processors. It is not stuck. Later starts are quick.
+- On Linux a release candidate's card first copies the saves, settings and shader caches of the 1.3.0 card, once.
+
+Linux notes
+-----------
+- With bubblewrap installed, each game runs in a closed sandbox: no network, and no view of your home
+  folder except the game folder and this one. Untick "Closed sandbox" to run without it.
+- With gamescope installed, the game gets its own full-screen window (1920x1080).
+- Each card gets its own Proton prefix in data/<card>/prefix.
+
+Where things are
+----------------
+(in PlayVice's folder: beside the program, or the folder of your own named above)
+layers/<card>/   each card's program
+data/<card>/     saves, caches and settings of each card
+scripts/         the build scripts, written by PlayVice when it runs alone
+data/logs/       one log per start (the "Logs" button)
+data/own-forks.txt   the forks you added yourself
+SOURCES.txt      where each program comes from; licences/ the licences

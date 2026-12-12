@@ -1,0 +1,16 @@
+# The forks PlayVice builds from source the first time you press Play on them, one per line:
+#
+#   id | name | card | address | commit | program | note
+#
+#   card      nvidia, amd or any: the card maker the fork is made for; with /linux behind it (amd/linux) for Linux only
+#   address   what git downloads from (https)
+#   commit    the version that was built and checked here; "build-fork.sh --newest <id>" takes the fork's newest instead
+#   program   the Cargo package of the fork's program, when it is not found by itself
+#
+# Forks of your own go in data/own-forks.txt of your PlayVice folder, in the same form: the ADD A FORK box in PlayVice
+# (or "build-fork.sh <address>") writes that line for you.
+#
+# CNF larp's cards are not here: sources.txt names them and build-all.sh builds them.
+#
+# The list is empty since 9 Dec 2026: PlayVice is for CNF larp now, and the 28 forks that were listed here went with
+# the other non-CNF cards. A fork of your own can still be added.

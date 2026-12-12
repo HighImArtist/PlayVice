@@ -1,0 +1,78 @@
+# Where everything in a PlayVice package comes from. build-all.sh and build-all.ps1 read this file: key=value, one a line.
+# PlayVice's cards are LarpCity's, built from its source: git addresses (larp's own site first, then its GitHub
+# repository; the first that has the commit is used), the exact commit and the Cargo package of the
+# program. (The other forks PlayVice had, its list of more, and the card for larp v1.2.4 were taken out on 9 Dec 2026.)
+
+# larp v1.3.0 (LarpCity, 9 Dec 2026), built from its source (the part cnf-130, only when named): each of
+# its three builds from the commit its package names (BUILD.txt: branches release/linux-v1.3.0, release/v1.3.0 and
+# release/amd-v1.3.0; the tag v1.3.0 is the Windows NVIDIA one).
+cnf-130-linux.git=https://git.larpcity.xyz/larpcity/larp https://github.com/larpcity/larp
+cnf-130-linux.commit=9583b790ebb20a7156f4e5c223cc51347438efcb
+cnf-130-linux.package=larp
+cnf-130-nvidia.git=https://git.larpcity.xyz/larpcity/larp https://github.com/larpcity/larp
+cnf-130-nvidia.commit=f2d29fea48a920b608c2e750d25ebfe06e0288c2
+cnf-130-nvidia.package=larp
+cnf-130-amd.git=https://git.larpcity.xyz/larpcity/larp https://github.com/larpcity/larp
+cnf-130-amd.commit=5abf5e339654a07935ed4b27d3a696c1d3f61f0c
+cnf-130-amd.package=larp
+
+# LarpCity v1.3.1 release candidate 4 for Windows (10 Dec 2026), built from its source on Windows by the part
+# "cnf-131" of build-all.ps1: the commits its tags v1.3.1-rc.4 (NVIDIA) and v1.3.1-amd-rc.4 (AMD) name. (Its Linux /
+# Proton build, tag v1.3.1-linux-rc.4, is the downloaded card cnf-rc.)
+cnf-131-nvidia.git=https://git.larpcity.xyz/larpcity/larp https://github.com/larpcity/larp
+cnf-131-nvidia.commit=68ab8ca4225e43c7211ad1c96bd2a43694b760ef
+cnf-131-nvidia.package=larp
+cnf-131-amd.git=https://git.larpcity.xyz/larpcity/larp https://github.com/larpcity/larp
+cnf-131-amd.commit=2554c234e05ef6e748407c03727e47ebd8eebe6f
+cnf-131-amd.package=larp
+
+# Vodka v0.6.3 (github.com/skuza-oss/vodka, 12 Dec 2026): a fork of larp for Windows and NVIDIA cards, built from
+# its source by the part "cnf-vodka" of build-all.sh and build-all.ps1. Its program is vodka.exe (package larp).
+vodka.git=https://github.com/skuza-oss/vodka
+vodka.commit=b41937665944205050d39aca516887a53b2796c9
+vodka.package=larp
+vodka.bin=vodka
+# as its own scripts/build-release.ps1 sets it (build-all.ps1; build-all.sh builds every larp so)
+vodka.rustflags=-C target-cpu=x86-64-v3
+# its copy of libopus names Microsoft's intsafe.h as Intsafe.h (Linux only: file names count capitals there)
+vodka.case=Intsafe.h
+# its libopus build gives the SSE4.1 files no flag when the target is Microsoft's (cl needs none); clang-cl does.
+# The program needs a processor with AVX2 anyway.
+vodka.cl=-msse4.1
+vodka.version=0.6.3
+
+# Leila 2.1.0 ("Leila Winter", 10 Dec 2026), its engine: larp at the commit Leila's engine/BASE names (leila-base),
+# renamed by Leila's engine/rename.py, with the patches of Leila's engine/patches. Built on Linux by the part
+# "leila" of build-all.sh. Leila's own launcher window is not built.
+leila-repo.git=https://github.com/tshadofr/Leila
+leila-repo.commit=7eff88ea619c6e0ae5ec457a8369a65152a2b578
+leila-base.git=https://git.larpcity.xyz/larpcity/larp https://github.com/larpcity/larp
+leila-base.commit=26f9a8e2b399cefb8937544d9692dfecd45c3feb
+# SDL3.dll beside Leila's engine and Vodka's program, from libsdl.org's release, as Leila's own build and Vodka's
+# scripts/get-runtimes.ps1 fetch it
+sdl3.url=https://github.com/libsdl-org/SDL/releases/download/release-3.4.20/SDL3-3.4.20-win32-x64.zip
+sdl3.sha256=368bed8b24e44ad9ea372990814f2343fcfb9e468abb7f8f4a3bc146c7304752
+sdl3.dll.sha256=66844f10251cc1c10619ed5d8e4e3224f564900ee6d69ba87d63de782addae40
+
+# What cannot be built here, from its maker (the same files LarpCity's own releases carry):
+# AMD's FidelityFX DLLs, signed by AMD, from its SDK v2.4.0 (LarpCity)
+fsr.base=https://raw.githubusercontent.com/GPUOpen-LibrariesAndSDKs/FidelityFX-SDK/v2.4.0/Kits/FidelityFX
+fsr.loader.sha256=e2191d3c0828be45eb8affd4e3ec0378f2293adc345b772a7170edcf3b021ecb
+fsr.framegeneration.sha256=e6843252f58b0341a0d80f6a20bc0d840643ee95bc48c22cac08745344577bb6
+fsr.upscaler.sha256=aad4fccccb29084a655f9a4f9f613bd22c8c03fb4a0f8840148cc6543b4ccace
+fsr.license.sha256=32357259b965d6a8001e9e508ba60eda6034027c5923a7d226ffbaff813c2bfb
+# Microsoft's DirectX Shader Compiler v1.8.2502 for Linux: compiles LarpCity's replacement shaders. It is the version
+# LarpCity's v1.2.0 release was compiled with: its output is the same code as the release's shaders, with another name stamp
+# of the compiler in it. (Windows has dxc in its SDK, which Visual Studio's Build Tools install.)
+dxc.url=https://github.com/microsoft/DirectXShaderCompiler/releases/download/v1.8.2502/linux_dxc_2025_02_20.x86_64.tar.gz
+dxc.sha256=e0580d90dbf6053a783ddd8d5153285f0606e5deaad17a7a6452f03acdf88c71
+# Microsoft's Direct3D 12 runtime (Agility SDK 1.620.2), which LarpCity loads on Windows
+d3d12.url=https://api.nuget.org/v3-flatcontainer/microsoft.direct3d.d3d12/1.620.2/microsoft.direct3d.d3d12.1.620.2.nupkg
+d3d12.sha256=70489669c2bbeaf318b62d72b0ac3e753d521387bfc848c9763791c4e920bfcc
+
+streamline.url=https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.16/streamline-sdk-v2.14.16.zip
+streamline.sha256=32041e51db0cab709a271b72a352281b690c2abbd669a827809401a5dd23956b
+
+# Microsoft's d3dcompiler_47.dll from the Windows SDK's NuGet package (its Redist folder); Linux only, Windows has it
+d3dcompiler.url=https://api.nuget.org/v3-flatcontainer/microsoft.windows.sdk.cpp/10.0.28000.2957/microsoft.windows.sdk.cpp.10.0.28000.2957.nupkg
+d3dcompiler.dll.sha256=d28d341306db9067c779d2cfe5865c3840e3a863efa47a2e0b0d4a1b906f6158

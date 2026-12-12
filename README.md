@@ -1,0 +1,124 @@
+# PlayVice
+
+[![Latest release](https://img.shields.io/github/v/release/HighImArtist/PlayVice?label=release)](https://github.com/HighImArtist/PlayVice/releases/latest)
+[![Downloads](https://img.shields.io/github/downloads/HighImArtist/PlayVice/total)](https://github.com/HighImArtist/PlayVice/releases)
+[![Licence](https://img.shields.io/github/license/HighImArtist/PlayVice)](LICENSE)
+![Windows and Linux](https://img.shields.io/badge/runs%20on-Windows%20%7C%20Linux-blue)
+
+**[Download for Windows](https://github.com/HighImArtist/PlayVice/releases/latest/download/PlayVice.exe)** · **[Download for Linux](https://github.com/HighImArtist/PlayVice/releases/latest/download/PlayVice-linux)** · [Ask a question](https://github.com/HighImArtist/PlayVice/discussions) · [Report a bug](https://github.com/HighImArtist/PlayVice/issues/new/choose)
+
+**One launcher for [LarpCity](https://github.com/larpcity/larp) and [Leila](https://github.com/tshadofr/Leila), on
+Windows and Linux.** Pick a card, press Play. PlayVice builds the layer from its source on your PC, keeps every
+version apart, follows new releases and updates itself.
+
+![PlayVice's Library page](docs/library.png)
+
+> **Bring your own files.** PlayVice is a launcher and nothing else. This repository and the programs built from
+> it contain no game, no game files and nothing taken from one: you point PlayVice at a copy you own. It is not
+> affiliated with or endorsed by any game developer, publisher or console maker.
+
+## Download
+
+| System | What to do |
+|---|---|
+| **Windows 10 / 11** | Download `PlayVice.exe` from the [latest release](https://github.com/HighImArtist/PlayVice/releases/latest) and start it. That one file is enough. |
+| **Linux** | Download `PlayVice-linux` from the [latest release](https://github.com/HighImArtist/PlayVice/releases/latest), `chmod +x` it and run it. You also need Steam with Proton Experimental. |
+
+It works with NVIDIA and AMD cards. PlayVice finds your system, your card and Proton by itself.
+
+## First start
+
+1. Start PlayVice and pick the folder of your own copy.
+2. Choose a card in the Library: LarpCity or Leila, Series S (cards with 6 to 12 GB) or Series X (16 GB and more).
+3. Press Play. The first time, PlayVice downloads the layer's source and builds it on your PC. That happens once
+   per card and takes a while. After that, Play starts it right away.
+
+On Windows the first build needs Git, Rust and Visual Studio's C++ Build Tools (Leila also Python 3). When one is
+missing, a window opens and offers to install it with winget. On Linux `install.sh` checks the tools.
+
+## What you get
+
+- **Built from source, on your PC.** Nothing in PlayVice is somebody's unknown download. Each card is compiled
+  from the exact commit [`launcher/sources.txt`](launcher/sources.txt) names. The files that cannot be built
+  (NVIDIA's DLSS, AMD's FSR, Microsoft's runtime) come from their makers and are checked against a SHA-256.
+- **New releases, your choice.** Every start looks for new releases of LarpCity and Leila. A release candidate
+  gets a card of its own. For a new stable release, Play asks first, tells you what can go wrong, and you pick
+  UPDATE, NOT NOW or SKIP THIS RELEASE.
+- **Versions side by side.** Each card has its own saves, settings and caches (on Linux its own Proton prefix).
+  A version that breaks something cannot break another, and going back is one click.
+- **What you already have keeps working (Windows).** PlayVice looks for a LarpCity or Leila that is on the PC
+  already and puts it in the Library as it stands: it starts with its pipelines, saves and settings, so nothing
+  is compiled twice.
+- **An update is one Play.** A new build starts with your newest save and with the pipelines of the build you
+  played before it. When another build has a newer save than the one you chose, Play tells you and you pick.
+- **Settings as a page.** Graphics and quality settings, upscaler, frame generation, frame cap and Reflex are in
+  the window, and they are written to the layer's own settings file.
+- **Out of the way while you play.** The window closes when the game starts and comes back when it ends.
+- **Real frame rates.** PlayVice shows the layer's own frame count while you play and for the last session.
+- **Any drive.** PlayVice's folder, and everything a build downloads, can live on the drive you choose.
+- **Saves you can carry.** Export and import saves, or copy them from one card to another. What a card had is
+  kept in a backup folder first.
+- **It updates itself.** A start looks at the branch `playvice-updates` of this repository, checks the new
+  program's SHA-256 and swaps it in.
+- **A sandbox on Linux.** With bubblewrap installed, what you start runs without network and without your home
+  folder. Windows has no such box.
+- **Your own fork.** Paste the address of a fork of the layer in the Library and it gets a card.
+
+## What has been tried, and what has not
+
+Honest status, 11 December 2026:
+
+- **Linux**: works. LarpCity 1.3.0, LarpCity 1.3.1 RC4 and Leila 2.1.0 were built and played for many hours
+  through PlayVice under Proton, on one PC with an NVIDIA card. The Leila card's update path was tried there too.
+- **Windows**: `PlayVice.exe` and the LarpCity builds are used by a few players on Windows PCs (their reports,
+  not tests done here). The Leila build on Windows
+  and the start from an existing Leila install were only run on Linux under PowerShell 7 with stand-ins, not on a
+  Windows PC yet.
+- The question about a new stable release has not come up by itself yet: no release newer than the cards exists.
+
+[`launcher/README.md`](launcher/README.md) has the full description: the window, every card, every setting, the
+build scripts and the command line.
+
+## Build it yourself
+
+```sh
+git clone https://github.com/HighImArtist/PlayVice.git
+PlayVice/install.sh          # Linux: checks the tools, builds PlayVice, adds it to the menu
+```
+
+On Windows: double-click `install.cmd`. PlayVice alone is `cargo build --release` in `launcher/` (Rust, with
+[egui](https://github.com/emilk/egui)).
+
+## What is in this repository
+
+| Path | What |
+|---|---|
+| `launcher/` | PlayVice: the program (`src/`), its build scripts for Linux and Windows, `sources.txt` |
+| `install.sh`, `install.cmd` | install PlayVice on this PC |
+| `xtask/` | `cargo xtask policy`, the check that keeps everything but our own text out |
+
+The repository holds text that was written for it, four open fonts (SIL Open Font License) and one picture of
+its own window. `cargo xtask policy` refuses anything else by its name, its first bytes and long runs of encoded
+data: no executables, archives, textures, audio or data tables can be committed.
+
+## Contributing
+
+Issues and pull requests are welcome: a bug with its log (`LOGS` in the window), a card that does not build, a
+Windows PC where a step fails. Run `cargo xtask install-hooks` once, so the policy check runs on every commit.
+
+## Credits
+
+- [LarpCity](https://github.com/larpcity/larp) and [Leila](https://github.com/tshadofr/Leila) by tshadofr are the
+  layers PlayVice builds and starts. They are their makers' work; what the window offers follows Leila's own launcher.
+- PlayVice began inside a fork of [VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA).
+- [egui](https://github.com/emilk/egui) draws the window. Bebas Neue, Pacifico and Barlow are the fonts.
+- [Proton](https://github.com/ValveSoftware/Proton) by Valve, [Wine](https://www.winehq.org/),
+  [vkd3d-proton](https://github.com/HansKristian-Work/vkd3d-proton), [bubblewrap](https://github.com/containers/bubblewrap)
+  and [cargo-xwin](https://github.com/rust-cross/cargo-xwin) are what the Linux side stands on.
+- NVIDIA's DLSS and AMD's FSR files are theirs; they are downloaded from them at build time and are not in this
+  repository.
+- Made with [Claude Code](https://claude.com/claude-code).
+
+## Licence
+
+GPL-3.0-or-later. See [LICENSE](LICENSE).
