@@ -1,0 +1,20 @@
+# The forks PlayVice builds from source the first time you press Play on them, one per line:
+#
+#   id | name | card | address | commit | program | note
+#
+#   card      nvidia, amd or any: the card maker the fork is made for; with /linux behind it (amd/linux) for Linux only
+#   address   what git downloads from (https)
+#   commit    the version that was built and checked here; "build-fork.sh --newest <id>" takes the fork's newest instead
+#   program   the Cargo package of the fork's program, when it is not found by itself
+#
+# Forks of your own go in data/own-forks.txt of your PlayVice folder, in the same form: the ADD A FORK box in PlayVice
+# (or "build-fork.sh <address>") writes that line for you.
+#
+# CNF larp's cards are not here: sources.txt names them and build-all.sh builds them.
+#
+# The 28 forks that were listed here until 9 Dec 2026 went with the other non-CNF cards. Back since 12 Dec 2026,
+# one click each: two VIctory forks at their newest release, each built from its source and started here first
+# (Linux, Proton, an NVIDIA card). A line costs the launcher nothing but its text: nothing of a fork is in the
+# program, its source is fetched and built when its card is played first.
+victory-sandbar | VIctory-SandBar 0.3.2 | any    | https://github.com/SandBar-developer/VIctory-SandBar.git | 5f53e6a5fc97e07b75ce981d53c9efc599cba41b | victory | VIctory continued, with its own memory model for cards with resizable BAR (its release v0.3.2)
+revictory       | ReVIctory 0.9.0       | amd    | https://github.com/ReTerryDavis/ReVIctory.git             | 6161d06646f7d574225a03029bc565694e978fd4 | victory | VIctory for AMD Radeon cards (its release v0.9.0)
