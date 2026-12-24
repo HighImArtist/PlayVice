@@ -1,0 +1,3 @@
+version=1.5.0
+linux=PlayVice 4ab3eb34874f4e1c513de4a6b2deb6021540fed92c3c76006c7320aa4d628504
+windows=PlayVice.exe 757da00246d3c554d9bb90a7edd3634042516ad836cab20b5f6b17d18cac3492
