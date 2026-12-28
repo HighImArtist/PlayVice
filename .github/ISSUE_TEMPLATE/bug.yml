@@ -1,0 +1,51 @@
+name: Bug or crash
+description: Something in PlayVice does not work, a card does not build, or the start fails
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for reporting. Please do not attach game files, only logs and text.
+  - type: input
+    id: version
+    attributes:
+      label: PlayVice version
+      description: Bottom left in the window
+      placeholder: "1.0.14"
+    validations:
+      required: true
+  - type: dropdown
+    id: system
+    attributes:
+      label: System
+      options:
+        - Windows 11
+        - Windows 10
+        - Linux
+    validations:
+      required: true
+  - type: input
+    id: card
+    attributes:
+      label: Which card in the Library
+      placeholder: "Leila 2.1.0, Series S"
+    validations:
+      required: true
+  - type: input
+    id: gpu
+    attributes:
+      label: Graphics card and driver
+      placeholder: "RTX 3060 12 GB, driver 591.44"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected and what you got
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: Log
+      description: Press LOGS in the window and paste the last lines here, or drop the file
+      render: text

@@ -1,0 +1,4 @@
+# The repository is text-only by policy (README.md, "What is in this repository"); the fonts are the exception.
+* text=auto eol=lf
+*.cmd text eol=crlf
+*.ps1 text eol=crlf
