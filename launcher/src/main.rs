@@ -1305,7 +1305,28 @@ fn main() -> eframe::Result {
             let _ = std::process::Command::new(exe).env("PLAY_SAID", said).spawn();
         }
     }
+    #[cfg(windows)]
+    if let Err(e) = &result {
+        cannot_open(e);
+    }
     result
+}
+
+/// A Windows program without a console has nowhere to print why no window came.
+#[cfg(windows)]
+fn cannot_open(why: &eframe::Error) {
+    #[link(name = "user32")]
+    unsafe extern "system" {
+        fn MessageBoxW(owner: *const u8, text: *const u16, title: *const u16, kind: u32) -> i32;
+    }
+    const ERROR_IN_FRONT: u32 = 0x10 | 0x1_0000;
+    let text16 = |s: &str| s.encode_utf16().chain([0]).collect::<Vec<u16>>();
+    let body = text16(&format!(
+        "PlayVice could not open its window.\n\nIt draws with DirectX 12, which this PC did not provide. Update Windows, install the latest driver for your graphics card (from NVIDIA, AMD or Intel) and restart.\n\nDetails: {why}"
+    ));
+    let title = text16("PlayVice could not start");
+    // SAFETY: both strings are NUL-terminated and outlive the call; no owner window.
+    unsafe { MessageBoxW(std::ptr::null(), body.as_ptr(), title.as_ptr(), ERROR_IN_FRONT) };
 }
 
 #[cfg(test)]
