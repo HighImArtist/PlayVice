@@ -445,14 +445,9 @@ impl App {
         let last = cfg.get("last").map(str::to_string);
         // the repository: source= in data/play.cfg, else the folder (or link) "source" in the package (build-all.sh
         // makes it), else the folder source.txt in the package names (build-all.ps1 writes it: Windows)
-        let named =
-            std::fs::read_to_string(root.join("source.txt")).ok().map(|t| PathBuf::from(t.trim())).filter(|p| p.is_absolute());
-        let repository = |s: &PathBuf| s.join("launcher").join("build-fork.sh").is_file();
-        // A repository of an earlier PlayVice than this program (a package whose PlayVice.exe was updated, or swapped by
-        // hand) is passed over: its build scripts do not know this program's cards ("no part named ..."). The one
-        // source= names is the player's word and stays.
-        let found = [Some(root.join("source")), named].into_iter().flatten().find(repository).filter(|s| !embed::older(s));
-        let source = cfg.get("source").map(PathBuf::from).filter(repository).or(found);
+        // One whose scripts do not know this program's cards is passed over. The one source= names is the player's word
+        // and stays.
+        let source = cfg.get("source").map(PathBuf::from).filter(|s| embed::scripts_in(s)).or_else(|| embed::repository(&root));
         // no repository on this PC: the scripts the program carries, written to scripts/ in PlayVice's folder
         let source = source.or_else(|| embed::unpack(&root));
         let follow = follow::Mode::load(cfg.get("save_follow"));
@@ -745,7 +740,8 @@ impl App {
             s.tail = false;
             s.log = None;
             s.status = format!(
-                "Measuring {label}: the game starts without a window, loads your save, stands still and stops. About four minutes."
+                "Measuring {label}: the game starts{}, loads your save, stands still and stops. About four minutes.",
+                if self.os == Os::Linux { " without a window" } else { " in its window (leave it alone)" }
             );
         }
         let (shared, root, measured) = (self.shared.clone(), self.root.clone(), self.measured.clone());
@@ -764,10 +760,19 @@ impl App {
                         break Ok(status.success());
                     }
                     if std::mem::take(&mut shared.lock().unwrap().stop) {
-                        // the game is in its own unit, like a game that is played
+                        // the game is in its own unit, like a game that is played; on Windows it is the child of this one
+                        #[cfg(not(windows))]
                         let _ = std::process::Command::new("systemctl")
                             .args(["--user", "stop", &format!("play-{id}-*.scope"), "play-*.scope"])
                             .status();
+                        #[cfg(windows)]
+                        let _ = {
+                            use std::os::windows::process::CommandExt;
+                            std::process::Command::new("taskkill")
+                                .args(["/T", "/F", "/PID", &child.id().to_string()])
+                                .creation_flags(0x0800_0000)
+                                .status()
+                        };
                     }
                     std::thread::sleep(Duration::from_millis(500));
                 }
@@ -1033,6 +1038,10 @@ impl App {
     /// Settings, Graphics, AS ITS MAKERS SET IT: USE and UNDO (makers.rs).
     pub(crate) fn makers_settings(&mut self, back: bool) {
         let (id, who) = (self.choice.clone(), makers::name(&self.choice));
+        if let Err(e) = self.own_settings() {
+            self.shared.lock().unwrap().status = format!("Not changed. {e}");
+            return;
+        }
         let Some(file) = self.ini.as_mut() else { return };
         let count = |n: usize| if n == 1 { "1 setting".to_string() } else { format!("{n} settings") };
         let said = match if back { makers::undo(&id, file) } else { makers::apply(&id, file) } {

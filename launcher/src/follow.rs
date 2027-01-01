@@ -9,6 +9,8 @@
 //!   PlayVice's folder by hand are looked at too: a larger save in one is asked about, never taken unasked.
 //! - Pipelines: a build without a cache gets a copy of the cache of the build of its line (LarpCity's or Leila's)
 //!   whose pipelines were written last. larp keys what it caches, so a build makes again only what does not fit.
+//!   What the graphics driver kept for that build comes along, per console: without it every pipeline that was
+//!   copied is compiled by the driver once more.
 //!
 //! Nothing here writes into an install of the player's own: those are only read.
 
@@ -162,9 +164,31 @@ pub fn size(dir: &Path) -> u64 {
     entries.flatten().map(|e| if e.path().is_dir() { size(&e.path()) } else { e.metadata().map(|m| m.len()).unwrap_or(0) }).sum()
 }
 
-/// A build's first cache as a copy of another's: written beside its place and moved in whole, so that a copy that
-/// stops halfway leaves nothing. `stop` is asked between files; false when it stopped the copy.
-pub fn copy_cache(from: &Path, root: &Path, stop: &dyn Fn() -> bool) -> std::io::Result<bool> {
+/// Where the graphics driver keeps what it compiled, in the folder of a card's console: on Linux where run.rs sends it,
+/// on Windows in the card's own AppData. (A driver that keeps it for the whole PC has nothing here to copy.)
+const DRIVER: [[&str; 2]; 4] = [["shadercache", "nvidia"], ["shadercache", "vkd3d"], ["appdata", "NVIDIA"], ["appdata", "AMD"]];
+
+/// A start that stopped before the game leaves a few kilobytes of the driver's; that is no cache yet.
+const NO_CACHE: u64 = 1 << 20;
+
+/// The driver's folders of another build that a console's first start can use, each with the place it is copied to.
+/// `id` is the card with its console ("cnf-vodka092-s"), `own` its folder in data/ ("cnf-vodka092"), `from` the other
+/// build's. None from an install of the player's own: it uses the PC's.
+pub fn driver_from(from: &Path, own: &Path, id: &str) -> Vec<(PathBuf, PathBuf)> {
+    let name = |p: &Path| p.file_name().and_then(|n| n.to_str()).map(str::to_string);
+    let (Some(theirs), Some(mine), Some(data)) = (name(from), name(own), own.parent()) else { return Vec::new() };
+    let Some(console) = id.strip_prefix(mine.as_str()).filter(|_| from.parent() == Some(data)) else { return Vec::new() };
+    let (theirs, mine) = (data.join(format!("{theirs}{console}")), data.join(id));
+    DRIVER
+        .iter()
+        .map(|[a, b]| (theirs.join(a).join(b), mine.join(a).join(b)))
+        .filter(|(a, b)| size(a) >= NO_CACHE && size(b) < NO_CACHE)
+        .collect()
+}
+
+/// A folder as a copy of another: written beside its place and moved in whole, so that a copy that stops halfway
+/// leaves nothing. `stop` is asked between files; false when it stopped the copy.
+pub fn copy_cache(from: &Path, to: &Path, stop: &dyn Fn() -> bool) -> std::io::Result<bool> {
     fn copy(from: &Path, to: &Path, stop: &dyn Fn() -> bool) -> std::io::Result<bool> {
         std::fs::create_dir_all(to)?;
         for e in std::fs::read_dir(from)? {
@@ -183,11 +207,21 @@ pub fn copy_cache(from: &Path, root: &Path, stop: &dyn Fn() -> bool) -> std::io:
         }
         Ok(true)
     }
-    let part = root.join("cache.part");
+    let part = to.with_extension("part");
     let _ = std::fs::remove_dir_all(&part);
-    std::fs::create_dir_all(root)?;
-    let done = copy(from, &part, stop)
-        .and_then(|done| if done { std::fs::rename(&part, root.join("cache")).map(|_| true) } else { Ok(false) });
+    if let Some(parent) = to.parent() {
+        std::fs::create_dir_all(parent)?;
+    }
+    let done = copy(from, &part, stop).and_then(|done| {
+        if !done {
+            return Ok(false);
+        }
+        // what is there is empty, or what a start that never came to the game left
+        if to.is_dir() {
+            std::fs::remove_dir_all(to)?;
+        }
+        std::fs::rename(&part, to).map(|_| true)
+    });
     if !matches!(done, Ok(true)) {
         let _ = std::fs::remove_dir_all(&part);
     }
@@ -275,13 +309,49 @@ mod tests {
         assert!(pipelines_from(&places, &places[2].root, Line::Leila).is_none());
         // the copy: whole, or not at all
         assert!(!has_cache(&places[3].root));
-        assert!(!copy_cache(&places[1].root.join("cache"), &places[3].root, &|| true).unwrap());
+        assert!(!copy_cache(&places[1].root.join("cache"), &places[3].root.join("cache"), &|| true).unwrap());
         assert!(!has_cache(&places[3].root) && !places[3].root.join("cache.part").exists());
-        assert!(copy_cache(&places[1].root.join("cache"), &places[3].root, &|| false).unwrap());
+        assert!(copy_cache(&places[1].root.join("cache"), &places[3].root.join("cache"), &|| false).unwrap());
         assert_eq!(std::fs::read_to_string(places[3].root.join("cache/pipelines/blobs/a.bin")).unwrap(), "cnf-rc");
         assert!(has_cache(&places[3].root) && size(&places[3].root.join("cache")) == 6);
         assert_eq!(Mode::load(Some("always")), Mode::Always);
         assert_eq!(Mode::load(None), Mode::Always);
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    /// What the driver compiled goes from Vodka 0.9.0 to 0.9.2, on Linux and on Windows, each console to its own.
+    #[test]
+    fn what_the_driver_kept_comes_along() {
+        let root = std::env::temp_dir().join(format!("playvice-follow-driver-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        let (old, new) = (root.join("cnf-vodka"), root.join("cnf-vodka092"));
+        let put = |at: &str, bytes: usize| {
+            let p = root.join(at);
+            std::fs::create_dir_all(p.parent().unwrap()).unwrap();
+            std::fs::write(p, vec![1u8; bytes]).unwrap();
+        };
+        let full = NO_CACHE as usize + 5;
+        put("cnf-vodka-s/shadercache/nvidia/GLCache/a/b.bin", full);
+        put("cnf-vodka-s/shadercache/vkd3d/little", 9);
+        put("cnf-vodka-x/appdata/NVIDIA/DXCache/c.nvph", full);
+        assert_eq!(Line::of("cnf-vodka092-s"), Line::of("cnf-vodka"));
+        // a start that stopped before the game left an empty folder and a small file
+        put("cnf-vodka092-s/shadercache/nvidia/GLCache/x/y.toc", 32);
+        let s = driver_from(&old, &new, "cnf-vodka092-s");
+        assert_eq!(s, [(root.join("cnf-vodka-s/shadercache/nvidia"), root.join("cnf-vodka092-s/shadercache/nvidia"))]);
+        let x = driver_from(&old, &new, "cnf-vodka092-x");
+        assert_eq!(x, [(root.join("cnf-vodka-x/appdata/NVIDIA"), root.join("cnf-vodka092-x/appdata/NVIDIA"))]);
+        // stopped: what was there stays and nothing is left beside it
+        assert!(!copy_cache(&s[0].0, &s[0].1, &|| true).unwrap());
+        assert!(root.join("cnf-vodka092-s/shadercache/nvidia/GLCache/x/y.toc").is_file());
+        assert!(!root.join("cnf-vodka092-s/shadercache/nvidia.part").exists());
+        assert!(copy_cache(&s[0].0, &s[0].1, &|| false).unwrap() && copy_cache(&x[0].0, &x[0].1, &|| false).unwrap());
+        assert_eq!(size(&root.join("cnf-vodka092-s")), full as u64);
+        assert!(root.join("cnf-vodka092-x/appdata/NVIDIA/DXCache/c.nvph").is_file());
+        assert!(root.join("cnf-vodka-s/shadercache/nvidia/GLCache/a/b.bin").is_file());
+        // once: a console that has its own keeps it; and nothing from a folder that is no card's
+        assert!(driver_from(&old, &new, "cnf-vodka092-s").is_empty());
+        assert!(driver_from(&root.join("else/where"), &new, "cnf-vodka092-x").is_empty());
         std::fs::remove_dir_all(&root).unwrap();
     }
 }

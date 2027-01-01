@@ -42,6 +42,23 @@ pub fn unpack(root: &Path) -> Option<PathBuf> {
     Some(dir)
 }
 
+/// Whether a folder has the build scripts.
+pub fn scripts_in(source: &Path) -> bool {
+    source.join("launcher").join("build-fork.sh").is_file()
+}
+
+/// The repository in or beside PlayVice's folder `root`: the folder (or link) `source`, else the one source.txt names;
+/// not one of an earlier PlayVice ("no part named ...").
+/// Both are written by build-all after a build and may name `scripts/` itself, the copy an earlier version unpacked
+/// there. That is no repository: taken for one it would never be written again, and after an update its scripts would
+/// still be those of the version that came first. Such a copy has no launcher/Cargo.toml, wherever it lies.
+pub fn repository(root: &Path) -> Option<PathBuf> {
+    let named =
+        std::fs::read_to_string(root.join("source.txt")).ok().map(|t| PathBuf::from(t.trim())).filter(|p| p.is_absolute());
+    let whole = |s: &PathBuf| scripts_in(s) && s.join("launcher").join("Cargo.toml").is_file() && !older(s);
+    [Some(root.join("source")), named].into_iter().flatten().find(whole)
+}
+
 /// Whether the repository `source` is of an earlier PlayVice than this program: its launcher/Cargo.toml names a
 /// lower version. So it is in a package of an earlier version whose PlayVice.exe was updated or swapped: its build
 /// scripts do not know this program's cards. False where no version can be read.
@@ -78,6 +95,39 @@ mod tests {
         with("99.0.0");
         assert!(!older(&root));
         let _ = std::fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn the_scripts_of_an_earlier_version_are_not_taken_for_a_repository() {
+        let root = std::env::temp_dir().join(format!("playvice-scripts-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        // what an earlier version unpacked, and what its first build wrote
+        let dir = unpack(&root).unwrap();
+        std::fs::write(dir.join("launcher/build-all.ps1"), "of an earlier version").unwrap();
+        std::fs::write(root.join("source.txt"), format!("{}\n", dir.display())).unwrap();
+        assert!(scripts_in(&dir) && repository(&root).is_none());
+        // so this version's are written in their place
+        assert_eq!(unpack(&root), Some(dir.clone()));
+        assert!(std::fs::read(dir.join("launcher/build-all.ps1")).unwrap().starts_with(FILES[2].1));
+        // the copy of another PlayVice folder (this one was moved or copied) is none either
+        let other = root.join("other");
+        std::fs::write(root.join("source.txt"), format!("{}\n", unpack(&other).unwrap().display())).unwrap();
+        assert!(repository(&root).is_none());
+        // a whole repository is, unless an earlier one; the folder `source` comes first
+        let whole = |at: &Path, version: &str| {
+            std::fs::create_dir_all(at.join("launcher")).unwrap();
+            std::fs::write(at.join("launcher/build-fork.sh"), "").unwrap();
+            std::fs::write(at.join("launcher/Cargo.toml"), format!("[package]\nversion = \"{version}\"\n")).unwrap();
+        };
+        let (beside, named) = (root.join("source"), root.join("repo"));
+        whole(&named, crate::update::VERSION);
+        std::fs::write(root.join("source.txt"), format!("{}\n", named.display())).unwrap();
+        assert_eq!(repository(&root), Some(named.clone()));
+        whole(&beside, "1.0.0");
+        assert_eq!(repository(&root), Some(named));
+        whole(&beside, crate::update::VERSION);
+        assert_eq!(repository(&root), Some(beside));
+        std::fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]

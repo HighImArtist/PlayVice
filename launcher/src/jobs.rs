@@ -78,18 +78,25 @@ pub(super) fn follow_in(ctx: &Ctx, id: &str, own: &Path, had_save: bool, shared:
     if !follow::has_cache(own)
         && let Some(from) = follow::pipelines_from(&ctx.places, own, follow::Line::of(id))
     {
-        let cache = from.root.join("cache");
         say(format!("Looking at the pipelines of {}...", from.name));
-        let need = follow::size(&cache);
+        // the driver's first: the build's own cache is what says that all of it is here
+        let mut copies = follow::driver_from(&from.root, own, id);
+        copies.push((from.root.join("cache"), own.join("cache")));
+        let need: u64 = copies.iter().map(|(a, _)| follow::size(a)).sum();
         // room for the copy, and some left for what the game writes
         if system::free_gib(&ctx.root).is_some_and(|free| free < (need >> 30) + 10) {
-            note = format!(" No room to copy the pipelines of {} ({}): this build makes its own.", from.name, gb(need));
+            note = format!(" No room to copy the shaders of {} ({}): this build makes its own.", from.name, gb(need));
         } else {
-            say(format!("Copying the pipelines of {} for this build (once, {})...", from.name, gb(need)));
-            match follow::copy_cache(&cache, own, &|| shared.lock().unwrap().stop) {
-                Ok(true) => note = format!(" It has the pipelines of {}.", from.name),
-                Ok(false) => return None,
-                Err(e) => note = format!(" The pipelines of {} were not copied ({e}): this build makes its own.", from.name),
+            say(format!("Copying the shaders of {} for this build (once, {})...", from.name, gb(need)));
+            note = format!(" It has the shaders of {}.", from.name);
+            for (a, b) in &copies {
+                match follow::copy_cache(a, b, &|| shared.lock().unwrap().stop) {
+                    Ok(true) => {}
+                    Ok(false) => return None,
+                    Err(e) => {
+                        note = format!(" Not all shaders of {} were copied ({e}): this build makes the rest.", from.name);
+                    }
+                }
             }
         }
     }

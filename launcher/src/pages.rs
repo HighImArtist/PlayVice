@@ -20,8 +20,24 @@ const TAB_SAVES: usize = 6;
 
 /// The Graphics section's groups: larp's keys of `[picture]` in the order a player looks for them.
 const GROUPS: [(&str, &[&str]); 3] = [
-    ("RESOLUTION AND UPSCALING", &["resolution", "upscaler", "upscaler_mode", "upscaler_sharpening", "scaling_mode", "taa"]),
-    ("FRAMES", &["frame_rate", "frame_generation", "frame_generator", "reflex", "sync_interval"]),
+    (
+        "RESOLUTION AND UPSCALING",
+        &["resolution", "display_mode", "upscaler", "upscaler_mode", "upscaler_sharpening", "scaling_mode", "taa"],
+    ),
+    (
+        "FRAMES",
+        &[
+            "frame_rate",
+            "frame_generation",
+            "frame_generator",
+            "reflex",
+            "antilag2",
+            "anti_lag",
+            "frame_pacing",
+            "sync_interval",
+            "background_fps",
+        ],
+    ),
     (
         "PICTURE",
         &[
@@ -37,15 +53,35 @@ const GROUPS: [(&str, &[&str]); 3] = [
     ),
 ];
 /// The keys of `[picture]` the Game section shows.
-const GAME_KEYS: [&str; 2] = ["first_person", "weather_fix"];
+const GAME_KEYS: [&str; 7] = [
+    "first_person",
+    "first_person_on_foot",
+    "first_person_vehicle",
+    "first_person_fov",
+    "weather_fix",
+    "rain_fix",
+    "weather_rain_sky",
+];
+/// The ones the Controls section shows, before what the file has under `[controller]`.
+const CONTROL_KEYS: [&str; 7] = [
+    "left_stick_sensitivity",
+    "left_stick_curve",
+    "right_stick_sensitivity",
+    "right_stick_curve",
+    "menu_key",
+    "first_person_key",
+    "panel_key",
+];
 /// The Play page's quick settings: larp's key and the line's name.
-const QUICK: [(&str, &str); 6] = [
+const QUICK: [(&str, &str); 7] = [
     ("upscaler", "Upscaler"),
     ("upscaler_mode", "Mode"),
     ("frame_generation", "Frame gen"),
     ("frame_rate", "Frame cap"),
     ("reflex", "Reflex"),
     ("first_person", "First person"),
+    // (LarpCity has one for each since 1.4)
+    ("first_person_on_foot", "First person"),
 ];
 /// The layer's own frame counter in the game: what data/play.cfg keeps, and the pick's text.
 const COUNTER: [(&str, &str); 3] = [("", "OFF"), ("mini", "SMALL"), ("medium", "FULL")];
@@ -1322,7 +1358,8 @@ impl App {
         let mut groups: Vec<(&str, Vec<String>)> =
             GROUPS.iter().map(|(t, keys)| (*t, keys.iter().map(|k| k.to_string()).collect())).collect();
         // what a later larp added to [picture]
-        let known = |k: &str| GROUPS.iter().any(|(_, keys)| keys.contains(&k)) || GAME_KEYS.contains(&k);
+        let known =
+            |k: &str| GROUPS.iter().any(|(_, keys)| keys.contains(&k)) || GAME_KEYS.contains(&k) || CONTROL_KEYS.contains(&k);
         let more: Vec<String> = self
             .ini
             .iter()
@@ -1379,8 +1416,13 @@ impl App {
     }
 
     fn quality_tab(&mut self, ui: &mut egui::Ui, busy: bool) {
-        let keys: Vec<String> =
-            self.ini.iter().flat_map(|f| &f.opts).filter(|o| o.section != "picture").map(|o| o.key.clone()).collect();
+        let keys: Vec<String> = self
+            .ini
+            .iter()
+            .flat_map(|f| &f.opts)
+            .filter(|o| !["picture", "controller"].contains(&o.section.as_str()))
+            .map(|o| o.key.clone())
+            .collect();
         let intro = "The title's own graphics options, which larp lists as untested: it passes them on, and not every one has been tried on a PC. DEFAULT leaves an option to the title.";
         self.ini_rows(ui, busy, intro, &[("THE TITLE'S OPTIONS (UNTESTED)", keys)]);
     }
@@ -1855,12 +1897,25 @@ impl App {
                 self.cfg.set("cnf_touchpad", if on { "1" } else { "0" });
             }
         });
+        if layers::larp_like(&self.choice) && self.ini.is_some() {
+            // what each button does is a long list: after the rest
+            let (buttons, pad): (Vec<String>, Vec<String>) = self
+                .ini
+                .iter()
+                .flat_map(|f| &f.opts)
+                .filter(|o| o.section == "controller")
+                .map(|o| o.key.clone())
+                .partition(|k| k.contains("_remap_") || k.contains("_edge_"));
+            let keys = CONTROL_KEYS.iter().map(|k| k.to_string()).collect();
+            let groups = [("IN THE GAME", keys), ("THE BUILD'S OWN CONTROLLER OPTIONS", pad), ("WHAT EACH BUTTON DOES", buttons)];
+            self.ini_rows(ui, busy, "", &groups);
+        }
     }
 
     /// This PC: what is in it, the frame rate the chosen build really ran at, the check, and how much of the PC a
     /// start takes.
     fn pc_tab(&mut self, ui: &mut egui::Ui, busy: bool) {
-        const MEASURE_ABOUT: &str = "Starts the game without a window, loads the save its first menu offers, stands still for two minutes and stops: the same scene every time, with frame generation off and the frame cap at 60. Use it to compare two builds, or a setting before and after: measure each more than once, two runs of the same build can differ by a tenth. About four minutes; nothing else should be running.";
+        const MEASURE_ABOUT: &str = "Starts the game (on Linux without a window, on Windows in one: leave it alone), loads the save its first menu offers, stands still for two minutes and stops: the same scene every time, with frame generation off and the frame cap at 60. Use it to compare two builds, or a setting before and after: measure each more than once, two runs of the same build can differ by a tenth. About four minutes; nothing else should be running.";
         // what is in it, as four cards
         let w = ui.available_width();
         let cols = if w < 560.0 { 1 } else { 2 };
@@ -1980,7 +2035,7 @@ impl App {
                 crate::open_folder(dir);
             }
         });
-        if self.os == Os::Linux && layers::larp_like(&self.choice) {
+        if layers::larp_like(&self.choice) {
             group(ui, "MEASURE", |ui| {
                 let can = !busy && self.exe.is_some() && self.layers.iter().any(|l| l.id == self.choice && self.has(l));
                 if theme::setting_row(ui, "Measure this build", MEASURE_ABOUT, |ui| {

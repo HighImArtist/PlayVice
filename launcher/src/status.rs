@@ -298,18 +298,49 @@ impl App {
             return;
         }
         self.ini_at = Some(std::time::Instant::now());
-        if shared != self.ini_for || self.ini.as_ref().is_none_or(|f| f.stale()) {
-            self.ini = if layers::larp_like(&self.choice) {
-                larpini::File::load(&saves::title_dir(&self.card_data()).join("settings.ini"))
-            } else {
-                None
-            };
+        // (a LarpCity that showed its older one's file has its own after its first start)
+        let moved =
+            self.ini.as_ref().is_some_and(|f| !f.path.starts_with(self.card_data()) && self.card_data().join("data").exists());
+        if shared != self.ini_for || moved || self.ini.as_ref().is_none_or(|f| f.stale()) {
+            self.ini = if layers::larp_like(&self.choice) { self.card_settings() } else { None };
             self.ini_for = shared;
         }
     }
 
+    /// The chosen card's settings file, or its build's options where there is none yet. LarpCity before its first start
+    /// shows the older LarpCity's, which it is about to get.
+    fn card_settings(&self) -> Option<larpini::File> {
+        let data = self.card_data();
+        let list = match installs::of(&self.installs, &self.choice) {
+            Some(a) => {
+                let line = if a.kind == installs::Kind::Leila { &crate::leila::LEILA } else { &crate::leila::LARPCITY };
+                larpini::list(line.key).map(|text| larpini::List { text, exact: false })
+            }
+            None => crate::leila::of(&self.choice).and_then(|l| {
+                let newest = crate::leila::follows(&self.newest, &self.choice).map(|(_, r)| r);
+                l.options(&self.root, newest)
+            }),
+        };
+        let from = layers::to_be_seeded(&self.root, &self.choice, &data).unwrap_or(data);
+        larpini::File::load_with(&saves::title_dir(&from).join("settings.ini"), list)
+    }
+
+    /// Before the chosen card's settings file is written: LarpCity's first data folder comes before PlayVice's file in it.
+    pub(super) fn own_settings(&mut self) -> Result<(), String> {
+        let data = self.card_data();
+        if let Some(from) = layers::to_be_seeded(&self.root, &self.choice, &data) {
+            layers::seed_data(&from.join("data"), &data).map_err(|e| format!("{}: {e}", data.display()))?;
+            self.ini = self.card_settings();
+        }
+        Ok(())
+    }
+
     /// A pick of the settings page or the quick settings: one line of the card's settings file.
     pub(super) fn set_opt(&mut self, key: &str, value: &str) {
+        if let Err(e) = self.own_settings() {
+            self.shared.lock().unwrap().status = format!("Not saved. {e}");
+            return;
+        }
         if let Some(Err(e)) = self.ini.as_mut().map(|f| f.set(key, value)) {
             self.shared.lock().unwrap().status = format!("Not saved. {e}");
         }

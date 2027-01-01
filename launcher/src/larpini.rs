@@ -3,6 +3,10 @@
 //! `key = value` line larp writes what the option is, the values it takes and when a change takes effect. Those
 //! comments are the page's texts, so the page shows what the installed larp has, whatever its version.
 //! Only a click in the settings page writes here, and only while no game runs (larp writes the file itself then).
+//!
+//! A build writes that file only once the game has really started, and one of an earlier version keeps the options of that
+//! version. So PlayVice carries each build's own list (options/, the file as that build's source writes it): the page
+//! shows every option from the start, on every system, and the first pick makes the file.
 
 use std::path::{Path, PathBuf};
 
@@ -20,7 +24,6 @@ pub struct Opt {
     /// "Takes effect at once" and the like.
     pub when: String,
     pub section: String,
-    line: usize,
 }
 
 impl Opt {
@@ -32,8 +35,60 @@ impl Opt {
     }
 }
 
+/// What a build's file holds at the version PlayVice takes (options/<fork>.txt).
+#[derive(Clone, Copy)]
+pub struct List {
+    pub text: &'static str,
+    /// The build here is at that version: what its file has besides is another version's, and not shown. Else the file
+    /// says what there is, and the list only adds to it.
+    pub exact: bool,
+}
+
+/// The list of a fork, by its key (leila.rs).
+pub fn list(key: &str) -> Option<&'static str> {
+    Some(match key {
+        "larpcity" => include_str!("../options/larpcity.txt"),
+        "leila" => include_str!("../options/leila.txt"),
+        "suspect" => include_str!("../options/suspect.txt"),
+        "vodka" => include_str!("../options/vodka.txt"),
+        "vodka092" => include_str!("../options/vodka092.txt"),
+        "vodkac" => include_str!("../options/vodkac.txt"),
+        _ => return None,
+    })
+}
+
+/// A file's options beside the build's list. What larp reads at a start only (`[layer]`: folders and budgets, which are
+/// no choices from a list) is left out.
+fn with_list(mut here: Vec<Opt>, list: Option<List>) -> Vec<Opt> {
+    here.retain(|o| o.section != "layer");
+    let Some(list) = list else { return here };
+    let mut known = parse(list.text).1;
+    known.retain(|o| o.section != "layer");
+    if !list.exact {
+        // (a long scale is written by its ends, "-2.0 to +2.0 in steps of 0.05": the list has each value)
+        for o in here.iter_mut().filter(|o| o.values.iter().any(|v| v.contains(" to "))) {
+            o.values.retain(|v| !v.contains(" to "));
+            let more = known.iter().find(|k| k.key == o.key).map(|k| k.values.clone()).unwrap_or_default();
+            o.values.extend(more.into_iter().filter(|v| !v.contains(" to ") && *v != "default"));
+        }
+        known.retain(|k| here.iter().all(|o| o.key != k.key));
+        here.extend(known);
+        return here;
+    }
+    for k in &mut known {
+        // (of a key that is there twice the game takes the last)
+        let Some(o) = here.iter().rev().find(|o| o.key == k.key) else { continue };
+        k.value = o.value.clone();
+        if k.range.is_none() && !k.value.is_empty() && !k.values.iter().any(|v| v.eq_ignore_ascii_case(&k.value)) {
+            k.values.push(k.value.clone());
+        }
+    }
+    known
+}
+
 pub struct File {
     pub path: PathBuf,
+    list: Option<List>,
     lines: Vec<String>,
     crlf: bool,
     pub opts: Vec<Opt>,
@@ -100,7 +155,7 @@ fn parse(text: &str) -> (Vec<String>, Vec<Opt>) {
     let mut section = String::new();
     // the comment lines right over the line at hand
     let mut over: Vec<&str> = Vec::new();
-    for (i, line) in lines.iter().enumerate() {
+    for line in &lines {
         let t = line.trim();
         if let Some(c) = t.strip_prefix(';').or_else(|| t.strip_prefix('#')) {
             over.push(c.trim());
@@ -119,7 +174,6 @@ fn parse(text: &str) -> (Vec<String>, Vec<Opt>) {
                 range: None,
                 when: String::new(),
                 section: section.clone(),
-                line: i,
             };
             let text: Vec<&str> = over.iter().copied().filter(|c| !c.starts_with("Values:")).collect();
             let text = text.join(" ");
@@ -153,6 +207,10 @@ fn parse(text: &str) -> (Vec<String>, Vec<Opt>) {
             if o.title.is_empty() {
                 o.title = o.key.replace('_', " ");
             }
+            // (Vodka's name for it)
+            if o.key == "rain_fix" {
+                o.title = "Weather fix (Rain Fix)".to_string();
+            }
             // a value the list lacks (written by hand, or by another version) is still shown as it stands
             if o.range.is_none() && !o.value.is_empty() && !o.values.iter().any(|v| v.eq_ignore_ascii_case(&o.value)) {
                 o.values.push(o.value.clone());
@@ -166,10 +224,53 @@ fn parse(text: &str) -> (Vec<String>, Vec<Opt>) {
 
 impl File {
     pub fn load(path: &Path) -> Option<File> {
-        let text = std::fs::read_to_string(path).ok()?;
+        File::load_with(path, None)
+    }
+
+    /// The same with the build's own list: without a file yet, every option stands at `default`.
+    pub fn load_with(path: &Path, list: Option<List>) -> Option<File> {
         let stamp = std::fs::metadata(path).and_then(|m| m.modified()).ok();
+        let text = match std::fs::read_to_string(path) {
+            Ok(text) => text,
+            // (one that is there and cannot be read is not taken for none)
+            Err(e) if e.kind() == std::io::ErrorKind::NotFound => list?.text.to_string(),
+            Err(_) => return None,
+        };
         let (lines, opts) = parse(&text);
-        Some(File { path: path.to_path_buf(), crlf: text.contains("\r\n"), lines, opts, stamp })
+        let opts = with_list(opts, list);
+        Some(File { path: path.to_path_buf(), list, crlf: text.contains("\r\n"), lines, opts, stamp })
+    }
+
+    /// Whether the build's file is there, or only its list.
+    pub fn there(&self) -> bool {
+        self.stamp.is_some()
+    }
+
+    /// Makes the file with every option as it is shown, where there is none.
+    pub fn make(&mut self) -> Result<(), String> {
+        self.refresh()?;
+        if self.there() { Ok(()) } else { self.write() }
+    }
+
+    fn take(&mut self, text: &str) {
+        let (lines, opts) = parse(text);
+        self.lines = lines;
+        self.opts = with_list(opts, self.list);
+        self.stamp = std::fs::metadata(&self.path).and_then(|m| m.modified()).ok();
+    }
+
+    fn write(&mut self) -> Result<(), String> {
+        let end = if self.crlf { "\r\n" } else { "\n" };
+        let text = self.lines.join(end) + end;
+        let part = self.path.with_extension("ini.part");
+        self.path
+            .parent()
+            .map_or(Ok(()), std::fs::create_dir_all)
+            .and_then(|()| std::fs::write(&part, &text))
+            .and_then(|()| std::fs::rename(&part, &self.path))
+            .map_err(|e| format!("{}: {e}", self.path.display()))?;
+        self.take(&text);
+        Ok(())
     }
 
     /// Whether the file on disk is another one than was read (larp's menu wrote it, or it is gone).
@@ -197,15 +298,14 @@ impl File {
         if self.stale() {
             let text = std::fs::read_to_string(&self.path).map_err(|e| format!("{}: {e}", self.path.display()))?;
             self.crlf = text.contains("\r\n");
-            (self.lines, self.opts) = parse(&text);
-            self.stamp = std::fs::metadata(&self.path).and_then(|m| m.modified()).ok();
+            self.take(&text);
         }
         Ok(())
     }
 
     /// The same for several keys, in one write.
     pub fn set_all(&mut self, list: &[(String, String)]) -> Result<(), String> {
-        let plain = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric() || " _./x-%".contains(c));
+        let plain = |s: &str| !s.is_empty() && s.chars().all(|c| c.is_ascii_alphanumeric() || " _./x-+%".contains(c));
         if let Some((key, value)) = list.iter().find(|(k, v)| !plain(k) || !plain(v)) {
             return Err(format!("not a value for the settings file: {key} = {value}"));
         }
@@ -214,20 +314,13 @@ impl File {
         for (key, value) in list {
             self.put(key, value);
         }
-        let end = if self.crlf { "\r\n" } else { "\n" };
-        let text = self.lines.join(end) + end;
-        let part = self.path.with_extension("ini.part");
-        std::fs::write(&part, &text)
-            .and_then(|()| std::fs::rename(&part, &self.path))
-            .map_err(|e| format!("{}: {e}", self.path.display()))?;
-        (self.lines, self.opts) = parse(&text);
-        self.stamp = std::fs::metadata(&self.path).and_then(|m| m.modified()).ok();
-        Ok(())
+        self.write()
     }
 
     fn put(&mut self, key: &str, value: &str) {
         let new = format!("{key} = {value}");
-        match self.opts.iter().find(|o| o.key == key).map(|o| o.line) {
+        // (the last of a key that is there twice: the one the game takes)
+        match self.lines.iter().rposition(|l| entry(l).is_some_and(|(k, _)| k == key)) {
             Some(i) => self.lines[i] = new,
             None => {
                 // before the second section's header (and the comment over it), else at the end
@@ -241,8 +334,6 @@ impl File {
                     at -= 1;
                 }
                 self.lines.insert(at, new);
-                // the keys after it stand a line further
-                (_, self.opts) = parse(&self.lines.join("\n"));
             }
         }
     }
@@ -251,6 +342,59 @@ impl File {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn every_build_has_its_options_before_its_first_start() {
+        let dir = std::env::temp_dir().join(format!("playvice-options-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&dir);
+        for line in [
+            &crate::leila::LARPCITY,
+            &crate::leila::LEILA,
+            &crate::leila::SUSPECT,
+            &crate::leila::VODKA,
+            &crate::leila::VODKA092,
+            &crate::leila::VODKAC,
+        ] {
+            let list = Some(List { text: list(line.key).unwrap(), exact: true });
+            let path = dir.join(line.key).join("data").join("settings.ini");
+            let mut f = File::load_with(&path, list).unwrap();
+            assert!(!f.there() && f.opts.len() > 100, "{}: {}", line.key, f.opts.len());
+            for o in &f.opts {
+                assert!(
+                    !o.title.is_empty() && o.value == "default" && (o.range.is_some() || o.values.len() > 1),
+                    "{}: {o:?}",
+                    line.key
+                );
+                // every value it lists can be written
+                let plain = |s: &str| s.chars().all(|c| c.is_ascii_alphanumeric() || " _./x-+%".contains(c));
+                assert!(o.values.iter().all(|v| plain(v)), "{}: {o:?}", line.key);
+            }
+            for key in ["resolution", "frame_rate", "upscaler", "upscaler_mode", "frame_generation", "reflex"] {
+                assert!(f.get(key).is_some(), "{} has no {key}", line.key);
+            }
+            // a pick makes the file, whole, with that one line changed
+            f.set("resolution", "1920x1080").unwrap();
+            let text = std::fs::read_to_string(&path).unwrap();
+            assert!(f.there() && text.contains("\nresolution = 1920x1080\n") && text.lines().count() == f.lines.len());
+            assert_eq!(File::load_with(&path, list).unwrap().chosen("resolution"), Some("1920x1080"));
+        }
+        // a file of an earlier version: the list's options and values, with what the file chose
+        let path = dir.join("old.ini");
+        std::fs::write(&path, "[picture]\n; Frame-rate cap. X.\n; Values: default, 30, 60. Now.\nframe_rate = 60\ngone = on\n")
+            .unwrap();
+        let text = list("vodka").unwrap();
+        let mut f = File::load_with(&path, Some(List { text, exact: true })).unwrap();
+        assert!(f.get("gone").is_none() && f.get("rain_fix").unwrap().title.starts_with("Weather fix"));
+        let rate = f.get("frame_rate").unwrap();
+        assert!(rate.value == "60" && rate.takes("120"));
+        f.set_all(&[("rain_fix".into(), "on".into()), ("frame_rate".into(), "120".into())]).unwrap();
+        let text_now = std::fs::read_to_string(&path).unwrap();
+        assert!(["rain_fix = on", "frame_rate = 120", "gone = on"].iter().all(|l| text_now.lines().any(|t| t == *l)));
+        // of a later version than the list: what the file has comes first
+        let f = File::load_with(&path, Some(List { text, exact: false })).unwrap();
+        assert!(f.get("gone").is_some() && f.get("resolution").is_some() && !f.get("frame_rate").unwrap().takes("40"));
+        std::fs::remove_dir_all(&dir).unwrap();
+    }
 
     const SAMPLE: &str = "; The compatibility layer's settings for this title.\n;\n; Unknown keys are ignored.\n\n; Settings whose effect was read in the title's code.\n[picture]\n\n; Frame-rate cap. Frames a second the title aims for: the frame interval it asks for.\n; Values: default, 30, 40, 60. Takes effect at once. LARP_FRAME_RATE wins over it.\nframe_rate = 30\n\n; Upscaler sharpening. Sharpening of the upscaled picture: FSR's own under FSR.\n; Values: default, off, 0.1, 0.5, 1. Takes effect at once. LARP_SHARPENING wins over it.\nupscaler_sharpening = default\n\n; Resolution. Output size the title renders at.\n; Values: default, 1920x1080, 1280x720. Takes effect at the next start (the title makes its window then).\nresolution = 1920x1080\n\n; Gamma. The picture's gamma, 2.4 at the title's default of 15 (gamma x 0.0533 + 1.6).\n; Values: default, 0 to 30. Takes effect at once.\ngamma = default\n\n; Upscaler mode. Render size while DLSS or FSR upscales.\n; Values: default, quality, balanced, performance, ultra performance. Takes effect at once: the title makes its renderer's resources again. LARP_UPSCALER_SCALE wins over it.\nupscaler_mode = quality\nfirst_person = off\nweather_fix = on\n\n; Untested: settings the title reads whose effect on this host is not known.\n[untested]\n\n; Sun shadow quality. Quality of the sun's shadows.\n; Values: default, low, medium, high, ultra. Takes effect at once: the title makes its renderer's resources again.\ndirectional_shadow_quality = default\n";
 

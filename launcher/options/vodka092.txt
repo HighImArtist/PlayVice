@@ -1,0 +1,1063 @@
+; The compatibility layer's settings for this title: the title's graphics settings, which the
+; console build has no menu for, and the layer's own options.
+;
+; `default` leaves the title's own value (the layer's, for one of the layer's options): with every key at
+; default this file changes nothing. The menu over the game (F10) shows the same options and writes
+; each change here at once, keeping these comments. An environment variable that sets the same thing
+; (each option's comment names it) wins over this file. Unknown keys and values not listed are
+; reported in the log and ignored.
+
+; Settings whose effect was read in the title's code.
+[picture]
+
+; Resolution. Output size the title renders at: its window, its back buffers and the targets sized from the output (the render size is a part of it).
+; Values: default, 5120x2160, 5120x1440, 3840x2400, 3840x2160, 3840x1600, 3840x1080, 3440x1440, 2880x1920, 2880x1800, 2560x1600, 2560x1440, 2560x1080, 2160x1440, 1920x1200, 1920x1080, 1680x1050, 1664x936, 1600x1200, 1600x900, 1440x1080, 1440x900, 1280x960, 1280x800, 1280x720. Takes effect at the next start (the title makes its window and back buffers at this size once, at start). LARP_RESOLUTION wins over it.
+resolution = default
+
+; Window mode. Borderless: fills the whole monitor with Direct Flip and instant Alt+Tab (default). Windowed: standard movable window with a frame. Alt+Enter toggles while playing.
+; Values: default, borderless, windowed. Takes effect at once. LARP_DISPLAY_MODE wins over it.
+display_mode = default
+
+; HDR10. HDR10 output (BT.2020 PQ). Requires Windows HDR turned on for your display; falls back cleanly to SDR otherwise.
+; Values: default, off, on. Takes effect at the next start (the title queries HDR capability once at startup). LARP_HDR wins over it.
+hdr = default
+
+; HDR peak brightness. Brightest highlights in HDR, in nits. Set it to your display's peak brightness. The game's default is 1000.
+; Values: default, 400, 500, 600, 700, 800, 900, 1000, 1100, 1200, 1300, 1400, 1500, 1600, 1700, 1800, 1900, 2000, 2500, 3000, 4000. Takes effect at once.
+hdr_peak_brightness = default
+
+; HDR black level. How dark the shadows get in HDR. Lower gives deeper blacks. The game's default is 50.
+; Values: default, 0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100. Takes effect at once.
+hdr_black_level = default
+
+; HDR brightness. Overall brightness of the picture in HDR. Highlights stay under the peak brightness. The game's default is 50.
+; Values: default, 0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100. Takes effect at once.
+hdr_brightness = default
+
+; HDR HUD brightness. Brightness of the HUD, the game's menus and the performance and settings overlays in HDR, in nits. The default is 150.
+; Values: default, 80, 100, 120, 150, 180, 203, 250, 300, 400, 500. Takes effect at once. LARP_HDR_PAPER_WHITE wins over it.
+hdr_paper_white = default
+
+; Frame-rate cap. Frames a second the title aims for: the frame interval it asks for and the least step of its game clock.
+; Values: default, 20, 30, 40, 60, 120. Takes effect at once. LARP_FRAME_RATE wins over it.
+frame_rate = default
+
+; Smooth frame pacing. Keeps frames evenly spaced when the game runs below the frame rate limit. May add a little input delay.
+; Values: default, off, on. Takes effect at once. LARP_FRAME_PACING wins over it.
+frame_pacing = default
+
+; Upscaler. Game Default (TAAU) uses the game's upscaler. At 1920x1080 it renders at 1280x720. Select DLSS, FSR or XeSS to change the render scale.
+; Values: default, off, dlss, fsr, xess. Takes effect at once: the title makes its renderer's resources again. LARP_UPSCALER wins over it.
+upscaler = default
+
+; Upscaler mode. Series S defaults to Quality (1280x720 at 1920x1080), Series X to Performance. Native DLAA on Series S is experimental up to 2560x1440.
+; Values: default, native, ultra quality, quality, balanced, performance, ultra performance. Takes effect at once: the title makes its renderer's resources again. LARP_UPSCALER_SCALE wins over it.
+upscaler_mode = default
+
+; Upscaler sharpening. Sharpening strength for the upscaled picture (off to 1.0): RCAS or NIS with DLSS and FSR, CAS with DLSS only.
+; Values: default, off, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1. Takes effect at once. LARP_SHARPENING wins over it.
+upscaler_sharpening = default
+
+; Sharpening filter. RCAS (default) or NIS with DLSS and FSR. CAS requires DLSS. Switches live.
+; Values: default, rcas, cas, nis. Takes effect at once. LARP_SHARPENER wins over it.
+upscaler_sharpener = default
+
+; Ray Reconstruction. Use DLSS to denoise ray-traced reflections and shadows. Requires nvngx_dlssd.dll. The title's spatial filters are configured at startup.
+; Values: default, off, on. Takes effect at once. LARP_RR wins over it.
+ray_reconstruction = default
+
+; Raw reflections. Sharper, fuller reflections: the title hands them on unfiltered and Ray Reconstruction cleans them. Costs GPU time. Needs DLSS with ray_reconstruction on at the start; both stay on while they run.
+; Values: default, off, on. Takes effect at the next start (the title is patched for it at the start). LARP_RR_RAW wins over it.
+raw_reflections = default
+
+; Neural Rendering (DLSS 5). Off by default. Native Windows + upscaler. Get Runtimes in System. RTX 50 uses NVIDIA-signed NGX. RTX 20/30/40 uses hash-pinned openNR.
+; Values: default, off, on. Takes effect at once.
+neural_rendering = default
+
+; Neural Rendering resolution. Sets the model resolution. Lower settings reduce GPU work and fine detail. The display resolution stays the same.
+; Values: default, 100%, 75%, 50%, 25%. Takes effect at once.
+neural_rendering_scale = default
+
+; Neural Rendering passes. Extra passes cost GPU time and VRAM. Cards with 8 GB or low available memory run at 1x even when you choose 2x or 3x.
+; Values: default, 1x, 2x, 3x. Takes effect at once.
+neural_rendering_passes = default
+
+; Neural Rendering style. Natural keeps the game's exposure and colours. Standard and cinematic add stronger contrast and shadow darkening.
+; Values: default, natural, standard, cinematic. Takes effect at once.
+neural_rendering_style = default
+
+; Neural Rendering strength. Blends the neural picture with the game's own picture in linear light. Lower values keep more of the original lighting.
+; Values: default, 100%, 80%, 60%, 40%, 20%. Takes effect at once.
+neural_rendering_strength = default
+
+; Neural Rendering detail. Fine surface detail and micro-contrast added by DLSS 5. Lower values reduce sharpening without lowering resolution.
+; Values: default, 100%, 75%, 50%, 25%, 0%. Takes effect at once.
+neural_rendering_detail = default
+
+; Neural Rendering local tone. Local contrast and tone mapping strength applied by DLSS 5 (default 0%). Updates live without recreating the model.
+; Values: default, 0%, 25%, 50%, 75%, 100%. Takes effect at once.
+neural_rendering_local_tone = default
+
+; Neural Rendering skin detail. Detail strength on character skin: Auto follows the model default, or set 0% to 100% live without recreating the model.
+; Values: default, auto, 0%, 25%, 50%, 75%, 100%. Takes effect at once.
+neural_rendering_skin_detail = default
+
+; Neural Rendering auto mask. Lets DLSS 5 automatically mask characters and foreground elements (default on). Updates live.
+; Values: default, off, on. Takes effect at once.
+neural_rendering_auto_mask = default
+
+; Neural Rendering preset. Model variant: Auto lets the driver choose, A is the main model, and B is the lighter, faster model.
+; Values: default, auto, A, B. Takes effect at once.
+neural_rendering_preset = default
+
+; Frame generation. Pictures generated between the title's frames: one, two or three to each (2x to 4x; FSR is 2x; XeSS is 2x on NVIDIA/AMD and up to 4x on Intel Arc). Needs DLSS, FSR or XeSS upscaling.
+; Values: default, off, 2x, 3x, 4x. Takes effect at once. LARP_FRAME_GENERATION wins over it.
+frame_generation = default
+
+; Frame generator. What generates the pictures between the title's frames: NVIDIA DLSS frame generation (Streamline; RTX 40/50 or MFG-Unlocker), AMD FSR (2x on any card), or Intel XeSS (2x on NVIDIA/AMD, 2x-4x on Intel Arc; libxess_fg.dll + libxell.dll in xess\ beside vodka.exe; takes effect on restart).
+; Values: default, dlss, fsr, xess. Takes effect at once. LARP_FRAME_GENERATOR wins over it.
+frame_generator = default
+
+; NVIDIA Reflex. The driver starts each frame's game tick as late as the card can take the frame, so what the pad does shows sooner. Boost also holds the card at its highest clock. NVIDIA cards.
+; Values: default, off, on, boost. Takes effect at once. LARP_REFLEX wins over it.
+reflex = default
+
+; Reflex 2 Frame Warp. Experimental. Warps the 3D view to your aim. RTX, nvngx_latewarp.dll and an upscaler. Alone or with DLSS FG, not FSR/XeSS FG. Off by default.
+; Values: default, off, on. Takes effect at once.
+frame_warp = default
+
+; Frame Warp reach. Degrees Frame Warp may turn a frame (less in 3rd person, vehicles, low FPS). Above 1.9 leaves NGX's cleanest kernel: more edge smear.
+; Values: default, 1.0, 1.5, 1.9, 2.5, 3.0, 4.0. Takes effect at once. LARP_FRAME_WARP_MAX_DEG wins over it.
+frame_warp_reach = default
+
+; Texture detail. Streamed textures one or two levels coarser than the title asks for, at every distance: each level down takes about three quarters off the nearest textures' memory on the card. For a card whose memory fills (the VRAM row of the performance overlay).
+; Values: default, full, 1 level down, 2 levels down. Takes effect at once. LARP_TEXTURE_DETAIL wins over it.
+texture_detail = default
+
+; Texture sharpness. Sharp keeps fine texture detail when upscaling, as the title asks. Soft is one level softer, for grating or fabric that shimmers. Off looks blurry.
+; Values: default, sharp, soft, off. Takes effect at the next start (the title's samplers are made with it once, at start). LARP_SECONDARY_MIP_BIAS wins over it.
+texture_sharpness = default
+
+; 16x anisotropic filtering. Keeps roads, floors and walls sharp when seen at a low angle. Off uses the title's own, lower levels. A change prepares some pipelines again.
+; Values: default, off, on. Takes effect at the next start (the title's samplers and pipelines are made with it). LARP_ANISO_16 wins over it.
+anisotropic_filtering = default
+
+; Full-detail reflections. Traces ray-traced reflections at full detail at every quality level, as the title's Ultra does. Costs GPU time.
+; Values: default, off, on. Takes effect at the next start (the title's quality table is changed at the start). LARP_FULL_REFLECTIONS wins over it.
+full_reflections = default
+
+; Depth of field. Experimental. Off: no depth-of-field blur, everything stays in focus.
+; Values: default, off, on. Takes effect at the next start (the title's shaders are translated with it once, at start). LARP_DEPTH_OF_FIELD wins over it.
+depth_of_field = default
+
+; First-person view. Switches to the character's view on foot and while driving. Game build 1.0.2.1 only.
+; Values: default, off, on. Takes effect at once. LARP_FIRST_PERSON wins over it.
+first_person = default
+
+; First-person FOV. Base horizontal field of view at 16:9. Zoom still works.
+; Values: default, 70 to 120. Takes effect at once.
+first_person_fov = default
+
+; Colour filter. Reduces the yellow cast in the picture. 0% leaves it unchanged; 100% gives the strongest correction.
+; Values: default, 0%, 25%, 50%, 75%, 100%. Takes effect at once. LARP_COLOR_FILTER wins over it.
+color_filter = default
+
+; Vignette. Experimental. Off: the corners of the picture are not darkened (the final pass runs a little slower).
+; Values: default, off, on. Takes effect at the next start (the title's shaders are translated with it once, at start). LARP_VIGNETTE wins over it.
+vignette = default
+
+; Aim and speed vignette. Experimental, game build 1.0.2.1 only. Off: no dark vignette when aiming or moving fast; the exposure then stays as it is too.
+; Values: default, off, on. Takes effect at the next start (the title's code is patched for it once, before it runs). LARP_AIM_VIGNETTE wins over it.
+aim_vignette = default
+
+; Dark screen edges. Experimental, partial: if square blocks show, turn it back on. Off: the top, bottom and sides are not darkened.
+; Values: default, off, on. Takes effect at the next start (the title's shaders are translated with it once, at start). LARP_DARK_EDGES wins over it.
+dark_edges = default
+
+; Heat haze. Experimental. Off: skips heat shimmer distortion while keeping sky and atmosphere intact.
+; Values: default, off, on. Takes effect at the next start (the title's shaders are translated with it once, at start). LARP_HEAT_HAZE wins over it.
+heat_haze = default
+
+; Draw distance scale. Scales object and grass detail distances and raises small-object culling below 100% to cut CPU draw calls live.
+; Values: default, 20%, 30%, 40%, 50%, 60%, 70%, 80%, 90%, 100%, 125%, 150%. Takes effect at once. LARP_DRAW_SCALE wins over it.
+draw_scale = default
+
+; Crowd density. Scales ambient pedestrian and scenario spawn density live (0% to 150%) to cut CPU AI and draw load (1.0.2.1).
+; Values: default, 0%, 10%, 25%, 40%, 50%, 65%, 75%, 85%, 100%, 125%, 150%. Takes effect at once. LARP_CROWD_DENSITY wins over it.
+crowd_density = default
+
+; Traffic density. Scales road and parked vehicle spawn density live (0% to 150%) to cut CPU simulation and draw load (1.0.2.1).
+; Values: default, 0%, 10%, 25%, 40%, 50%, 65%, 75%, 85%, 100%, 125%, 150%. Takes effect at once. LARP_TRAFFIC_DENSITY wins over it.
+traffic_density = default
+
+; Render scale (title's). The title's own render size as a part of the output size; while DLSS or FSR upscales its size is used instead.
+; Values: default, 1/1, 1/2, 2/3, 3/4, 4/5, 5/6, 7/8, 9/10, 11/12, 14/15, 29/30. Takes effect at once: the title makes its renderer's resources again.
+scaling_mode = default
+
+; Temporal anti-aliasing. The title's temporal anti-aliasing: 0 turns it off, above 0 on (1 is the title's default).
+; Values: default, 0, 1, 2. Takes effect at once: the title makes its renderer's resources again.
+taa = default
+
+; Motion blur. The title's motion blur.
+; Values: default, off, on. Takes effect at once: the title makes its renderer's resources again.
+motion_blur = default
+
+; Motion blur limit. Longest blur, the limit of the motion blur's length (the title's default is 16).
+; Values: default, 4, 8, 12, 16, 24, 32. Takes effect at once.
+motion_blur_limit = default
+
+; Motion blur scale. Strength of the motion blur, a factor on its length (the title's default is 1).
+; Values: default, 0.25, 0.5, 0.75, 1, 1.5, 2. Takes effect at once.
+motion_blur_scale = default
+
+; Gamma. The picture's gamma, 2.4 at the title's default of 15 (gamma x 0.0533 + 1.6).
+; Values: default, 0 to 30. Takes effect at once.
+gamma = default
+
+; Sync interval. Display refreshes a frame; it sets the frame rate only while the frame-rate cap is 0.
+; Values: default, 1, 2, 3, 4. Takes effect at once: the title makes its renderer's resources again.
+sync_interval = default
+
+; Rain Fix override (F10). Default follows the launcher. On or Off overrides it immediately. Missions and cutscenes keep their own rain.
+; Values: default, off, on. Takes effect at once.
+rain_fix = default
+
+; Settings menu key. Open or close settings. Reset to restore F10.
+; Values: default, f1, f2, f3, f4, f10. Takes effect at once.
+menu_key = default
+
+; First-person key. Choose Off to free F7 for another action.
+; Values: default, f7, off. Takes effect at once.
+first_person_key = default
+
+; Performance overlay. Show a compact frame rate display or detailed performance statistics.
+; Values: default, off, simple, full. Takes effect at once. LARP_PERF_OVERLAY wins over it.
+perf_overlay = default
+
+; Performance overlay size. Resize the performance overlay and its text. Large sizes shrink to fit the screen.
+; Values: default, 75%, 100%, 125%, 150%, 200%. Takes effect at once. LARP_PANEL_SCALE wins over it.
+panel_scale = default
+
+; Performance overlay key. Cycle the performance overlay between Off, Simple and Full. Choose Off to disable the shortcut.
+; Values: default, f1, f2, f3, f4, f5, f6, f7, f8, f9, f11, f12, insert, home, end, pageup, pagedown, pause, scrolllock, printscreen, off. Takes effect at once. LARP_PANEL_KEY wins over it.
+panel_key = default
+
+; Perf Alerts. Auto warns only when VRAM, memory or shader compiling hurts FPS (F11 hides it). Always shows what limits FPS at the top. Off: none.
+; Values: default, auto, always, off. Takes effect at once.
+perf_alerts = default
+
+; Left stick sensitivity. Controller only. Below 100%, a full push reduces movement and steering.
+; Values: default, 25%, 50%, 60%, 70%, 80%, 90%, 100%, 110%, 120%, 130%, 140%, 150%, 175%, 200%. Takes effect at once.
+left_stick_sensitivity = default
+
+; Left stick curve. Controller only. Quadratic softens small moves and keeps the full push.
+; Values: default, linear, quadratic. Takes effect at once.
+left_stick_curve = default
+
+; Right stick sensitivity. Controller only. Below 100%, a full push turns the camera more slowly.
+; Values: default, 25%, 50%, 60%, 70%, 80%, 90%, 100%, 110%, 120%, 130%, 140%, 150%, 175%, 200%. Takes effect at once.
+right_stick_sensitivity = default
+
+; Right stick curve. Controller only. Quadratic softens small moves and keeps the full push.
+; Values: default, linear, quadratic. Takes effect at once.
+right_stick_curve = default
+
+; Performance overlay position. Choose which corner of the screen shows the performance overlay.
+; Values: default, top-left, top-right, bottom-left, bottom-right. Takes effect at once. LARP_PANEL_POSITION wins over it.
+panel_position = default
+
+; Settings menu size. Resize the F10 menu and its text. The menu stays centered.
+; Values: default, 75%, 80%, 85%, 90%, 95%, 100%, 105%, 110%, 115%. Takes effect at once. LARP_MENU_SCALE wins over it.
+menu_scale = default
+
+; Overlay opacity. Lower values show more of the game behind the performance overlay, settings and notices. Text stays solid.
+; Values: default, 40%, 45%, 50%, 55%, 60%, 65%, 70%, 75%, 80%, 85%, 90%, 95%, 100%. Takes effect at once. LARP_OVERLAY_OPACITY wins over it.
+overlay_opacity = default
+
+; The controller: the DualSense, as the PS5 version has it, and what each
+; button presses while you play.
+[controller]
+
+; Light bar effect. Police lights on the light bar. Turn this off to keep your Light bar color on all the time. Also works with a PS4 controller.
+; Values: default, off, on. Takes effect at once.
+controller_light_bar = default
+
+; Light bar color. Not on PS5. The light bar's color while the police are not chasing you. Also works with a PS4 controller.
+; Values: default, blue, red, amber, magenta, green, purple, white. Takes effect at once.
+controller_light_bar_color = default
+
+; Jason's light bar color. Not on PS5. Instead of Light bar color while you play Jason. Police lights still win. Also works with a PS4 controller.
+; Values: default, blue, red, amber, magenta, green, purple, white. Takes effect at once.
+controller_light_bar_jason = default
+
+; Lucia's light bar color. Not on PS5. Instead of Light bar color while you play Lucia. Police lights still win. Also works with a PS4 controller.
+; Values: default, blue, red, amber, magenta, green, purple, white. Takes effect at once.
+controller_light_bar_lucia = default
+
+; Wanted stars on player lights. DualSense only, not on PS5. Player lights show wanted stars like PS5 player numbers. All off with none, all five blink at six.
+; Values: default, off, on. Takes effect at once.
+controller_wanted_stars = default
+
+; Controller speaker. DualSense: phone, calls, GPS and police radio on its speaker, or on your normal output too. Off with headphones in the controller.
+; Values: default, off, on, both. Takes effect at once.
+controller_speaker = default
+
+; Controller speaker volume. DualSense: how loud its speaker is, 1 to 10. Needs Controller speaker on.
+; Values: default, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10. Takes effect at once.
+controller_speaker_volume = default
+
+; Mute button. DualSense: a press moves its speaker's sounds to the normal output, or back. Lit while muted.
+; Values: default, off, controller speaker. Takes effect at once.
+controller_mute_button = default
+
+; Controller phone and GPS. DualSense: phone, calls and GPS play on the controller. Needs Controller speaker on.
+; Values: default, off, on. Takes effect at once.
+controller_speaker_phone = default
+
+; Controller cop scanner. DualSense: the cop scanner plays on the controller. Needs Controller speaker on.
+; Values: default, off, on. Takes effect at once.
+controller_cop_scanner = default
+
+; Controller connection. Auto: cable if it's in, else Bluetooth. Bluetooth: always wireless. USB: no haptics or sound without cable. Also works with a PS4 controller.
+; Values: default, auto, bluetooth, usb. Takes effect at once.
+controller_connection = default
+
+; Vibration strength. DualSense, on top of the game's own vibration setting: off there is off here. A low Windows volume for the controller makes it weaker.
+; Values: default, off, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10. Takes effect at once.
+controller_vibration_strength = default
+
+; Haptics boost. DualSense, USB and Bluetooth. Makes vibration stronger than on PS5, up to about Xbox strength at Max.
+; Values: default, off, low, medium, high, max. Takes effect at once.
+controller_haptics_boost = default
+
+; Trigger strength. DualSense: how strong the adaptive triggers are. 10 is as on PS5. Above 10: stronger than PS5, uses more battery.
+; Values: default, off, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20. Takes effect at once.
+controller_trigger_strength = default
+
+; Aim trigger. Not on PS5. L2 on foot and as a passenger. Default and when unsure: Trigger strength. Above 10: stronger than PS5, uses more battery.
+; Values: default, off, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20. Takes effect at once.
+controller_trigger_aim = default
+
+; Shoot trigger. Not on PS5. R2 on foot and as a passenger. Default and when unsure: Trigger strength. Above 10: stronger than PS5, uses more battery.
+; Values: default, off, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20. Takes effect at once.
+controller_trigger_shoot = default
+
+; Brake trigger. Not on PS5. L2 in the driver's seat of any vehicle. Default and when unsure: Trigger strength. Above 10: stronger than PS5, uses more battery.
+; Values: default, off, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20. Takes effect at once.
+controller_trigger_brake = default
+
+; Gas trigger. Not on PS5. R2 in the driver's seat of any vehicle. Default and when unsure: Trigger strength. Above 10: stronger than PS5, uses more battery.
+; Values: default, off, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20. Takes effect at once.
+controller_trigger_gas = default
+
+; Always on stiffness. Not on PS5, uses more battery. Steady resistance on both triggers, 10 is full. Adds to light game effects. Off in menus, the map and F10.
+; Values: default, off, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10. Takes effect at once.
+controller_trigger_stiffness = default
+
+; Touchpad. Not on PS5. One finger moves around the map, two zoom it. Swipes are D-pad presses outside the map. Also works with a PS4 controller.
+; Values: default, off, map, swipes, map and swipes. Takes effect at once.
+controller_touchpad = default
+
+; Touchpad sensitivity. How fast the touchpad moves and zooms the map, 1 to 10. Higher also takes shorter swipes. Also works with a PS4 controller.
+; Values: default, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10. Takes effect at once.
+controller_touchpad_sensitivity = default
+
+; Invert touchpad map. Off: you move across the map the way your finger goes. On: your finger pulls the map along. Also works with a PS4 controller.
+; Values: default, off, on. Takes effect at once.
+controller_touchpad_invert = default
+
+; Swipe up. What this swipe on the touchpad presses while you play. Needs Swipes on under Touchpad. Also works with a PS4 controller.
+; Values: default, off, cross, circle, square, triangle, L1, R1, L2, R2, L3, R3, d-pad up, d-pad down, d-pad left, d-pad right, options, touchpad click. Takes effect at once.
+controller_swipe_up = default
+
+; Swipe down. What this swipe on the touchpad presses while you play. Needs Swipes on under Touchpad. Also works with a PS4 controller.
+; Values: default, off, cross, circle, square, triangle, L1, R1, L2, R2, L3, R3, d-pad up, d-pad down, d-pad left, d-pad right, options, touchpad click. Takes effect at once.
+controller_swipe_down = default
+
+; Swipe left. What this swipe on the touchpad presses while you play. Needs Swipes on under Touchpad. Also works with a PS4 controller.
+; Values: default, off, cross, circle, square, triangle, L1, R1, L2, R2, L3, R3, d-pad up, d-pad down, d-pad left, d-pad right, options, touchpad click. Takes effect at once.
+controller_swipe_left = default
+
+; Swipe right. What this swipe on the touchpad presses while you play. Needs Swipes on under Touchpad. Also works with a PS4 controller.
+; Values: default, off, cross, circle, square, triangle, L1, R1, L2, R2, L3, R3, d-pad up, d-pad down, d-pad left, d-pad right, options, touchpad click. Takes effect at once.
+controller_swipe_right = default
+
+; Swipe up and hold. Held down while the finger stays after the swipe. Off: only the swipe. Needs Swipes on. Also works with a PS4 controller.
+; Values: default, off, cross, circle, square, triangle, L1, R1, L2, R2, L3, R3, d-pad up, d-pad down, d-pad left, d-pad right, options, touchpad click. Takes effect at once.
+controller_swipe_up_hold = default
+
+; Swipe down and hold. Held down while the finger stays after the swipe. Off: only the swipe. Needs Swipes on. Also works with a PS4 controller.
+; Values: default, off, cross, circle, square, triangle, L1, R1, L2, R2, L3, R3, d-pad up, d-pad down, d-pad left, d-pad right, options, touchpad click. Takes effect at once.
+controller_swipe_down_hold = default
+
+; Swipe left and hold. Held down while the finger stays after the swipe. Off: only the swipe. Needs Swipes on. Also works with a PS4 controller.
+; Values: default, off, cross, circle, square, triangle, L1, R1, L2, R2, L3, R3, d-pad up, d-pad down, d-pad left, d-pad right, options, touchpad click. Takes effect at once.
+controller_swipe_left_hold = default
+
+; Swipe right and hold. Held down while the finger stays after the swipe. Off: only the swipe. Needs Swipes on. Also works with a PS4 controller.
+; Values: default, off, cross, circle, square, triangle, L1, R1, L2, R2, L3, R3, d-pad up, d-pad down, d-pad left, d-pad right, options, touchpad click. Takes effect at once.
+controller_swipe_right_hold = default
+
+; Cross / A. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_cross = default
+
+; Circle / B. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_circle = default
+
+; Square / X. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_square = default
+
+; Triangle / Y. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_triangle = default
+
+; L1 / LB. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_l1 = default
+
+; R1 / RB. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_r1 = default
+
+; L2 / LT. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_l2 = default
+
+; R2 / RT. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_r2 = default
+
+; L3 / LS. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_l3 = default
+
+; R3 / RS. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_r3 = default
+
+; D-pad up. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_up = default
+
+; D-pad down. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_down = default
+
+; D-pad left. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_left = default
+
+; D-pad right. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_right = default
+
+; Options / Menu. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_options = default
+
+; Create / Touchpad click / View. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_touchpad_click = default
+
+; Cross / A. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drive_cross = default
+
+; Circle / B. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drive_circle = default
+
+; Square / X. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drive_square = default
+
+; Triangle / Y. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drive_triangle = default
+
+; L1 / LB. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drive_l1 = default
+
+; R1 / RB. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drive_r1 = default
+
+; L2 / LT. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drive_l2 = default
+
+; R2 / RT. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drive_r2 = default
+
+; L3 / LS. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drive_l3 = default
+
+; R3 / RS. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drive_r3 = default
+
+; D-pad up. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drive_up = default
+
+; D-pad down. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drive_down = default
+
+; D-pad left. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drive_left = default
+
+; D-pad right. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drive_right = default
+
+; Options / Menu. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drive_options = default
+
+; Create / Touchpad click / View. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drive_touchpad_click = default
+
+; Cross / A. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_boat_cross = default
+
+; Circle / B. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_boat_circle = default
+
+; Square / X. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_boat_square = default
+
+; Triangle / Y. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_boat_triangle = default
+
+; L1 / LB. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_boat_l1 = default
+
+; R1 / RB. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_boat_r1 = default
+
+; L2 / LT. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_boat_l2 = default
+
+; R2 / RT. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_boat_r2 = default
+
+; L3 / LS. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_boat_l3 = default
+
+; R3 / RS. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_boat_r3 = default
+
+; D-pad up. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_boat_up = default
+
+; D-pad down. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_boat_down = default
+
+; D-pad left. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_boat_left = default
+
+; D-pad right. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_boat_right = default
+
+; Options / Menu. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_boat_options = default
+
+; Create / Touchpad click / View. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_boat_touchpad_click = default
+
+; Cross / A. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_fly_cross = default
+
+; Circle / B. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_fly_circle = default
+
+; Square / X. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_fly_square = default
+
+; Triangle / Y. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_fly_triangle = default
+
+; L1 / LB. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_fly_l1 = default
+
+; R1 / RB. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_fly_r1 = default
+
+; L2 / LT. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_fly_l2 = default
+
+; R2 / RT. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_fly_r2 = default
+
+; L3 / LS. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_fly_l3 = default
+
+; R3 / RS. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_fly_r3 = default
+
+; D-pad up. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_fly_up = default
+
+; D-pad down. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_fly_down = default
+
+; D-pad left. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_fly_left = default
+
+; D-pad right. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_fly_right = default
+
+; Options / Menu. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_fly_options = default
+
+; Create / Touchpad click / View. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_fly_touchpad_click = default
+
+; Cross / A. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drone_cross = default
+
+; Circle / B. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drone_circle = default
+
+; Square / X. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drone_square = default
+
+; Triangle / Y. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drone_triangle = default
+
+; L1 / LB. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drone_l1 = default
+
+; R1 / RB. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drone_r1 = default
+
+; L2 / LT. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drone_l2 = default
+
+; R2 / RT. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drone_r2 = default
+
+; L3 / LS. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drone_l3 = default
+
+; R3 / RS. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drone_r3 = default
+
+; D-pad up. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drone_up = default
+
+; D-pad down. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drone_down = default
+
+; D-pad left. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drone_left = default
+
+; D-pad right. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drone_right = default
+
+; Options / Menu. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drone_options = default
+
+; Create / Touchpad click / View. What this button presses while you play. Menus, the map and F10 stay normal. Prompts on screen still show the original buttons.
+; Values: default, cross / A, circle / B, square / X, triangle / Y, L1 / LB, R1 / RB, L2 / LT, R2 / RT, L3 / LS, R3 / RS, d-pad up, d-pad down, d-pad left, d-pad right, options / Menu, touchpad click / View. Takes effect at once.
+controller_remap_drone_touchpad_click = default
+
+; Left paddle. DualSense Edge only, untested: the button its left paddle also presses.
+; Values: default, off, cross, circle, square, triangle, L1, R1, L2, R2, L3, R3, d-pad up, d-pad down, d-pad left, d-pad right, options, touchpad click. Takes effect at once.
+controller_edge_left_paddle = default
+
+; Right paddle. DualSense Edge only, untested: the button its right paddle also presses.
+; Values: default, off, cross, circle, square, triangle, L1, R1, L2, R2, L3, R3, d-pad up, d-pad down, d-pad left, d-pad right, options, touchpad click. Takes effect at once.
+controller_edge_right_paddle = default
+
+; Left Fn. DualSense Edge only, untested: the button its left Fn button also presses.
+; Values: default, off, cross, circle, square, triangle, L1, R1, L2, R2, L3, R3, d-pad up, d-pad down, d-pad left, d-pad right, options, touchpad click. Takes effect at once.
+controller_edge_left_fn = default
+
+; Right Fn. DualSense Edge only, untested: the button its right Fn button also presses.
+; Values: default, off, cross, circle, square, triangle, L1, R1, L2, R2, L3, R3, d-pad up, d-pad down, d-pad left, d-pad right, options, touchpad click. Takes effect at once.
+controller_edge_right_fn = default
+
+; Untested: settings the title reads whose effect on this host is not known. Quality levels:
+; low, medium, high, ultra.
+[untested]
+
+; Desired frame rate. A frame rate the title keeps beside the cap; no reader of it was found.
+; Values: default, 30, 40, 60. Takes effect at once.
+desired_fps = default
+
+; Sun shadow quality. Quality of the sun's shadows.
+; Values: default, low, medium, high, ultra. Takes effect at once: the title makes its renderer's resources again.
+directional_shadow_quality = default
+
+; Global illumination quality. Quality of the global illumination.
+; Values: default, low, medium, high, ultra. Takes effect at once: the title makes its renderer's resources again.
+global_illumination_quality = default
+
+; Graphics quality preset. The title's graphics preset number; no reader of it was found.
+; Values: default, 0, 1, 2, 3. Takes effect at once.
+graphics_quality_preset = default
+
+; Lighting quality. Quality of the lighting.
+; Values: default, low, medium, high, ultra. Takes effect at once.
+lighting_quality = default
+
+; Local shadow quality. Quality of the shadows of local lights.
+; Values: default, low, medium, high, ultra. Takes effect at once: the title makes its renderer's resources again.
+local_shadow_quality = default
+
+; Mirror quality. Quality of mirror reflections.
+; Values: default, low, medium, high, ultra. Takes effect at once: the title makes its renderer's resources again.
+mirror_quality = default
+
+; Particle quality. Quality of particles.
+; Values: default, low, medium, high, ultra. Takes effect at once.
+particle_quality = default
+
+; Reflection quality. Quality of reflections.
+; Values: default, low, medium, high, ultra. Takes effect at the next start (a crash was reported after changing reflections during play).
+reflection_quality = default
+
+; Subsurface scattering. Quality of subsurface scattering (skin and the like).
+; Values: default, low, medium, high, ultra. Takes effect at once: the title makes its renderer's resources again.
+subsurface_scatter_quality = default
+
+; Tessellation. Tessellation level.
+; Values: default, low, medium, high, ultra. Takes effect at once.
+tessellation = default
+
+; Texture quality. Texture quality; no reader of it was found.
+; Values: default, low, medium, high, ultra. Takes effect at once.
+texture_quality = default
+
+; Volumetrics quality. Quality of volumetric effects (fog, light shafts).
+; Values: default, low, medium, high, ultra. Takes effect at once.
+volumetrics_quality = default
+
+; Water quality. Quality of water.
+; Values: default, low, medium, high, ultra. Takes effect at once.
+water_quality = default
+
+; Asynchronous compute. Lets the title run work on its asynchronous compute queue.
+; Values: default, off, on. Takes effect at once.
+async_compute_enabled = default
+
+; Light through thin surfaces. Quality of light through thin surfaces (leaves, cloth).
+; Values: default, low, medium, high, ultra. Takes effect at once.
+alpha_transmission = default
+
+; Ray-tracing structure quality. Quality of the ray-tracing structures.
+; Values: default, low, medium, high, ultra. Takes effect at once.
+bvh_quality = default
+
+; Damage models. Damage models of vehicles and objects.
+; Values: default, off, on. Takes effect at once.
+damage_models_enabled = default
+
+; Decal quality. Quality of decals.
+; Values: default, low, medium, high, ultra. Takes effect at once.
+decal_quality = default
+
+; Decoration texture shift. Resolution of decoration textures, as a power-of-two shift down.
+; Values: default, 0, 1, 2, 3. Takes effect at once: the title makes its renderer's resources again.
+decoration_resolution_shift = default
+
+; Deep surface quality. Quality of deep surfaces (snow, mud, sand that deforms).
+; Values: default, low, medium, high, ultra. Takes effect at once: the title makes its renderer's resources again.
+deepsurface_quality = default
+
+; Sun screen-space shadows. Quality of the sun's screen-space shadows.
+; Values: default, 0, 1, 2, 3. Takes effect at once.
+directional_screen_space_shadow_quality = default
+
+; Fur display quality. Quality of fur.
+; Values: default, low, medium, high, ultra. Takes effect at once.
+fur_display_quality = default
+
+; Grass detail distance. Distance scale of grass detail.
+; Values: default, 0.25, 0.5, 0.75, 1, 1.5, 2, 4. Takes effect at once.
+grass_lod = default
+
+; Hair memory budget. Memory budget of hair on the card.
+; Values: default, low, medium, high, ultra. Takes effect at once.
+hair_gpu_memory_budget = default
+
+; Hair simulation quality. Quality of the hair simulation.
+; Values: default, low, medium, high, ultra. Takes effect at once.
+hair_simulation_quality = default
+
+; Object detail distance. Distance scale of object detail.
+; Values: default, 0.25, 0.5, 0.75, 1, 1.5, 2, 4. Takes effect at once.
+lod_scale = default
+
+; Texture distance, all. Texture detail distance scale, all textures.
+; Values: default, 0.25, 0.5, 0.75, 1, 1.5, 2, 4. Takes effect at once.
+tex_lod_scale_global = default
+
+; Texture distance, high mat.. Texture detail distance scale, high-detail materials.
+; Values: default, 0.0625, 0.125, 0.1875, 0.25, 0.375, 0.5, 1. Takes effect at once.
+tex_lod_scale_mat_high = default
+
+; Texture distance, medium mat.. Texture detail distance scale, medium-detail materials.
+; Values: default, 0.125, 0.25, 0.375, 0.5, 0.75, 1, 2. Takes effect at once.
+tex_lod_scale_mat_med = default
+
+; Texture distance, low mat.. Texture detail distance scale, low-detail materials.
+; Values: default, 0.25, 0.5, 0.75, 1, 1.5, 2, 4. Takes effect at once.
+tex_lod_scale_mat_low = default
+
+; Texture distance, buildings. Texture detail distance scale, buildings.
+; Values: default, 0.25, 0.5, 0.75, 1, 1.5, 2, 4. Takes effect at once.
+tex_lod_scale_buildings = default
+
+; Texture distance, objects. Texture detail distance scale, objects.
+; Values: default, 0.25, 0.5, 0.75, 1, 1.5, 2, 4. Takes effect at once.
+tex_lod_scale_objects = default
+
+; Texture distance, HD models. Texture detail distance scale, high-detail models.
+; Values: default, 0.25, 0.5, 0.75, 1, 1.5, 2, 4. Takes effect at once.
+tex_lod_scale_hd = default
+
+; Texture distance, lone HD. Texture detail distance scale, high-detail models without a parent.
+; Values: default, 0.25, 0.5, 0.75, 1, 1.5, 2, 4. Takes effect at once.
+tex_lod_scale_orphan_hd = default
+
+; Texture distance, distant. Texture detail distance scale, distant models.
+; Values: default, 0.5, 1, 1.5, 2, 3, 4, 8. Takes effect at once.
+tex_lod_scale_lod = default
+
+; Texture distance, far 1. Texture detail distance scale, far models, level 1.
+; Values: default, 1, 2, 3, 4, 6, 8, 16. Takes effect at once.
+tex_lod_scale_slod1 = default
+
+; Texture distance, far 2. Texture detail distance scale, far models, level 2.
+; Values: default, 2, 4, 6, 8, 12, 16, 32. Takes effect at once.
+tex_lod_scale_slod2 = default
+
+; Texture distance, far 3. Texture detail distance scale, far models, level 3.
+; Values: default, 4, 8, 12, 16, 24, 32, 64. Takes effect at once.
+tex_lod_scale_slod3 = default
+
+; Texture distance, far 4. Texture detail distance scale, far models, level 4.
+; Values: default, 8, 16, 24, 32, 48, 64, 128. Takes effect at once.
+tex_lod_scale_slod4 = default
+
+; Small object cull size. Size under which small objects are not drawn.
+; Values: default, 0, 0.5, 1, 2, 4. Takes effect at once.
+small_cull_threshold = default
+
+; Texture upgrades a frame. Texture detail upgrades the streamer makes a frame at most.
+; Values: default, 1, 2, 5, 10, 20, 40. Takes effect at once.
+max_tex_upgrades_per_frame = default
+
+; Texture streaming quality. Quality of texture streaming.
+; Values: default, low, medium, high, ultra. Takes effect at once.
+texture_streaming_quality = default
+
+; Lens flare resolution shift. Resolution of lens flares, as a power-of-two division of the screen.
+; Values: default, 0 to 4. Takes effect at once.
+lens_flares_screen_res_div_exponent = default
+
+; People texture limit. Highest texture quality of people.
+; Values: default, low, medium, high, ultra. Takes effect at once.
+ped_max_texture_quality = default
+
+; People props texture limit. Highest texture quality of people's props.
+; Values: default, low, medium, high, ultra. Takes effect at once.
+ped_prop_max_texture_quality = default
+
+; Parallax occlusion quality. Quality of parallax occlusion mapping.
+; Values: default, low, medium, high, ultra. Takes effect at once.
+pom_quality = default
+
+; Ray-traced sun shadows. Ray-traced shadows of the sun.
+; Values: default, low, medium, high, ultra. Takes effect at once.
+rt_directional_shadows = default
+
+; Ray-traced local shadows. Ray-traced shadows of local lights.
+; Values: default, low, medium, high, ultra. Takes effect at the next start (the title makes the scene they are traced in once, at start).
+rt_local_shadows = default
+
+; Ray-traced distant lights. Ray-traced shadows of distant lights.
+; Values: default, off, on. Takes effect at once.
+rt_lod_light_shadows = default
+
+; Ray-traced moving shadows. Ray-traced shadows of moving objects.
+; Values: default, off, on. Takes effect at once.
+rt_dynamic_shadows = default
+
+; See-through shadow quality. Quality of shadows of see-through surfaces.
+; Values: default, low, medium, high, ultra. Takes effect at once.
+shadow_alpha_shadow_quality = default
+
+; Tinted see-through shadows. Tinted shadows of see-through surfaces.
+; Values: default, off, on. Takes effect at once.
+shadow_alpha_tinted_shadows = default
+
+; Grass shadows. Quality of grass shadows.
+; Values: default, low, medium, high, ultra. Takes effect at once.
+shadow_grass_shadows = default
+
+; Long shadows. Long shadows.
+; Values: default, off, on. Takes effect at once.
+shadow_long_shadows = default
+
+; Particle shadows. Shadows of particles.
+; Values: default, off, on. Takes effect at once.
+shadow_particle_shadows = default
+
+; Soft shadows. Soft shadows.
+; Values: default, low, medium, high, ultra. Takes effect at once: the title makes its renderer's resources again.
+shadow_soft_shadows = default
+
+; Sharpening strength (adv.). A second sharpening strength, of the advanced part; no reader of it was found.
+; Values: default, 0, 0.25, 0.5, 0.75, 1, 1.25, 1.5, 2. Takes effect at once.
+sharpen_intensity = default
+
+; Screen-space samples. Samples of the screen-space reflection and occlusion.
+; Values: default, 1, 2, 4, 8. Takes effect at once.
+ssro_sample_count = default
+
+; Transfer queues. Lets the title use its transfer queues.
+; Values: default, off, on. Takes effect at once.
+transfer_queues_enabled = default
+
+; Tree quality. Quality of trees.
+; Values: default, low, medium, high, ultra. Takes effect at once.
+tree_quality = default
+
+; Tree tessellation. Tessellation of trees.
+; Values: default, off, on. Takes effect at once.
+tree_tessellation_enabled = default
+
+; Imposter quality. Quality of imposters (flat stand-ins for distant objects).
+; Values: default, low, medium, high, ultra. Takes effect at once.
+imposter_quality = default
+
+; Vehicle detail bias. Detail bias of vehicles.
+; Values: default, -1, -0.5, 0, 0.5, 1. Takes effect at once.
+vehicle_lod_bias = default
+
+; Vehicle texture limit. Highest texture quality of vehicles.
+; Values: default, low, medium, high, ultra. Takes effect at once.
+vehicle_max_texture_quality = default
+
+; High-detail vehicles. Vehicles in high detail at once.
+; Values: default, 0, 1, 2, 3, 4, 6, 8. Takes effect at once.
+vehicle_hd_count = default
+
+; Volumetric lighting quality. Quality of the lighting of volumetric effects.
+; Values: default, low, medium, high, ultra. Takes effect at once: the title makes its renderer's resources again.
+volumetrics_lighting_quality = default
+
+; Volumetric full resolution. Ray marching of volumetric effects at an unclamped resolution.
+; Values: default, off, on. Takes effect at once: the title makes its renderer's resources again.
+volumetrics_raymarch_resolution_unclamped = default
+
+; Water lighting quality. Quality of the lighting of water.
+; Values: default, low, medium, high, ultra. Takes effect at once: the title makes its renderer's resources again.
+water_lighting_quality = default
+
+; Water reflection width. Width of the water reflection.
+; Values: default, 256, 512, 1024, 2048. Takes effect at once.
+water_reflection_res_x = default
+
+; Water reflection height. Height of the water reflection.
+; Values: default, 128, 256, 512, 1024. Takes effect at once.
+water_reflection_res_y = default
+
+; Water screen-space reflection. Screen-space reflections on water.
+; Values: default, off, on. Takes effect at once.
+water_reflection_ssr = default
+
+; Water simulation quality. Quality of the water simulation.
+; Values: default, low, medium, high, ultra. Takes effect at once: the title makes its renderer's resources again.
+water_simulation_quality = default
+
+; Water wave simulation. Quality of the water surface wave simulation.
+; Values: default, low, medium, high, ultra. Takes effect at once.
+water_surface_wave_sim_quality = default
+
+; Water tessellation. Tessellation of water.
+; Values: default, low, medium, high, ultra. Takes effect at once.
+water_tessellation_quality = default
+
+; Weapon texture limit. Highest texture quality of weapons.
+; Values: default, low, medium, high, ultra. Takes effect at once.
+weapon_max_texture_quality = default
+
+; Height-map shadow quality. Quality of the world height-map shadows.
+; Values: default, 0, 1, 2, 3. Takes effect at once.
+world_height_shadow_quality = default
+
+; Map multisampling. Multisampling of the map.
+; Values: default, off, on. Takes effect at once.
+map_msaa = default
+
+; Variable-rate shading. Variable-rate shading.
+; Values: default, off, on. Takes effect at once.
+vrs_enabled = default
+
+; Time-of-day quality. Quality of the time-of-day effects.
+; Values: default, low, medium, high, ultra. Takes effect at once.
+timecycle_quality = default
+
+; Texture level bias. Texture level bias added by hand (below 0 sharper, above 0 blurrier).
+; Values: default, -2, -1, -0.5, 0, 0.5, 1. Takes effect at once.
+manual_mip_bias = default

@@ -234,6 +234,12 @@ impl Line {
         }
     }
 
+    /// The options its settings file has (options/), and whether the engine that starts is the one they are of.
+    pub fn options(&self, root: &Path, newest: Option<&Release>) -> Option<crate::larpini::List> {
+        let text = crate::larpini::list(self.key)?;
+        Some(crate::larpini::List { text, exact: self.version(root, newest) == self.base.text() })
+    }
+
     /// The end of the card's note: what is out, and what the player said to it.
     fn update_note(&self, root: &Path, pending: Option<&Release>) -> String {
         let name = self.name;

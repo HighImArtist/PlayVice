@@ -131,6 +131,7 @@ pub fn apply(id: &str, file: &mut File) -> Result<usize, String> {
         return Ok(0);
     }
     let old = before(&file.path);
+    file.make()?;
     std::fs::copy(&file.path, &old).map_err(|e| format!("{}: {e}", old.display()))?;
     // `default` is the player's choice now: PlayVice's own are not given again
     crate::layers::settle_defaults(&file.path, file.opts.iter().map(|o| o.key.clone()))?;

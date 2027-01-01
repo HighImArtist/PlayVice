@@ -617,7 +617,7 @@ fn cnf_saved(data: &Path) -> std::collections::HashSet<String> {
 
 /// A card's first data folder as a copy of another card's saves and settings, without its crash records and
 /// temporary files: written beside its place and moved in whole, so that a copy that stops halfway leaves nothing.
-fn seed_data(from: &Path, card: &Path) -> std::io::Result<()> {
+pub fn seed_data(from: &Path, card: &Path) -> std::io::Result<()> {
     fn copy(from: &Path, to: &Path) -> std::io::Result<()> {
         std::fs::create_dir_all(to)?;
         for e in std::fs::read_dir(from)? {
@@ -635,6 +635,15 @@ fn seed_data(from: &Path, card: &Path) -> std::io::Result<()> {
     let _ = std::fs::remove_dir_all(&part);
     copy(from, &part)?;
     std::fs::rename(&part, card.join("data"))
+}
+
+/// The older LarpCity's folder whose saves and settings a LarpCity card gets at its first start, while that has yet to come.
+pub fn to_be_seeded(root: &Path, id: &str, card: &Path) -> Option<PathBuf> {
+    let larpcity = crate::leila::of(id).is_some_and(|l| l.key == crate::leila::LARPCITY.key);
+    if !larpcity || card.join("data").exists() {
+        return None;
+    }
+    crate::releases::older_larpcity(root).iter().map(|l| root.join("data").join(l)).find(|d| d.join("data").is_dir())
 }
 
 /// A word of a batch file's command line, in quotes where it needs them; None for one cmd.exe cannot be given safely.
@@ -960,6 +969,13 @@ pub fn plan(ctx: &Ctx, id: &str) -> Result<Vec<Step>, String> {
         && first.is_some_and(|from| from.join("data").join(crate::saves::TITLE).join("settings.ini").is_file());
     let in_file = ini.is_file() || coming;
     let given = defaults_given(&ini);
+    // Vodka takes the resolution from its start only (since 0.9.0): what the settings page wrote into the file goes along
+    if kind.vodka()
+        && let Some(size) = crate::larpini::File::load(&ini).as_ref().and_then(|f| f.chosen("resolution"))
+        && size.split_once('x').is_some_and(|(w, h)| [w, h].iter().all(|n| n.parse::<u32>().is_ok()))
+    {
+        env.push(kv(&var(pre, "RESOLUTION"), size));
+    }
     let mut defaults = Defaults { makers: ctx.cnf.makers, saved, given, in_file, queued: Vec::new() };
     if own.is_none() && home.is_none() {
         defaults.add(&mut env, "frame_rate", &var(pre, "FRAME_RATE"), "60");
@@ -2038,6 +2054,19 @@ mod tests {
         }
         // a data folder and a line of its own: its pipelines are not another build's
         assert_eq!(crate::run::shared_data("cnf-vodka-x"), Some("cnf-vodka"));
+        // the resolution of its settings file, which Vodka takes from its start only
+        for os in [Os::Linux, Os::Windows] {
+            let mut c = ctx(os);
+            (c.root, c.game_dir) = (root.clone(), PathBuf::from("game"));
+            let ini = root.join("data/cnf-vodka/data").join(crate::saves::TITLE).join("settings.ini");
+            std::fs::create_dir_all(ini.parent().unwrap()).unwrap();
+            for (line, given) in [("resolution = 2560x1440\n", Some("2560x1440")), ("resolution = default\n", None)] {
+                std::fs::write(&ini, format!("[picture]\n{line}")).unwrap();
+                let steps = plan(&c, "cnf-vodka-s").unwrap();
+                let env = &steps.last().unwrap().env;
+                assert_eq!(env.iter().find(|(k, _)| k == "LARP_RESOLUTION").map(|(_, v)| v.as_str()), given, "{os:?}");
+            }
+        }
         // the newer one is its own build: its program, its folder, its part of build-all
         assert_eq!(crate::run::shared_data("cnf-vodka092-x"), Some("cnf-vodka092"));
         assert!(Kind::of("cnf-vodka092-s") == Kind::Vodka && !ready("cnf-vodka092-s"));

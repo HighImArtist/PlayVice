@@ -66,6 +66,9 @@ the PC. Nothing is sent.
 
 **What follows you to a build** (`follow.rs`), so that an update is one Play:
 
+  Every option is there from the start, on Linux and Windows alike: `options/<fork>.txt` is each build's own list, the
+  file as its source writes it (GPL-3.0-or-later, from the commits `sources.txt` names), and the first pick makes
+  `settings.ini`. Vodka takes its resolution from its start only, so PlayVice passes that one on (`LARP_RESOLUTION`).
 - *The newest save.* larp keeps every write of a save as a folder `v<number>`, and the numbers only grow: their
   sum says how far a save is, also after a copy. The number alone is not enough: a game that is begun again in a
   build writes small saves under numbers that go on from the old ones. So the size of the saves folder counts too

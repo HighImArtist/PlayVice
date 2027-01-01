@@ -159,7 +159,7 @@ Settings for your PC
 Settings, Graphics, FOR THIS PC: SHOW asks the build what it recommends for your graphics card (LarpCity
 keeps a table of what players report works best on 6, 8, 12 and 16 GB cards) and shows how that differs
 from what is set now. Nothing changes until you press APPLY. LarpCity 1.3.1 and later.
-Settings, This PC, MEASURE (Linux): starts the game without a window on your save, stands still, and
+Settings, This PC, MEASURE: starts the game (Linux: without a window) on your save, stands still, and
 tells the frame rate, how busy the card was and how much of its memory was in use. The same scene every
 time, so you can compare two builds or a setting before and after.
 
