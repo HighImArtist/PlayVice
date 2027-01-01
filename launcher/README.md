@@ -210,7 +210,8 @@ source at the commit named there (Vodka, PengVIn):
 | PengVIn, Linux, AMD RDNA 2, 3 and 4 | 0.3.3, built from its source by the part `pengvin` of `build-all.sh`. A Linux program of its own: no Proton | `pengvin.*` |
 | LarpCity (Series S, Series X) | 1.4.3, larp itself: its makers' package for this PC (Linux; on Windows NVIDIA, AMD or Intel Arc), of which `Larp/bin` becomes `layers/cnf-larpcity/bin`. Started without its launcher, with data of its own (`data/cnf-larpcity`), which begins as a copy of the newest older LarpCity's saves and settings in PlayVice. The card follows its releases | `cnf-larpcity.*` |
 | Leila (Series S, Series X) | 2.5.1, her engine out of the one program her maker publishes, started as a LarpCity card is (its variables are `LEILA_...`), without her launcher. On Windows a Leila that is installed already is used where it stands. The cards follow her releases. See "Leila" below | `leila.*` |
-| Vodka (Series S, Series X), NVIDIA | 0.9.0, the last one of its own makers, built from its source on a first Play by the part `cnf-vodka` of `build-all`, as its own release script builds it. Its first address is offline since 22 December 2026; Vodka Continued's repository has its history, with this commit under the tag `v0.9.0`. It stays at this version | `vodka.*` |
+| Vodka 0.9.2 (Series S, Series X), NVIDIA | 0.9.2, the last one of its own makers, built from its source on a first Play by the part `cnf-vodka092` of `build-all`, as its own release script builds it. Its first address is offline since 22 December 2026; Vodka Continued's repository has its history, with this commit under the tag `v0.9.2`. It stays at this version | `vodka092.*` |
+| Vodka 0.9.0 (Series S, Series X), NVIDIA | The same at the tag `v0.9.0`, for who stays on it, by the part `cnf-vodka` | `vodka.*` |
 
 The Settings page has, for every LarpCity card (under Game and Controls):
 

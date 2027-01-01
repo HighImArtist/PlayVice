@@ -35,6 +35,8 @@ pub fn stripe(id: &str) -> Color32 {
         2
     } else if id.starts_with("leila") || id.starts_with("own-leila") {
         3
+    } else if id.starts_with("cnf-vodka092") {
+        6
     } else if id.starts_with("cnf-vodka") {
         5
     } else if id.starts_with("cnf-") || id.starts_with("own-larp") {
@@ -323,6 +325,15 @@ pub fn names(label: &str) -> (&str, &str) {
     }
 }
 
+/// The name for a small tape, which has no line for the version: with the version where two tapes have the same name.
+pub fn told_apart<'a>(label: &'a str, others: &[&str]) -> &'a str {
+    let (name, version) = names(label);
+    match others.iter().any(|o| names(o).0 == name && names(o).1 != version) {
+        true => &label[..name.len() + 1 + version.len()],
+        false => name,
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -333,11 +344,15 @@ mod tests {
         assert_eq!(names("LarpCity 1.3.1 RC4, Series X"), ("LarpCity", "1.3.1 RC4"));
         assert_eq!(names("WingVIn 0.1.22"), ("WingVIn", "0.1.22"));
         assert_eq!(names("their-fork2"), ("their-fork2", ""));
+        // two Vodkas on the shelf say which one they are
+        let shelf = ["Vodka 0.9.2, Series S", "Vodka 0.9.0, Series X", "LarpCity 1.4.3, Series S"];
+        assert_eq!(shelf.map(|l| told_apart(l, &shelf)), ["Vodka 0.9.2", "Vodka 0.9.0", "LarpCity"]);
     }
 
     #[test]
     fn each_build_keeps_its_own_stripe() {
         assert_ne!(stripe("cnf-vodkac-s"), stripe("cnf-vodka-s"));
+        assert_ne!(stripe("cnf-vodka092-s"), stripe("cnf-vodka-s"));
         assert_eq!(stripe("cnf-suspect-s"), stripe("cnf-suspect-x"));
         assert_eq!(stripe("some-fork"), stripe("some-fork"));
     }

@@ -15,7 +15,9 @@
 //!
 //! A third kind of address is a branch of a git repository, `git+https://host/owner/repo.git#branch`, with the same
 //! files at its top. A repository on GitHub is asked over https first (raw.githubusercontent.com has a public
-//! repository's files), so a PC without git gets its updates too. Where that gives nothing (a private repository,
+//! repository's files), so a PC without git gets its updates too. Its files are read at the branch's newest commit
+//! (api.github.com names it): by the branch's name GitHub gives files of up to five minutes ago, each file with an
+//! age of its own, so that a new latest.txt can come with the old program. Where that gives nothing (a private repository,
 //! another host) the branch is fetched with the PC's own git, so a private repository works for whoever may read
 //! it: git asks for the sign-in once (on Windows its own sign-in window) and keeps it.
 
@@ -96,6 +98,30 @@ pub fn github_raw(url: &str, branch: &str) -> Option<String> {
         .then(|| format!("https://raw.githubusercontent.com/{owner}/{repo}/{branch}"))
 }
 
+/// Where GitHub names the newest commit of `branch`.
+fn github_tip(url: &str, branch: &str) -> Option<String> {
+    let raw = github_raw(url, branch)?;
+    let path = raw.strip_prefix("https://raw.githubusercontent.com/")?.strip_suffix(branch)?;
+    Some(format!("https://api.github.com/repos/{path}commits/{branch}"))
+}
+
+/// A commit's name, if `text` is one.
+fn commit(text: &str) -> Option<&str> {
+    Some(text.trim()).filter(|t| t.len() == 40 && t.chars().all(|c| c.is_ascii_hexdigit()))
+}
+
+/// The https address of the files of `branch` at its newest commit, where GitHub says which one that is; else by the
+/// branch's name.
+fn github_files(url: &str, branch: &str) -> Option<String> {
+    let raw = github_raw(url, branch)?;
+    let mut cmd = Command::new(if cfg!(windows) { "curl.exe" } else { "curl" });
+    cmd.args(["-fsSL", "--proto", "=https", "--proto-redir", "=https", "--connect-timeout", "10", "--max-time", "20"])
+        .args(["-H", "Accept: application/vnd.github.sha"])
+        .arg(github_tip(url, branch)?);
+    let said = crate::system::output(&mut cmd).unwrap_or_default();
+    commit(&said).and_then(|c| github_raw(url, c)).or(Some(raw))
+}
+
 /// The newest commit of `branch` at the git address `url`, fetched (without its history) into the folder `cache`,
 /// which then stands for the update address: its files are read with [`fetch`] as `git:<cache>`.
 fn fetch_branch(url: &str, branch: &str, cache: &Path) -> Result<String, String> {
@@ -163,7 +189,7 @@ pub fn run(source: &str, exe: &Path, scratch: &Path) -> Result<Option<String>, S
     };
     let (url, branch) = address.split_once('#').ok_or("the git update address names no branch (address#branch)")?;
     // a repository on GitHub: over https first, which needs no git on this PC
-    let https = match github_raw(url, branch) {
+    let https = match github_files(url, branch) {
         Some(raw) => match from(&raw, exe) {
             Ok(done) => return Ok(done),
             Err(e) => e,
@@ -292,6 +318,13 @@ mod tests {
         assert_eq!(github_raw("https://github.com/someone/repo/more", "updates"), None);
         assert_eq!(github_raw("https://github.com/someone/repo.git", "-o"), None);
         assert_eq!(github_raw("https://github.com/someone/repo.git", "a b"), None);
+        // where its newest commit is asked, and what counts as an answer
+        let tip = |branch| github_tip("https://github.com/someone/repo.git", branch);
+        assert_eq!(tip("updates").unwrap(), "https://api.github.com/repos/someone/repo/commits/updates");
+        assert_eq!(tip("line/updates").unwrap(), "https://api.github.com/repos/someone/repo/commits/line/updates");
+        assert_eq!(github_tip("https://git.example.org/someone/repo.git", "updates"), None);
+        let sha = "3d92e2a217a7f8bff7230b79100a62e3fac32949";
+        assert_eq!((commit(&format!("{sha}\n")), commit("{\"message\":\"rate limit\"}"), commit("")), (Some(sha), None, None));
     }
 
     #[test]

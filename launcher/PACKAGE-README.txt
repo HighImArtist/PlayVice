@@ -41,7 +41,7 @@ The window moves (Settings, About, Motion switches that off); it stands still wh
 
 Tapes that are still in their wrapper
 -------------------------------------
-"DOWNLOADS ON FIRST PLAY" (every card but Vodka 0.9.0 and PengVIn): Play downloads the release its makers
+"DOWNLOADS ON FIRST PLAY" (every card but the two Vodkas and PengVIn): Play downloads the release its makers
 published, checks that it is that file to the byte, and starts it. No build tools are needed. When
 Microsoft's Visual C++ runtime is not on the PC, Play installs it first with Microsoft's own installer: click
 Yes when Windows asks.
@@ -94,7 +94,7 @@ copy can be 5 to 20 GB and is skipped when the drive has no room for it.
 Updates
 -------
 When this PlayVice has an update address (Settings, About shows it), each start looks there for a newer
-PlayVice, fetches it and checks it; it runs from the next start. Without one it stays as it is.
+PlayVice, and again every half hour while the window is open, fetches it and checks it; it runs from the next start. Without one it stays as it is.
 
 New releases
 ------------
@@ -176,12 +176,12 @@ without its own launcher, with saves and settings of its own: your furthest save
 card. It is made for Windows and NVIDIA or AMD cards; on Linux it runs under Proton. Its own launcher has a
 second, newer renderer ("Native"); PlayVice uses the one that is called Legacy there.
 
-Vodka 0.9.0
------------
-The last Vodka of its own makers, for NVIDIA RTX cards, with saves and settings of its own. Nobody offers it as a download any
-more, so PlayVice builds it on your PC from its source, which is in Vodka Continued's repository. That takes an hour
-or more, once, about 25 GB of free disk, and on Windows Git, Rust and Visual Studio's C++ Build Tools; Play offers to
-install what is missing. It stays at 0.9.0.
+Vodka 0.9.2 and Vodka 0.9.0
+---------------------------
+0.9.2 is the last Vodka of its own makers; 0.9.0 is there for who stays on it. Both are for NVIDIA RTX cards, each with
+saves and settings of its own. Nobody offers them as a download any more, so PlayVice builds the one you pick on your PC
+from its source, which is in Vodka Continued's repository. That takes an hour or more, once, about 25 GB of free disk, and on Windows Git, Rust and Visual Studio's C++ Build Tools; Play offers to
+install what is missing. They stay at these versions.
 
 LarpCity
 --------

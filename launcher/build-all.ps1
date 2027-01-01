@@ -6,7 +6,7 @@
 #       NAME: launcher (PlayVice itself), nvidia, and the cards, only when named, never in a full build:
 #             cnf-vodkac (Vodka Continued), cnf-larpcity (LarpCity), cnf-suspect (Suspect Classic), leila and wingvin
 #             (WingVIn, for AMD cards), which are their makers' own programs, downloaded and checked: no Git, Rust or
-#             compiler is needed for them; cnf-vodka (Vodka), which is built from its source
+#             compiler is needed for them; cnf-vodka092 and cnf-vodka (Vodka 0.9.2 and 0.9.0), which are built from their source
 #   -NoAsk     never ask anything: when a tool is missing it stops and says so (PlayVice starts it this way)
 #   JOBS=6     (environment) parallel compile jobs; without it the compiler takes every thread. PlayVice passes the
 #              number of its THIS PC box.
@@ -43,7 +43,7 @@ if (-not $OnWindows -and -not $env:PLAY_PS_TEST) { Die 'this is the Windows scri
 if (-not $Out) { $Out = Join-Path (Split-Path -Parent $Repo) 'PlayVice' }
 $Out = [IO.Path]::GetFullPath($Out)
 $Work = if ($env:PLAY_WORK) { $env:PLAY_WORK } else { Join-Path $env:LOCALAPPDATA 'play-build' }
-$Parts = 'launcher', 'nvidia', 'cnf-vodkac', 'cnf-vodka', 'cnf-larpcity', 'cnf-suspect', 'leila', 'wingvin'
+$Parts = 'launcher', 'nvidia', 'cnf-vodkac', 'cnf-vodka092', 'cnf-vodka', 'cnf-larpcity', 'cnf-suspect', 'leila', 'wingvin'
 # the parts that only download and check what makers publish
 $Ready = 'nvidia', 'cnf-vodkac', 'cnf-larpcity', 'cnf-suspect', 'leila', 'wingvin'
 # "-Only a,b" arrives as one word when the script is started with -File
@@ -222,16 +222,17 @@ function Streamline($dir) {
     }
     foreach ($f in 'license.txt', '3rd-party-licenses.md') { Unzip-Entry $sl ('^' + [regex]::Escape($f) + '$') (Join-Path $dir $f) }
 }
-# Vodka (layers\cnf-vodka): only when named. A fork of larp for Windows and NVIDIA cards (github.com/skuza-oss/vodka,
+# Vodka (layers\cnf-vodka092, its last release, and layers\cnf-vodka, 0.9.0): only when named. A fork of larp for Windows and NVIDIA cards (github.com/skuza-oss/vodka,
 # GPL-3.0-or-later; that address is offline, Vodka Continued's repository has its source), built from its source at the
 # commit sources.txt names, the way its own scripts\build-release.ps1 builds its program: larp's recipe, the program
 # named vodka.exe. Nothing in its source is changed. Its launcher window and its installer are not built, and what
 # its launcher offers to download is not fetched, except what a LarpCity package carries beside the program and SDL3.
-if ($Only -ccontains 'cnf-vodka') {
-    $name = "Vodka $(Src 'vodka.version')"
+foreach ($v in 'vodka092', 'vodka') {
+    if ($Only -cnotcontains "cnf-$v") { continue }
+    $name = "Vodka $(Src "$v.version")"
     Say "$name (from its source: the Windows program and its shaders)"
-    $dir = Larp 'vodka'
-    $new = P $Out 'layers' 'cnf-vodka.new'
+    $dir = Larp $v
+    $new = P $Out 'layers' "cnf-$v.new"
     if (Test-Path $new) { Remove-Item -Recurse -Force $new }
     $bin = Join-Path $new 'bin'
     New-Item -ItemType Directory -Force (Join-Path $bin 'dlss'), (Join-Path $bin 'D3D12') | Out-Null
@@ -245,10 +246,10 @@ if ($Only -ccontains 'cnf-vodka') {
     foreach ($f in 'D3D12Core.dll', 'd3d12SDKLayers.dll') { Unzip-Entry $d3d12 ("^build/native/bin/x64/" + [regex]::Escape($f) + '$') (P $bin 'D3D12' $f) }
     # SDL3.dll, for PlayStation controllers: the release Vodka's own scripts\get-runtimes.ps1 names
     Unzip-Entry (Get-Release 'sdl3') '^SDL3\.dll$' (Join-Path $bin 'SDL3.dll')
-    if ((Sum (Join-Path $bin 'SDL3.dll')) -ne (Src 'sdl3.dll.sha256')) { Die 'cnf-vodka: SDL3.dll is not the file sources.txt names (SHA-256)' }
+    if ((Sum (Join-Path $bin 'SDL3.dll')) -ne (Src 'sdl3.dll.sha256')) { Die "cnf-${v}: SDL3.dll is not the file sources.txt names (SHA-256)" }
     # NVIDIA's Streamline, which Vodka's DLSS frame generation goes through
     Streamline (Join-Path $bin 'streamline')
-    Record $new $name 'vodka' @(
+    Record $new $name $v @(
         "$name (github.com/skuza-oss/vodka), a fork of larp for Windows and NVIDIA cards, built as its own scripts\build-release.ps1 builds its program: cargo build --release -p larp, fat link-time optimisation, one codegen unit.",
         "bin\shader-replace: its replacement shaders, compiled from the same source by dxc.",
         "bin\dlss and bin\streamline are NVIDIA's (its Streamline kit; DLSS frame generation goes through bin\streamline), bin\fsr AMD's, bin\D3D12 Microsoft's Direct3D 12 runtime, bin\SDL3.dll libsdl.org's: see sources.txt.",
@@ -256,7 +257,7 @@ if ($Only -ccontains 'cnf-vodka') {
     )
     # the program PlayVice looks for goes in last
     Copy-Item (P $dir 'target' $Target 'release' 'vodka.exe') (Join-Path $bin 'vodka.exe')
-    Swap $new (P $Out 'layers' 'cnf-vodka')
+    Swap $new (P $Out 'layers' "cnf-$v")
 }
 
 # ---------------------------------------------------------------- what makers publish

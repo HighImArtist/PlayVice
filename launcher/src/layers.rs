@@ -45,12 +45,31 @@ pub const LAYERS: &[Layer] = &[
         windows: true,
         made_for: None,
     },
-    // Vodka 0.9.0, the last one of its own makers, which Vodka Continued goes on from. Its first address is offline; its
-    // source is in Vodka Continued's repository, and the part cnf-vodka of build-all builds it from there.
+    // Vodka 0.9.2, the last one of its own makers, which Vodka Continued goes on from. Its first address is offline; its
+    // source is in Vodka Continued's repository, and the part cnf-vodka092 of build-all builds it from there.
+    Layer {
+        id: "cnf-vodka092-s",
+        label: "Vodka 0.9.2, Series S",
+        note: "the last Vodka of its own makers, for NVIDIA cards, built from its source on a first Play; its own caches, log and saves; for 6 to 12 GB cards",
+        file: "cnf-vodka092/bin/streamline/sl.interposer.dll",
+        linux: true,
+        windows: true,
+        made_for: Some(Vendor::Nvidia),
+    },
+    Layer {
+        id: "cnf-vodka092-x",
+        label: "Vodka 0.9.2, Series X",
+        note: "the last Vodka of its own makers, for NVIDIA cards, built from its source on a first Play; its own caches, log and saves; for 16 GB cards and more",
+        file: "cnf-vodka092/bin/streamline/sl.interposer.dll",
+        linux: true,
+        windows: true,
+        made_for: Some(Vendor::Nvidia),
+    },
+    // Vodka 0.9.0, the release before the last two, for who stays on it: the same way, the part cnf-vodka.
     Layer {
         id: "cnf-vodka-s",
         label: "Vodka 0.9.0, Series S",
-        note: "Vodka as its own makers left it, for NVIDIA cards, built from its source on a first Play; its own caches, log and saves; for 6 to 12 GB cards",
+        note: "the Vodka of 22 December 2026, for NVIDIA cards, built from its source on a first Play; its own caches, log and saves; for 6 to 12 GB cards",
         file: "cnf-vodka/bin/streamline/sl.interposer.dll",
         linux: true,
         windows: true,
@@ -59,7 +78,7 @@ pub const LAYERS: &[Layer] = &[
     Layer {
         id: "cnf-vodka-x",
         label: "Vodka 0.9.0, Series X",
-        note: "Vodka as its own makers left it, for NVIDIA cards, built from its source on a first Play; its own caches, log and saves; for 16 GB cards and more",
+        note: "the Vodka of 22 December 2026, for NVIDIA cards, built from its source on a first Play; its own caches, log and saves; for 16 GB cards and more",
         file: "cnf-vodka/bin/streamline/sl.interposer.dll",
         linux: true,
         windows: true,
@@ -1019,7 +1038,7 @@ impl Kind {
     fn of(id: &str) -> Kind {
         match crate::leila::of(id).map(|l| l.key) {
             Some("leila") => Kind::Leila,
-            Some("vodka") => Kind::Vodka,
+            Some("vodka" | "vodka092") => Kind::Vodka,
             Some("vodkac") => Kind::VodkaC,
             Some("suspect") => Kind::Suspect,
             _ => Kind::Larp,
@@ -1498,9 +1517,9 @@ mod tests {
         ] {
             assert_eq!(now(old), new);
         }
-        // Vodka 0.9.0 is everybody's card, beside the one that goes on from it
+        // both Vodkas are everybody's cards, beside the one that goes on from them
         let cards = all(&dir, None).0;
-        for id in ["cnf-vodka-s", "cnf-vodkac-s"] {
+        for id in ["cnf-vodka-s", "cnf-vodka092-x", "cnf-vodkac-s"] {
             assert!(cards.iter().any(|l| l.id == id && l.linux && l.windows), "{id}");
         }
         let _ = std::fs::remove_dir_all(&dir);
@@ -2019,6 +2038,10 @@ mod tests {
         }
         // a data folder and a line of its own: its pipelines are not another build's
         assert_eq!(crate::run::shared_data("cnf-vodka-x"), Some("cnf-vodka"));
+        // the newer one is its own build: its program, its folder, its part of build-all
+        assert_eq!(crate::run::shared_data("cnf-vodka092-x"), Some("cnf-vodka092"));
+        assert!(Kind::of("cnf-vodka092-s") == Kind::Vodka && !ready("cnf-vodka092-s"));
+        assert_eq!(crate::follow::Line::of("cnf-vodka092"), crate::follow::Line::Vodka);
         assert_eq!(crate::follow::Line::of("cnf-vodka"), crate::follow::Line::Vodka);
         assert!(larp_like("cnf-vodka-s"));
         let _ = std::fs::remove_dir_all(&root);

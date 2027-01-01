@@ -40,6 +40,7 @@ It works with NVIDIA and AMD cards. PlayVice finds your system, your card and Pr
 | VIctory Suspect 3.3.1 (its Suspect Classic engine) | yes | no | yes | with Proton | downloads |
 | WingVIn 0.1.22, the Windows port of PengVIn | no | RX 6000, 7000, 9000 | yes | no | downloads |
 | PengVIn 0.3.3 | no | RX 6000, 7000, 9000 | no | yes | builds |
+| Vodka 0.9.2, the last one of its own makers | RTX | no | yes | with Proton | builds (an hour or more) |
 | Vodka 0.9.0 | RTX | no | yes | with Proton | builds (an hour or more) |
 | LarpCity 1.4.3 | yes | yes, and Intel Arc | yes | with Proton | downloads |
 | Leila 2.5.1 | yes | yes | yes | with Proton | downloads |
@@ -52,7 +53,7 @@ It works with NVIDIA and AMD cards. PlayVice finds your system, your card and Pr
 3. Press Play. The first time, PlayVice gets the build: it downloads the makers' release, or it downloads the source
    and builds it on your PC, which takes a while. That happens once. After that, Play starts it right away.
 
-Only Vodka 0.9.0 (and a fork of your own) is built on your PC. On Windows that needs Git, Rust and Visual Studio's C++ Build Tools. When one is
+Only the two Vodkas (and a fork of your own) are built on your PC. On Windows that needs Git, Rust and Visual Studio's C++ Build Tools. When one is
 missing, Play says which and installs them for you with winget after your yes (Settings, Game, BUILD TOOLS shows them
 too). On Linux `install.sh` checks the tools.
 
@@ -60,7 +61,7 @@ too). On Linux `install.sh` checks the tools.
 
 - **You can see where it comes from.** LarpCity, Leila, Vodka Continued, VIctory Suspect and WingVIn are the files
   their makers publish, unchanged, and PlayVice only uses them when their SHA-256 is the one in
-  [`launcher/sources.txt`](launcher/sources.txt). Vodka 0.9.0 and PengVIn are compiled on your PC from the exact
+  [`launcher/sources.txt`](launcher/sources.txt). Vodka 0.9.2, Vodka 0.9.0 and PengVIn are compiled on your PC from the exact
   commit that list names. A later
   release comes only after your yes, and is checked against the checksum its makers' page has for it. The files nobody
   can build (NVIDIA's DLSS, AMD's FSR, Microsoft's runtime) come from their makers, with a pinned SHA-256 too.
@@ -89,8 +90,8 @@ too). On Linux `install.sh` checks the tools.
   folder and a new PlayVice takes your furthest save from there.
 - **Buttons for what used to be typed.** Setting NVIDIA's shader heap on Windows, clearing a card's compiled shaders,
   and COPY LOG, which puts your version, PC and newest log in one text without your name.
-- **It updates itself.** A start looks at the branch `playvice-updates` of this repository, checks the new
-  program's SHA-256 and swaps it in.
+- **It updates itself.** A start, and every half hour that the window is open, looks at the branch `playvice-updates`
+  of this repository, checks the new program's SHA-256 and swaps it in. It runs from the next start.
 - **A sandbox on Linux.** With bubblewrap installed, what you start runs without network and without your home
   folder. PengVIn is the exception: its own setup needs the network, so it runs outside it. Windows has no such box.
 - **Your own fork.** Paste the address of a fork of the layer in the Library and it gets a card.
@@ -103,9 +104,9 @@ Honest status, 1 January 2027:
   under Proton, on one PC with an NVIDIA card.
 - **Windows**: `PlayVice.exe` is used by a few players on Windows PCs (their reports, not tests done here), and in a
   Windows 11 virtual machine it opened, downloaded Vodka Continued and started it.
-- **New in 1.5.4, and hardly tried**: LarpCity 1.4.3 and Leila 2.5.1 as downloads, and Vodka 0.9.0 for everybody. The
-  scripts that get them were run on Linux (the Windows script under PowerShell 7). Nobody has played these
-  through PlayVice on Windows yet.
+- **New in 1.5.4 and 1.5.5, and hardly tried**: LarpCity 1.4.3 and Leila 2.5.1 as downloads (they downloaded and started in
+  that virtual machine), and Vodka 0.9.0 and 0.9.2 for everybody (built on Linux, not on a real Windows PC yet). Nobody
+  has played these through PlayVice on Windows yet.
 - WingVIn and PengVIn need an AMD card, which was not there to test with.
 - New in 1.3.1 and not tried on a real Windows PC yet: installing the build tools from the window and the NVIDIA
   button. The installer was run under Wine with stand-ins for winget and Visual Studio.

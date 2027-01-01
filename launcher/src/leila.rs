@@ -75,8 +75,16 @@ pub static SUSPECT: Line = Line {
     exe: "suspect-classic.exe",
     about: "its engine Suspect Classic, for NVIDIA cards",
 };
-/// The Vodka that Vodka Continued goes on from, as its own makers left it. It gets no releases any more and is built from
+/// The last Vodka of its own makers, which Vodka Continued goes on from. It gets no releases any more and is built from
 /// its source, which is in Vodka Continued's repository.
+pub static VODKA092: Line = Line {
+    key: "vodka092",
+    base: Version::new(0, 9, 2, None),
+    folder: "cnf-vodka092",
+    about: "the last Vodka of its own makers, for NVIDIA cards, built from its source",
+    ..VODKA
+};
+/// The Vodka before its last two releases, for who stays on it.
 pub static VODKA: Line = Line {
     key: "vodka",
     name: "Vodka",
@@ -85,7 +93,7 @@ pub static VODKA: Line = Line {
     base: Version::new(0, 9, 0, None),
     folder: "cnf-vodka",
     exe: "vodka.exe",
-    about: "the last Vodka of its own makers, for NVIDIA cards, built from its source",
+    about: "the Vodka of 22 December 2026, for NVIDIA cards, built from its source",
 };
 /// The forks whose releases are followed.
 pub static LINES: [&Line; 4] = [&VODKAC, &LARPCITY, &SUSPECT, &LEILA];
@@ -116,7 +124,7 @@ pub fn line(id: &str) -> Option<&'static Line> {
 /// The fork of a card, followed or not.
 pub fn of(id: &str) -> Option<&'static Line> {
     let folder = id.strip_suffix("-s").or_else(|| id.strip_suffix("-x"))?;
-    [&LEILA, &LARPCITY, &VODKAC, &SUSPECT, &VODKA].into_iter().find(|l| l.folder == folder)
+    [&LEILA, &LARPCITY, &VODKAC, &SUSPECT, &VODKA092, &VODKA].into_iter().find(|l| l.folder == folder)
 }
 
 fn newest_of(known: Vec<Release>, base: Version) -> Option<Release> {

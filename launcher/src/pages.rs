@@ -586,6 +586,7 @@ impl App {
         let f = fx::get(ui.ctx());
         let w = ui.available_width();
         let tapes = self.tapes();
+        let labels: Vec<&str> = tapes.iter().flatten().map(|l| l.label).collect();
         let (gap, least) = (14.0, 138.0);
         let fit = (((w + gap) / (least + gap)) as usize).max(1);
         // the chosen one is always among the ones that are shown
@@ -623,9 +624,9 @@ impl App {
             let r = Rect::from_min_size(pos2(rect.left() + (each + gap) * i as f32, rect.top() + 26.0), vec2(each, high));
             let resp = ui.interact(r, ui.scope_id().with(("tape", l.id)), if busy { Sense::hover() } else { Sense::click() });
             let up = ui.ctx().animate_bool_with_time(resp.id.with("up"), resp.hovered() && !busy, 0.12);
-            let (name, version) = deck::names(l.label);
+            let (_, version) = deck::names(l.label);
             let seen = deck::Tape {
-                name,
+                name: deck::told_apart(l.label, &labels),
                 version,
                 side: if tape.len() > 1 { if l.id.ends_with("-x") { "X" } else { "S" } } else { "" },
                 stripe: deck::stripe(l.id),
@@ -1701,7 +1702,7 @@ impl App {
             let about = if left.is_empty() {
                 "Everything a build needs is on this PC."
             } else {
-                "Only Vodka 0.9.0 and a fork of your own are built on your PC and need these; the other cards are downloads. INSTALL gets the missing ones from their makers with winget, Windows' own installer. Click Yes when Windows asks for permission."
+                "Only Vodka 0.9.2, Vodka 0.9.0 and a fork of your own are built on your PC and need these; the other cards are downloads. INSTALL gets the missing ones from their makers with winget, Windows' own installer. Click Yes when Windows asks for permission."
             };
             if theme::setting_row(ui, if left.is_empty() { "Ready to build" } else { "Install what is missing" }, about, |ui| {
                 !left.is_empty() && theme::btn(ui, "INSTALL", vec2(130.0, 32.0), Kind::Primary, !busy).clicked()

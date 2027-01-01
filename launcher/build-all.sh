@@ -5,7 +5,7 @@
 #   launcher/build-all.sh [package folder]                 everything; default folder: PlayVice/ beside this repository
 #   launcher/build-all.sh --only NAME [--only NAME] [package folder]      only these parts, the rest is left as it is
 #       NAME: launcher (PlayVice for Linux), launcher-windows, nvidia, and the cards, only when named: cnf-vodkac
-#             (Vodka Continued), cnf-vodka (Vodka), cnf-larpcity (LarpCity), cnf-suspect (Suspect Classic), leila,
+#             (Vodka Continued), cnf-vodka092 and cnf-vodka (Vodka 0.9.2, 0.9.0), cnf-larpcity (LarpCity), cnf-suspect (Suspect Classic), leila,
 #             pengvin (PengVIn, for AMD cards)
 #
 # install.sh uses "--only launcher --only nvidia": PlayVice itself, no card. Each card comes the first time you press Play
@@ -37,7 +37,7 @@ while [ $# -gt 0 ]; do
     esac
 done
 OUT=$(realpath -m "${OUT:-$REPO/../PlayVice}")
-PARTS="launcher launcher-windows nvidia cnf-vodkac cnf-vodka cnf-larpcity cnf-suspect leila pengvin"
+PARTS="launcher launcher-windows nvidia cnf-vodkac cnf-vodka092 cnf-vodka cnf-larpcity cnf-suspect leila pengvin"
 for o in "${ONLY[@]}"; do
     case " $PARTS " in *" $o "*) ;; *) echo "build-all: no part named $o (there are: $PARTS)" >&2; exit 2 ;; esac
 done
@@ -283,18 +283,19 @@ streamline() {
     for f in license.txt 3rd-party-licenses.md; do unzip -p "$sl" "$f" > "$dir/$f" || die "no $f in $sl"; done
 }
 
-# Vodka (layers/cnf-vodka): only when named. A fork of larp for Windows and NVIDIA cards (github.com/skuza-oss/vodka,
+# Vodka (layers/cnf-vodka092, its last release, and layers/cnf-vodka, 0.9.0): only when named. A fork of larp for Windows and NVIDIA cards (github.com/skuza-oss/vodka,
 # GPL-3.0-or-later; that address is offline, Vodka Continued's repository has its source), built from its source at the
 # commit sources.txt names, the way its own scripts/build-release.ps1 builds its program: larp's recipe, the program
 # named vodka.exe. Nothing in its source is changed. Its launcher window and its installer are not built, and what
 # its launcher offers to download is not fetched, except what a LarpCity package carries beside the program.
-if asked cnf-vodka; then
-    name="Vodka $(src vodka.version)"
+for v in vodka092 vodka; do
+    asked "cnf-$v" || continue
+    name="Vodka $(src "$v.version")"
     d3dcompiler
     say "$name (from its source: the Windows program and its shaders)"
-    larp vodka
-    dir="$WORK/src/vodka"
-    new="$OUT/layers/cnf-vodka.new"
+    larp "$v"
+    dir="$WORK/src/$v"
+    new="$OUT/layers/cnf-$v.new"
     rm -rf -- "$new" && mkdir -p "$new/bin"
     beside "$dir" "$new/bin"
     # No SDL3.dll beside it on Linux (build-all.ps1 puts it there on Windows): with it Vodka tells SDL to leave Sony's
@@ -303,7 +304,7 @@ if asked cnf-vodka; then
     # the controller that came back there. Under Proton a PlayStation controller reaches Vodka's own reader anyway.
     # NVIDIA's Streamline, which Vodka's DLSS frame generation goes through
     streamline "$new/bin/streamline"
-    record "$new" "$name" vodka <<END
+    record "$new" "$name" "$v" <<END
 $name (github.com/skuza-oss/vodka), a fork of larp for Windows and NVIDIA cards, from its source at the commit of its release.
 Built as its own scripts/build-release.ps1 builds its program (RUSTFLAGS "-C target-cpu=x86-64-v3", fat link-time
 optimisation, one codegen unit): it needs a processor with AVX2.
@@ -315,8 +316,8 @@ Vodka is made for Windows. Under Proton it is started the way a LarpCity card is
 Not in here: Vodka's launcher, and what that launcher downloads besides (MFG-Unlocker, XeSS).
 END
     cp "$dir/target/$TARGET/release/vodka.exe" "$new/bin/vodka.exe"
-    rm -rf -- "${OUT:?}/layers/cnf-vodka" && mv "$new" "$OUT/layers/cnf-vodka"
-fi
+    rm -rf -- "${OUT:?}/layers/cnf-$v" && mv "$new" "$OUT/layers/cnf-$v"
+done
 
 # ---------------------------------------------------------------- what makers publish
 # released KEY [VARIANT]: the file a fork's makers published for a release, in $WORK/dl; prints its path. VARIANT: whose

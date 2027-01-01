@@ -35,7 +35,7 @@ impl App {
     }
 
     /// The window's start: what an earlier update left is removed, and the update address is looked at, beside the
-    /// window's work. A newer PlayVice is put in this one's place and runs from the next start.
+    /// window's work, and again every half hour while the window is open and nothing runs. A newer PlayVice is put in this one's place and runs from the next start.
     pub(super) fn start_update(&self) {
         let (Some(exe), false) = (self.exe.clone(), self.shot.is_some()) else {
             return;
@@ -46,18 +46,30 @@ impl App {
         };
         let shared = self.shared.clone();
         let scratch = self.root.join("data").join("update");
-        std::thread::spawn(move || match update::run(&from, &exe, &scratch) {
-            Ok(Some(version)) => {
-                let mut s = shared.lock().unwrap();
-                if !s.busy {
-                    s.status =
-                        format!("PlayVice {version} is installed: it runs from the next start (Settings, About has Restart).");
+        std::thread::spawn(move || {
+            loop {
+                let note = match update::run(&from, &exe, &scratch) {
+                    Ok(Some(version)) => {
+                        let mut s = shared.lock().unwrap();
+                        if !s.busy {
+                            s.status = format!(
+                                "PlayVice {version} is installed: it runs from the next start (Settings, About has Restart)."
+                            );
+                        }
+                        s.update_note = Some(format!("PlayVice {version} was fetched."));
+                        s.updated = Some(version);
+                        return;
+                    }
+                    Ok(None) => "This is the newest (looked at the start, and every half hour).".to_string(),
+                    Err(e) => format!("The last look failed: {e}."),
+                };
+                shared.lock().unwrap().update_note = Some(note);
+                std::thread::sleep(std::time::Duration::from_secs(30 * 60));
+                // not during a game or a build
+                while shared.lock().unwrap().busy {
+                    std::thread::sleep(std::time::Duration::from_secs(60));
                 }
-                s.update_note = Some(format!("PlayVice {version} was fetched at this start."));
-                s.updated = Some(version);
             }
-            Ok(None) => shared.lock().unwrap().update_note = Some("Looked at this start: this is the newest.".into()),
-            Err(e) => shared.lock().unwrap().update_note = Some(format!("The last look failed: {e}.")),
         });
     }
 

@@ -99,10 +99,26 @@ pub fn of(id: &str) -> Option<&'static Info> {
                 "To build it: a C compiler, glslang and Rust.",
             ],
         },
+        "cnf-vodka092-s" | "cnf-vodka092-x" => &Info {
+            build: &[
+                "Vodka 0.9.2 (23 Dec 2026), the last one of its own makers: a fork of larp for Windows and NVIDIA cards, unchanged. Its first address is offline, but its source is in Vodka Continued's repository. It is built on your PC from that source, at the exact commit of the release, the way its own release script builds it.",
+                "Vodka Continued goes on from it, and has a card of its own. This one stays at 0.9.2.",
+                "PlayVice starts the program itself, without Vodka's launcher window, so the quick settings, the settings page, mods, saves and Uninstall work for it. NVIDIA's Streamline and DLSS, AMD's FidelityFX and, on Windows, SDL3 for PlayStation controllers are put beside it. MFG-Unlocker and XeSS are not.",
+                "Everything it writes is its own, in data/cnf-vodka092. A build without a save starts with the furthest save on this PC.",
+            ],
+            performance: &[
+                "Not measured here yet. New in it since 0.9.0: steadier frame pacing, faster texture streaming while driving, optional sharper reflections, and a PlayStation controller over Bluetooth with its triggers and speaker.",
+            ],
+            needs: &[
+                "An NVIDIA GeForce RTX card and a processor with AVX2.",
+                "Built from source on its first Play. That takes an hour or more, about 25 GB of free disk, and Git, Rust and, on Windows, Visual Studio's C++ Build Tools, which PlayVice offers to install there. Want to play right away? Vodka Continued only has to be downloaded.",
+                "Series S: for cards with 6 to 12 GB of video memory; Series X: 16 GB or more.",
+            ],
+        },
         "cnf-vodka-s" | "cnf-vodka-x" => &Info {
             build: &[
-                "Vodka 0.9.0 (22 Dec 2026), the last one of its own makers: a fork of larp for Windows and NVIDIA cards, unchanged. Its first address is offline, but its source is in Vodka Continued's repository. It is built on your PC from that source, at the exact commit of the release, the way its own release script builds it.",
-                "Vodka Continued goes on from it, and has a card of its own. This one stays at 0.9.0.",
+                "Vodka 0.9.0 (22 Dec 2026), two releases before the last of its own makers: a fork of larp for Windows and NVIDIA cards, unchanged. Its first address is offline, but its source is in Vodka Continued's repository. It is built on your PC from that source, at the exact commit of the release, the way its own release script builds it.",
+                "Vodka Continued goes on from it, and has a card of its own. Vodka 0.9.2 has one too. This one stays at 0.9.0, for who likes it as it is.",
                 "PlayVice starts the program itself, without Vodka's launcher window, so the quick settings, the settings page, mods, saves and Uninstall work for it. NVIDIA's Streamline and DLSS, AMD's FidelityFX and, on Windows, SDL3 for PlayStation controllers are put beside it. MFG-Unlocker and XeSS are not.",
                 "Everything it writes is its own, in data/cnf-vodka. A build without a save starts with the furthest save on this PC.",
             ],
