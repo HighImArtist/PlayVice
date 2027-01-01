@@ -3,19 +3,6 @@
 # repository; the first that has the commit is used), the exact commit and the Cargo package of the
 # program. (The other forks PlayVice had, its list of more, and the card for larp v1.2.4 were taken out on 9 Dec 2026.)
 
-# larp v1.3.0 (LarpCity, 9 Dec 2026), built from its source (the part cnf-130, only when named): each of
-# its three builds from the commit its package names (BUILD.txt: branches release/linux-v1.3.0, release/v1.3.0 and
-# release/amd-v1.3.0; the tag v1.3.0 is the Windows NVIDIA one).
-cnf-130-linux.git=https://git.larpcity.xyz/larpcity/larp https://github.com/larpcity/larp
-cnf-130-linux.commit=9583b790ebb20a7156f4e5c223cc51347438efcb
-cnf-130-linux.package=larp
-cnf-130-nvidia.git=https://git.larpcity.xyz/larpcity/larp https://github.com/larpcity/larp
-cnf-130-nvidia.commit=f2d29fea48a920b608c2e750d25ebfe06e0288c2
-cnf-130-nvidia.package=larp
-cnf-130-amd.git=https://git.larpcity.xyz/larpcity/larp https://github.com/larpcity/larp
-cnf-130-amd.commit=5abf5e339654a07935ed4b27d3a696c1d3f61f0c
-cnf-130-amd.package=larp
-
 # LarpCity v1.3.1 release candidate 4 for Windows (10 Dec 2026), built from its source on Windows by the part
 # "cnf-131" of build-all.ps1: the commits its tags v1.3.1-rc.4 (NVIDIA) and v1.3.1-amd-rc.4 (AMD) name. (Its Linux /
 # Proton build, tag v1.3.1-linux-rc.4, is the downloaded card cnf-rc.)
@@ -26,32 +13,48 @@ cnf-131-amd.git=https://git.larpcity.xyz/larpcity/larp https://github.com/larpci
 cnf-131-amd.commit=2554c234e05ef6e748407c03727e47ebd8eebe6f
 cnf-131-amd.package=larp
 
-# Vodka v0.6.3 (github.com/skuza-oss/vodka, 12 Dec 2026): a fork of larp for Windows and NVIDIA cards, built from
-# its source by the part "cnf-vodka" of build-all.sh and build-all.ps1. Its program is vodka.exe (package larp).
-vodka.git=https://github.com/skuza-oss/vodka
-vodka.commit=b41937665944205050d39aca516887a53b2796c9
-vodka.package=larp
-vodka.bin=vodka
-# as its own scripts/build-release.ps1 sets it (build-all.ps1; build-all.sh builds every larp so)
-vodka.rustflags=-C target-cpu=x86-64-v3
-# its copy of libopus names Microsoft's intsafe.h as Intsafe.h (Linux only: file names count capitals there)
-vodka.case=Intsafe.h
-# its libopus build gives the SSE4.1 files no flag when the target is Microsoft's (cl needs none); clang-cl does.
-# The program needs a processor with AVX2 anyway.
-vodka.cl=-msse4.1
-# as its scripts/build-release.ps1 builds the published program (its Cargo.toml has the fat link-time optimisation)
-vodka.units=1
-vodka.version=0.6.3
+# Vodka Continued 1.1.5 (30 Dec 2026): Vodka, a fork of larp, kept going by others after its maker stopped. Its two
+# addresses are the only ones its makers name (GTA Hub and CodeFloe); every other site that offers it is a fake. The
+# part "cnf-vodkac" of build-all.sh and build-all.ps1 takes the Windows program its makers publish with the release,
+# checked against the SHA-256 here; commit is the source it was built from (GPL-3.0-or-later).
+cnf-vodkac.git=https://git.gtahub.st/ClemEsBot1/vodka-continued https://codefloe.com/ClemEsBot1/vodka-continued
+cnf-vodkac.commit=c978c8851fe659db5a63454476f54d959ac47920
+cnf-vodkac.version=1.1.5
+cnf-vodkac.release=https://git.gtahub.st/ClemEsBot1/vodka-continued/releases/download
+cnf-vodkac.tag=vodka-continued-1.1.5
+cnf-vodkac.asset=vodka-continued-win64.zip
+cnf-vodkac.sha256=4326affaeb2796c209f64518490b2c024860bda5dbb43def6421dcdac7e570be
+# its name in the list of checksums of a later release
+cnf-vodkac.match=vodka-continued-win64\.zip
 
-# Sniff: PlayVice's own test build, the part "cnf-sniff" of build-all.sh (Linux). LarpCity v1.3.1's source for
-# Linux / Proton, unchanged, with the build settings under test (measured 12 Dec 2026: the same as LarpCity's own
-# within what the test scene can tell; see the README).
-sniff.git=https://git.larpcity.xyz/larpcity/larp https://github.com/larpcity/larp
-sniff.commit=616b4395f154fcd0c8fc456225a0d1020d921add
-sniff.package=larp
-sniff.lto=fat
-sniff.units=1
-sniff.version=0.1
+# VIctory Suspect 3.3.1 (called Suspect since 3.0.0; 1 Jan 2027): its engine Suspect Classic, a fork of larp by way of
+# larp-more-better, for NVIDIA cards. That release carries Classic 3.2.1. The part "cnf-suspect" takes the package its
+# makers publish, the same way.
+cnf-suspect.git=https://github.com/DKSus17/Suspect
+cnf-suspect.commit=9ad94e6c95863b497cc60dfc80749bd0909e4949
+cnf-suspect.version=3.3.1
+cnf-suspect.release=https://github.com/DKSus17/Suspect/releases/download
+cnf-suspect.tag=v3.3.1
+cnf-suspect.asset=Suspect-Classic-3.2.1.zip
+cnf-suspect.sha256=4c086e18b1c79493988a29424cbe18f4b1da693ece7e1f534b6a1fe1f88f74d5
+cnf-suspect.match=Suspect-Classic-[0-9.]+\.zip
+
+# WingVIn 0.1.22 (31 Dec 2026): PengVIn for Windows, by makers of its own (PengVIn's makers do not make one), for AMD
+# cards. The part "wingvin" of build-all.ps1 takes the package its makers publish on GTA Hub, the address its own
+# updater has too. It keeps itself up to date: its updates are signed by its makers.
+wingvin.git=https://git.gtahub.st/wingvindev/WingVIn https://seed.radicle.garden/z3LpR11DDTA6XyYrPfBAXGt4DGCho.git
+wingvin.commit=fbc70cfdff75926e020ef7ef5decd504428791a0
+wingvin.version=0.1.22
+wingvin.release=https://git.gtahub.st/wingvindev/WingVIn/releases/download
+wingvin.tag=0.1.22
+wingvin.asset=WingVIn-windows-x64.zip
+wingvin.sha256=65256106c4f7839e8b3c7fa184ec5060f8dbd410ba071a1982d03cda74250598
+
+# PengVIn 0.3.3, as its source stood on 31 Dec 2026: a Linux program of its own for AMD cards, by the part "pengvin" of
+# build-all.sh. It is on Radicle (rad:z2K8fticzSEZb5PF9YDFk2GHY3V3b); these are public seeds that serve it over https.
+pengvin.git=https://iris.radicle.network/z2K8fticzSEZb5PF9YDFk2GHY3V3b.git https://rosa.radicle.network/z2K8fticzSEZb5PF9YDFk2GHY3V3b.git
+pengvin.commit=e1b8efeffa02154986cac5d945c3082b4cb82fde
+pengvin.version=0.3.3
 
 # Leila 2.1.0 ("Leila Winter", 10 Dec 2026), its engine: larp at the commit Leila's engine/BASE names (leila-base),
 # renamed by Leila's engine/rename.py, with the patches of Leila's engine/patches. Built on Linux by the part
@@ -84,7 +87,7 @@ d3d12.sha256=70489669c2bbeaf318b62d72b0ac3e753d521387bfc848c9763791c4e920bfcc
 
 streamline.url=https://github.com/NVIDIA-RTX/Streamline/releases/download/v2.14.16/streamline-sdk-v2.14.16.zip
 streamline.sha256=32041e51db0cab709a271b72a352281b690c2abbd669a827809401a5dd23956b
-# its files for DLSS frame generation, as Vodka's scripts/get-runtimes.ps1 lists them (bin/streamline of the Vodka card)
+# its files for DLSS frame generation, as Vodka Continued's scripts/get-runtimes.ps1 lists them (bin/streamline of its card and Suspect's)
 streamline.sl.interposer.dll.sha256=b1d7395aebd7b9722841d64dcf7433680020b6a8e421f851c16d5ba0c2182edf
 streamline.sl.common.dll.sha256=38eea3b4209afc455636ea372b5933d65fcc13becec6c84d101dcfc4d8648f75
 streamline.sl.dlss_g.dll.sha256=3ed9538df724993bea8a050195a6a78b9c8c8a566d5b05ade477aab3c390e90f

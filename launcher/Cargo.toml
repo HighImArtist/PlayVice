@@ -1,6 +1,6 @@
 [package]
 name = "playvice"
-version = "1.5.2"
+version = "1.5.3"
 edition = "2024"
 description = "One launcher for the title's compatibility layers (LarpCity and Leila), on Linux through Proton and on Windows"
 license = "GPL-3.0-or-later"

@@ -2,7 +2,7 @@
 # install.sh: PlayVice on this PC in one go (Linux). Run it from a terminal, or double-click it and pick "run in terminal".
 #
 #   launcher/install.sh [folder]        default folder: ~/Games/PlayVice
-#   launcher/install.sh --all [folder]  also build larp v1.3.0 now (an hour or more) instead of on its first Play
+#   launcher/install.sh --all [folder]  also get Vodka Continued now instead of on its first Play
 #
 # What it does:
 #   1. checks the tools (git, curl, unzip, python3, clang, bubblewrap, Rust) and offers to install what is missing
@@ -69,7 +69,7 @@ export PATH
 for t in gamescope; do need "$t" || echo "Note: $t is not installed. PlayVice works without it (the box \"gamescope window\" stays off)."; done
 
 parts=(--only launcher --only nvidia)
-[ "$ALL" = 1 ] && parts+=(--only cnf-130)
+[ "$ALL" = 1 ] && parts+=(--only cnf-vodkac)
 "$HERE/build-all.sh" "${parts[@]}" "$OUT"
 
 say "What a fork's build needs (once)"

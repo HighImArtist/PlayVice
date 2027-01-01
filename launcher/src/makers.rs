@@ -54,8 +54,8 @@ const LEILA: &[(&str, &str)] = &[
 pub fn name(id: &str) -> &'static str {
     if id.starts_with("leila") {
         "Leila"
-    } else if id.starts_with("cnf-vodka") {
-        "Vodka"
+    } else if let Some(l) = crate::leila::of(id).or_else(|| crate::leila::of(&format!("{id}-s"))) {
+        l.name
     } else {
         "LarpCity"
     }
@@ -69,6 +69,9 @@ pub fn about(id: &str) -> &'static str {
         }
         "Vodka" => {
             "What Vodka's own launcher starts with: every option on DEFAULT, so the game's own picture and frame cap, DLSS where the card has it (else FSR) and no frame generation. USE sets that over PlayVice's choices and yours, for Graphics and Quality. First person, the weather fix, HDR and the language stay as you have them."
+        }
+        "Vodka Continued" | "VIctory Suspect" => {
+            "What this build starts with by itself: every option on DEFAULT. Its own launcher also picks a preset for your card, which is not in here. USE sets that over PlayVice's choices and yours, for Graphics and Quality. First person, the weather fix, HDR and the language stay as you have them."
         }
         _ => {
             "What LarpCity starts with by itself: every option on DEFAULT, so the game's own picture and frame cap, DLSS where the card has it (else FSR) and no frame generation. USE sets that over PlayVice's choices and yours, for Graphics and Quality. First person, the weather fix, HDR and the language stay as you have them."

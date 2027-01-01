@@ -21,30 +21,87 @@ pub const REPO: &str = "https://github.com/tshadofr/Leila";
 /// The release the part leila builds when no newer one is known (sources.txt names its commit).
 pub const BASE: Version = Version::new(2, 1, 0, None);
 
-/// A fork whose card is kept at its newest release: Leila, and Vodka. Both name their releases with tags as larp
-/// does, and both have one engine here, which a newer release replaces when its build ends well.
+/// A fork whose card is kept at its newest release: Leila, Vodka Continued and VIctory Suspect. Each has one engine
+/// here, which a newer release replaces once it is in place.
 pub struct Line {
     /// The word in its file names and in the line of an answer: "leila".
     pub key: &'static str,
     pub name: &'static str,
-    pub repo: &'static str,
-    /// The release its part of build-all builds when no newer one is known (sources.txt names its commit).
+    /// Where its source is: the first that answers is asked for its releases.
+    pub repos: &'static [&'static str],
+    /// What its release tags begin with, before the number.
+    pub tags: &'static str,
+    /// The release its part of build-all takes when no newer one is known (sources.txt names it).
     pub base: Version,
     /// Its folder in layers/, and its program in that folder's bin.
     pub folder: &'static str,
     pub exe: &'static str,
+    /// What the card says it is.
+    pub about: &'static str,
+    /// Its makers' own program is downloaded, nothing is compiled.
+    pub ready: bool,
 }
 
-pub static LEILA: Line = Line { key: "leila", name: "Leila", repo: REPO, base: BASE, folder: "leila", exe: "leila.exe" };
+pub static LEILA: Line = Line {
+    key: "leila",
+    name: "Leila",
+    repos: &[REPO],
+    tags: "v",
+    base: BASE,
+    folder: "leila",
+    exe: "leila.exe",
+    about: "larp with Leila's patches",
+    ready: false,
+};
+pub static VODKAC: Line = Line {
+    key: "vodkac",
+    name: "Vodka Continued",
+    repos: &["https://git.gtahub.st/ClemEsBot1/vodka-continued", "https://codefloe.com/ClemEsBot1/vodka-continued"],
+    tags: "vodka-continued-",
+    base: Version::new(1, 1, 5, None),
+    folder: "cnf-vodkac",
+    exe: "vodka-continued.exe",
+    about: "Vodka, kept going by the community",
+    ready: true,
+};
+pub static SUSPECT: Line = Line {
+    key: "suspect",
+    name: "VIctory Suspect",
+    repos: &["https://github.com/DKSus17/Suspect"],
+    tags: "v",
+    base: Version::new(3, 3, 1, None),
+    folder: "cnf-suspect",
+    exe: "suspect-classic.exe",
+    about: "its engine Suspect Classic, for NVIDIA cards",
+    ready: true,
+};
+/// The Vodka Vodka Continued goes on from. Its makers stopped and its source is gone: a card only for who has it.
 pub static VODKA: Line = Line {
     key: "vodka",
     name: "Vodka",
-    repo: "https://github.com/skuza-oss/vodka",
+    repos: &[],
+    tags: "v",
     base: Version::new(0, 6, 3, None),
     folder: "cnf-vodka",
     exe: "vodka.exe",
+    about: "the Vodka you have: its makers stopped, and Vodka Continued goes on from it",
+    ready: false,
 };
-pub static LINES: [&Line; 2] = [&LEILA, &VODKA];
+/// The forks whose releases are followed.
+pub static LINES: [&Line; 3] = [&VODKAC, &SUSPECT, &LEILA];
+
+/// The newest release of each followed fork after the one PlayVice takes by itself, by the fork's key.
+pub type Newest = Vec<(&'static str, Release)>;
+
+pub fn newest(root: &Path) -> Newest {
+    LINES.iter().filter_map(|l| Some((l.key, l.newest(root)?))).collect()
+}
+
+/// The fork whose releases a card follows and the newest one of them in `known`.
+pub fn follows<'a>(known: &'a Newest, id: &str) -> Option<(&'static Line, &'a Release)> {
+    let fork = line(id)?;
+    known.iter().find(|(key, _)| *key == fork.key).map(|(_, r)| (fork, r))
+}
 
 /// Whether a card is Leila's.
 pub fn is(id: &str) -> bool {
@@ -53,11 +110,13 @@ pub fn is(id: &str) -> bool {
 
 /// The fork a card follows the releases of, if it is such a card.
 pub fn line(id: &str) -> Option<&'static Line> {
-    match id {
-        "leila-s" | "leila-x" => Some(&LEILA),
-        "cnf-vodka-s" | "cnf-vodka-x" => Some(&VODKA),
-        _ => None,
-    }
+    LINES.into_iter().find(|l| of(id).is_some_and(|o| o.key == l.key))
+}
+
+/// The fork of a card with one engine that is not LarpCity's, followed or not.
+pub fn of(id: &str) -> Option<&'static Line> {
+    let folder = id.strip_suffix("-s").or_else(|| id.strip_suffix("-x"))?;
+    [&LEILA, &VODKAC, &SUSPECT, &VODKA].into_iter().find(|l| l.folder == folder)
 }
 
 fn newest_of(known: Vec<Release>, base: Version) -> Option<Release> {
@@ -68,12 +127,25 @@ fn newest_of(known: Vec<Release>, base: Version) -> Option<Release> {
 impl Line {
     /// Its releases, asked of its repository. An error says why there is no answer.
     pub fn check(&self) -> Result<Vec<Release>, String> {
-        crate::larp::check_at(self.repo, Flavor::Plain)
+        self.repos
+            .iter()
+            .find_map(|repo| {
+                if self.tags == "v" {
+                    crate::larp::check_at(repo, Flavor::Plain)
+                } else {
+                    crate::larp::check_tags(repo, self.tags)
+                }
+            })
             .ok_or_else(|| format!("{}'s releases could not be read (no Git on this PC, or no network)", self.name))
     }
 
     fn file(&self, root: &Path) -> PathBuf {
         root.join("data").join(format!("{}-releases.txt", self.key))
+    }
+
+    /// The name its makers gave a release (`vodka-continued-1.1.6`).
+    pub fn tag(&self, r: &Release) -> String {
+        format!("{}{}", self.tags, r.tag.trim_start_matches('v'))
     }
 
     /// Keeps what a look found (data/leila-releases.txt, data/vodka-releases.txt). True when something is new.
@@ -152,7 +224,7 @@ impl Line {
         let name = self.name;
         match pending {
             Some(r) => match crate::offer::choice(root, &self.offer_key(r)) {
-                Some(true) => format!("; {name} {} is out and is built on the next Play", r.version.text()),
+                Some(true) => format!("; {name} {} is out and comes on the next Play", r.version.text()),
                 Some(false) => format!("; {name} {} is out (you skipped it)", r.version.text()),
                 None => format!("; {name} {} is out: Play asks whether to update", r.version.text()),
             },
@@ -208,18 +280,28 @@ pub fn dress(layers: &mut [crate::layers::Layer], root: &Path, installs: &[Insta
     }
 }
 
-/// Vodka's cards as this PC has them: the version they are at, and what is out.
-pub fn dress_vodka(layers: &mut [crate::layers::Layer], root: &Path, newest: Option<&Release>) {
-    let version = VODKA.version(root, newest);
-    let update = VODKA.update_note(root, newest.filter(|r| VODKA.own(root) && VODKA.due(root, r)));
-    for l in layers.iter_mut().filter(|l| line(l.id).is_some_and(|f| f.key == VODKA.key)) {
-        let (console, cards) =
-            if l.id.ends_with("-s") { ("Series S", "for 6 to 12 GB cards") } else { ("Series X", "for 16 GB cards and more") };
-        l.label = leak(format!("Vodka {version}, {console}"));
-        l.note = leak(format!(
-            "Vodka v{version}, a fork of larp for NVIDIA cards, built from its source on a first Play; its own caches, log and saves{update}; {cards}"
-        ));
+/// The cards of the other forks as this PC has them: the version they are at, and what is out.
+pub fn dress_rest(layers: &mut [crate::layers::Layer], root: &Path, newest: &Newest) {
+    for l in layers.iter_mut().filter(|l| !is(l.id)) {
+        let Some(fork) = of(l.id) else { continue };
+        let r = follows(newest, l.id).map(|(_, r)| r);
+        let version = fork.version(root, r);
+        let update = if line(l.id).is_some() {
+            fork.update_note(root, r.filter(|r| fork.own(root) && fork.due(root, r)))
+        } else {
+            String::new()
+        };
+        let console = if l.id.ends_with("-s") { "Series S" } else { "Series X" };
+        let cards = if l.id.ends_with("-s") { "for 6 to 12 GB cards" } else { "for 16 GB cards and more" };
+        l.label = leak(format!("{} {version}, {console}", fork.name));
+        l.note = leak(format!("{}; its own caches, log and saves{update}; {cards}", fork.about));
     }
+}
+
+/// Every fork's cards, dressed.
+pub fn dress_all(layers: &mut [crate::layers::Layer], root: &Path, installs: &[Install], known: &Newest) {
+    dress(layers, root, installs, follows(known, "leila-s").map(|(_, r)| r));
+    dress_rest(layers, root, known);
 }
 
 #[cfg(test)]
@@ -235,17 +317,17 @@ mod tests {
         assert_eq!(newest_of(vec![release("v1.0.0", "a"), release("v2.0.0", "b"), release("v2.1.0", "c")], BASE), None);
         let found = vec![release("v2.1.0", "c"), release("v2.2.0", "d"), release("v2.1.1", "e"), release("v2.3.0-rc.1", "f")];
         assert_eq!(newest_of(found.clone(), BASE).map(|r| r.tag), Some("v2.2.0".to_string()));
-        // Vodka's numbers are lower than Leila's: its own base counts
+        // each fork's own base counts
         assert_eq!(
-            newest_of(vec![release("v0.6.3", "a"), release("v0.6.4", "b"), release("v0.7.0-rc.1", "c")], VODKA.base)
-                .map(|r| r.tag),
-            Some("v0.6.4".to_string())
+            newest_of(vec![release("v1.1.5", "a"), release("v1.1.6", "b"), release("v1.2.0-rc.1", "c")], VODKAC.base)
+                .map(|r| VODKAC.tag(&r)),
+            Some("vodka-continued-1.1.6".to_string())
         );
-        assert_eq!(newest_of(vec![release("v0.6.2", "a"), release("v0.6.3", "b")], VODKA.base), None);
-        assert_eq!(
-            (line("leila-x").map(|l| l.key), line("cnf-vodka-s").map(|l| l.key), line("cnf-1-3-1-s").map(|l| l.key)),
-            (Some("leila"), Some("vodka"), None)
-        );
+        assert_eq!(newest_of(vec![release("v1.1.4", "a"), release("v1.1.5", "b")], VODKAC.base), None);
+        let key = |id: &str| line(id).map(|l| l.key);
+        assert_eq!((key("leila-x"), key("cnf-vodkac-s"), key("cnf-suspect-x")), (Some("leila"), Some("vodkac"), Some("suspect")));
+        // the old Vodka is a card of its own, and nobody's releases are followed for it
+        assert_eq!((key("cnf-vodka-s"), key("cnf-1-3-1-s"), of("cnf-vodka-s").map(|l| l.key)), (None, None, Some("vodka")));
     }
 
     #[test]
@@ -285,40 +367,40 @@ mod tests {
     }
 
     #[test]
-    fn vodka_s_card_follows_its_releases_with_its_own_files() {
+    fn vodka_continued_follows_its_releases_with_its_own_files() {
         let root = std::env::temp_dir().join(format!("playvice-vodka-due-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
-        let layer = root.join("layers").join("cnf-vodka");
+        let layer = root.join("layers").join("cnf-vodkac");
         std::fs::create_dir_all(layer.join("bin")).unwrap();
-        std::fs::write(layer.join("bin").join("vodka.exe"), "x").unwrap();
+        std::fs::write(layer.join("bin").join("vodka-continued.exe"), "x").unwrap();
         std::fs::write(
             layer.join("BUILD.txt"),
-            format!("fork: Vodka 0.6.3\naddress: {}\ncommit: {}\n", VODKA.repo, "a".repeat(40)),
+            format!("fork: Vodka Continued 1.1.5\naddress: {}\ncommit: {}\n", VODKAC.repos[0], "a".repeat(40)),
         )
         .unwrap();
-        let r = release("v0.6.4", "b");
-        assert!(VODKA.remember(&root, std::slice::from_ref(&r)));
-        assert_eq!(VODKA.newest(&root), Some(r.clone()));
+        let r = release("v1.1.6", "b");
+        assert!(VODKAC.remember(&root, std::slice::from_ref(&r)));
+        assert_eq!(VODKAC.newest(&root), Some(r.clone()));
         // Leila's list is another file
         assert_eq!(LEILA.newest(&root), None);
         assert_eq!(
-            (VODKA.version(&root, Some(&r)), VODKA.due(&root, &r), VODKA.offer_key(&r)),
-            ("0.6.3".to_string(), true, "vodka v0.6.4".to_string())
+            (VODKAC.version(&root, Some(&r)), VODKAC.due(&root, &r), VODKAC.offer_key(&r)),
+            ("1.1.5".to_string(), true, "vodkac v1.1.6".to_string())
         );
-        assert!(!VODKA.wanted(&root, &r));
-        crate::offer::choose(&root, &VODKA.offer_key(&r), true);
-        assert!(VODKA.wanted(&root, &r));
+        assert!(!VODKAC.wanted(&root, &r));
+        crate::offer::choose(&root, &VODKAC.offer_key(&r), true);
+        assert!(VODKAC.wanted(&root, &r));
         let mut cards: Vec<crate::layers::Layer> =
-            crate::layers::LAYERS.iter().filter(|l| l.id.starts_with("cnf-vodka")).cloned().collect();
-        dress_vodka(&mut cards, &root, Some(&r));
-        assert_eq!(cards[0].label, "Vodka 0.6.3, Series S");
-        assert!(cards[0].note.contains("Vodka 0.6.4 is out and is built on the next Play"));
+            crate::layers::LAYERS.iter().filter(|l| l.id.starts_with("cnf-vodkac")).cloned().collect();
+        dress_rest(&mut cards, &root, &vec![("vodkac", r.clone())]);
+        assert_eq!(cards[0].label, "Vodka Continued 1.1.5, Series S");
+        assert!(cards[0].note.contains("Vodka Continued 1.1.6 is out and comes on the next Play"));
         std::fs::write(
             layer.join("BUILD.txt"),
-            format!("fork: Vodka 0.6.4\naddress: {}\ncommit: {}\n", VODKA.repo, "b".repeat(40)),
+            format!("fork: Vodka Continued 1.1.6\naddress: {}\ncommit: {}\n", VODKAC.repos[0], "b".repeat(40)),
         )
         .unwrap();
-        assert_eq!((VODKA.version(&root, Some(&r)), VODKA.due(&root, &r)), ("0.6.4".to_string(), false));
+        assert_eq!((VODKAC.version(&root, Some(&r)), VODKAC.due(&root, &r)), ("1.1.6".to_string(), false));
         let _ = std::fs::remove_dir_all(&root);
     }
 }

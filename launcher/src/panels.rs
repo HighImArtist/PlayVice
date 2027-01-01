@@ -122,7 +122,7 @@ impl App {
     /// The game's folder and, on Linux, how it is started.
     pub(super) fn game_panel(&mut self, ui: &mut egui::Ui, busy: bool, found: bool) {
         use egui::{Sense, vec2};
-        let shown = theme::glass().show(ui, |ui| {
+        theme::glass().show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.spacing_mut().item_spacing.y = 8.0;
             theme::caption(ui, "GAME FOLDER");
@@ -176,7 +176,6 @@ impl App {
                 }
             }
         });
-        winter::snow_cap(ui.painter(), shown.response.rect, 14.0, 5);
     }
 
     /// What was found of this PC, in one line.
@@ -230,7 +229,7 @@ impl App {
     /// THIS PC: what was found, and how much of it a start takes: fitted by PlayVice, or set here by hand.
     pub(super) fn pc_panel(&mut self, ui: &mut egui::Ui, busy: bool) {
         let (cores, threads) = (self.cpu.cores.len().max(1), self.cpu.threads().max(1));
-        let shown = theme::glass().show(ui, |ui| {
+        theme::glass().show(ui, |ui| {
             ui.set_width(ui.available_width());
             ui.spacing_mut().item_spacing.y = 8.0;
             theme::caption(ui, "THIS PC");
@@ -270,7 +269,6 @@ impl App {
                 self.fit_unsaved = false;
             }
         });
-        winter::snow_cap(ui.painter(), shown.response.rect, 14.0, 7);
     }
 
     /// The bar at the bottom: what is going on, and the folders with the logs and the saves.

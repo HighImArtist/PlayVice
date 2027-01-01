@@ -11,10 +11,10 @@ pub fn size_for(mem_mib: Option<u64>) -> u32 {
     if mem_mib.is_some_and(|m| m >= 11_000) { 2048 } else { 1024 }
 }
 
-/// The program's own words for it. Vodka has one size, which it knows itself; larp's command also takes the game's
+/// The program's own words for it. Vodka and Suspect have one size, which it knows itself; larp's command also takes the game's
 /// program, as its F10 menu does.
 fn words(exe: &str, mb: u32) -> String {
-    if exe.eq_ignore_ascii_case("vodka.exe") {
+    if ["vodka.exe", "vodka-continued.exe", "suspect-classic.exe"].iter().any(|n| exe.eq_ignore_ascii_case(n)) {
         "nvprofile".to_string()
     } else {
         format!("nv-profile --mb {mb} --exe {}", crate::layers::GAME_EXE)

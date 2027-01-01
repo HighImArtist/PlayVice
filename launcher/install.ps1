@@ -9,7 +9,7 @@
 #   2. adds PlayVice to the Start menu and the desktop
 # No fork is installed. Every fork is built from its source the first time you press Play on it: PlayVice gets the
 # source and compiles it, once (five to fifteen minutes a fork), with the tools this installer checked.
-# (larp v1.3.0 ahead of time: launcher\build-all.cmd -Only cnf-130.)
+# (Vodka Continued ahead of time: launcher\build-all.cmd -Only cnf-vodkac.)
 # Nothing of the game is in this repository: you point PlayVice at your own copy on its first start.
 # Running it again updates PlayVice; data\ (saves, caches, settings) and the forks already built are kept. A run that
 # stopped carries on where it was: sources, downloads and build output are kept in %LOCALAPPDATA%\play-build.

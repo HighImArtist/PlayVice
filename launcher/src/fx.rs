@@ -1,5 +1,5 @@
 //! What moves in the window: the edges of the cards (brightest where the pointer is), the rings a click leaves, and
-//! the way a page's parts come in one after the other. The winter night behind the pages is winter.rs.
+//! the way a page's parts come in one after the other. The pictures are deck.rs.
 //!
 //! All of it is drawn from the time and the pointer alone, with no state kept between frames, so a design picture
 //! at a fixed time shows exactly what the window shows. With motion off (Settings, About) the time stands still and
@@ -8,7 +8,6 @@
 use eframe::egui::{self, Color32, Painter, Pos2, Rect, Shape, Vec2, epaint::Mesh, pos2, vec2};
 
 use crate::theme::{self, mix, rgba, with_alpha};
-use crate::winter;
 
 /// The frame's clock and pointer, set once by the window and read by whatever draws.
 #[derive(Clone, Copy, Debug)]
@@ -102,7 +101,7 @@ pub fn light(p: &Painter, c: Pos2, radius: f32, col: Color32) {
     p.add(Shape::mesh(m));
 }
 
-/// The night the window's pages stand on.
+/// The cabinet the window's pages stand on.
 pub fn ground(p: &Painter, r: Rect) {
     let mid = r.top() + r.height() * 0.55;
     let mut m = Mesh::default();
@@ -158,11 +157,18 @@ pub fn fill(p: &Painter, r: Rect, rad: f32, top_left: Color32, bottom_right: Col
     p.add(Shape::mesh(m));
 }
 
-/// A card's edge: a hairline, brighter with `lit` (0 to 1) and where the pointer is near; with `beam` fairy lights
-/// hang round it.
+/// A card's edge: a hairline, brighter with `lit` (0 to 1) and where the pointer is near; with `beam` it is
+/// lit all round (the chosen card).
 pub fn lit_edge(p: &Painter, r: Rect, rad: f32, f: Frame, lit: f32, beam: bool) {
     if beam {
-        winter::lights_round(p, r, rad, f.t);
+        for (out, alpha) in [(4.0f32, 26u8), (2.0, 60), (0.0, 255)] {
+            p.rect_stroke(
+                r.expand(out),
+                egui::CornerRadius::same((rad + out) as u8),
+                egui::Stroke::new(2.0, with_alpha(theme::berry(), alpha)),
+                egui::StrokeKind::Inside,
+            );
+        }
         return;
     }
     let pts = outline(r, rad);
@@ -181,31 +187,6 @@ pub fn lit_edge(p: &Painter, r: Rect, rad: f32, f: Frame, lit: f32, beam: bool) 
         m.add_triangle(a + 1, b + 1, b);
     }
     p.add(Shape::mesh(m));
-}
-
-/// Cuts a drawn rectangle's corners back to the window's ground, so that it reads as rounded (`ground` is the
-/// rectangle the ground was drawn in).
-pub fn round_off(p: &Painter, r: Rect, rad: f32, ground: Rect) {
-    let corners = [
-        (r.left_top(), vec2(1.0, 1.0), 180.0f32),
-        (r.right_top(), vec2(-1.0, 1.0), 270.0),
-        (r.right_bottom(), vec2(-1.0, -1.0), 0.0),
-        (r.left_bottom(), vec2(1.0, -1.0), 90.0),
-    ];
-    for (corner, into, start) in corners {
-        let c = corner + into * rad;
-        let col = ground_at(ground, corner.y);
-        let mut m = Mesh::default();
-        m.colored_vertex(corner, col);
-        for k in 0..=8 {
-            let a = (start + 90.0 * k as f32 / 8.0).to_radians();
-            m.colored_vertex(c + vec2(a.cos(), a.sin()) * rad, col);
-        }
-        for k in 1..=8 {
-            m.add_triangle(0, k, k + 1);
-        }
-        p.add(Shape::mesh(m));
-    }
 }
 
 /// The light a click leaves on what was clicked: it starts under the pointer and grows into the thing's own

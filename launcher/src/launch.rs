@@ -8,10 +8,8 @@ impl App {
         let Some(layer) = self.layers.iter().find(|l| l.id == id).filter(|_| self.os == Os::Windows && !installs::is(id)) else {
             return Vec::new();
         };
-        let update = leila::line(id)
-            .zip(if leila::is(id) { self.leila.as_ref() } else { self.vodka.as_ref() })
-            .is_some_and(|(fork, r)| fork.wanted(&self.root, r));
-        if self.present(layer) && !update { Vec::new() } else { tools::missing(leila::is(id)) }
+        let update = leila::follows(&self.newest, id).is_some_and(|(fork, r)| fork.wanted(&self.root, r));
+        if layers::ready(id) || self.present(layer) && !update { Vec::new() } else { tools::missing(leila::is(id)) }
     }
 
     /// The program of the chosen card that NVIDIA's shader heap is set for.
@@ -20,8 +18,8 @@ impl App {
         if leila::is(l.id) {
             return leila::bin(&self.root, &self.installs).map(|b| b.join("leila.exe"));
         }
-        if l.id.starts_with("cnf-vodka") {
-            return Some(self.root.join("layers").join("cnf-vodka").join("bin").join("vodka.exe"));
+        if let Some(fork) = leila::of(l.id) {
+            return Some(self.root.join("layers").join(fork.folder).join("bin").join(fork.exe));
         }
         Some(self.root.join("layers").join(l.file_on(self.os, self.gpu.vendor)))
     }
@@ -33,7 +31,7 @@ impl App {
         let layer = self.layers.iter().find(|l| l.id == id)?;
         let offer = if let Some(fork) = leila::line(id) {
             // only when its engine is here already: a first build takes the newest release anyway
-            let newest = if leila::is(id) { self.leila.as_ref() } else { self.vodka.as_ref() };
+            let newest = leila::follows(&self.newest, id).map(|(_, r)| r);
             let r = newest.filter(|r| self.present(layer) && fork.due(&self.root, r))?;
             offer::Offer {
                 key: fork.offer_key(r),
@@ -42,7 +40,7 @@ impl App {
                 fork: Some(fork.name),
                 card: id.to_string(),
             }
-        } else if id.starts_with("cnf-") && !id.starts_with("cnf-vodka") && !id.starts_with("cnf-sniff") {
+        } else if id.starts_with("cnf-") && leila::of(id).is_none() {
             let r = self.releases.iter().filter(|r| r.version.is_final()).max_by_key(|r| r.version)?;
             if larp::of(&self.releases, id).is_some_and(|mine| mine.version >= r.version) {
                 return None;
@@ -125,6 +123,10 @@ impl App {
         self.cfg.set("game_dir", &self.game_text);
         self.cfg.set("last", &self.choice);
         // a build that needs tools this PC does not have: asked about first, and installed after a yes
+        if let Some(why) = layers::refused(&self.choice, self.gpu.vendor) {
+            self.shared.lock().unwrap().status = why;
+            return;
+        }
         let needs = self.play_needs();
         if !needs.is_empty() {
             (self.tools_offer, self.tools_at) = (Some(needs), self.clock);

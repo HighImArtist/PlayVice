@@ -7,9 +7,10 @@
 
 **[Download for Windows](https://github.com/HighImArtist/PlayVice/releases/latest/download/PlayVice.exe)** · **[Download for Linux](https://github.com/HighImArtist/PlayVice/releases/latest/download/PlayVice-linux)** · [Ask a question](https://github.com/HighImArtist/PlayVice/discussions) · [Report a bug](https://github.com/HighImArtist/PlayVice/issues/new/choose)
 
-**One launcher for [LarpCity](https://github.com/larpcity/larp) and [Leila](https://github.com/tshadofr/Leila), on
-Windows and Linux.** Pick a card, press Play. PlayVice builds the layer from its source on your PC, keeps every
-version apart, follows new releases and updates itself.
+**One launcher for Vodka Continued, VIctory Suspect, [LarpCity](https://github.com/larpcity/larp),
+[Leila](https://github.com/tshadofr/Leila) and WingVIn, on Windows and Linux.** Pick a tape, press Play. PlayVice gets
+the layer (its makers' own release, or built from its source on your PC), keeps every version apart, follows new
+releases and updates itself.
 
 <p align="center"><img src="docs/hero.webp" alt="PlayVice" width="100%"></p>
 
@@ -33,23 +34,35 @@ version apart, follows new releases and updates itself.
 
 It works with NVIDIA and AMD cards. PlayVice finds your system, your card and Proton by itself.
 
+| Build | NVIDIA | AMD | Windows | Linux | On the first Play |
+|---|---|---|---|---|---|
+| Vodka Continued 1.1.5 | yes | yes | yes | with Proton | downloads (a few hundred MB) |
+| VIctory Suspect 3.3.1 (its Suspect Classic engine) | yes | no | yes | with Proton | downloads |
+| WingVIn 0.1.22, the Windows port of PengVIn | no | RX 6000, 7000, 9000 | yes | no | downloads |
+| PengVIn 0.3.3 | no | RX 6000, 7000, 9000 | no | yes | builds |
+| LarpCity | yes | yes | yes | with Proton | builds |
+| Leila 2.1.0 | yes | yes | yes | with Proton | builds |
+
 ## First start
 
 1. Start PlayVice and pick the folder of your own copy.
-2. Choose a card in the Library: LarpCity or Leila, Series S (cards with 6 to 12 GB) or Series X (16 GB and more).
-3. Press Play. The first time, PlayVice downloads the layer's source and builds it on your PC. That happens once
-   per card and takes a while. After that, Play starts it right away.
+2. Pick a tape under the deck. Vodka Continued is the one to begin with. S is for cards with 6 to 12 GB, X for 16 GB
+   and more.
+3. Press Play. The first time, PlayVice gets the build: it downloads the makers' release, or it downloads the source
+   and builds it on your PC, which takes a while. That happens once. After that, Play starts it right away.
 
-On Windows the first build needs Git, Rust and Visual Studio's C++ Build Tools (Leila also Python 3). When one is
+Vodka Continued, VIctory Suspect and WingVIn need no build tools. For the others the first build on Windows needs Git, Rust and Visual Studio's C++ Build Tools (Leila also Python 3). When one is
 missing, Play says which and installs them for you with winget after your yes (Settings, Game, BUILD TOOLS shows them
 too). On Linux `install.sh` checks the tools.
 
 ## What you get
 
-- **Built from source, on your PC.** Nothing in PlayVice is somebody's unknown download. Each card is compiled
-  from the exact commit [`launcher/sources.txt`](launcher/sources.txt) names. The files that cannot be built
-  (NVIDIA's DLSS, AMD's FSR, Microsoft's runtime) come from their makers and are checked against a SHA-256.
-- **New releases, your choice.** Every start looks for new releases of LarpCity and Leila. A release candidate
+- **You can see where it comes from.** LarpCity, Leila and PengVIn are compiled on your PC from the exact commit
+  [`launcher/sources.txt`](launcher/sources.txt) names. Vodka Continued, VIctory Suspect and WingVIn are the files
+  their makers publish, unchanged, and PlayVice only uses them when their SHA-256 is the one in that list. So are the
+  files nobody can build (NVIDIA's DLSS, AMD's FSR, Microsoft's runtime).
+- **New releases, your choice.** Every start looks for new releases of LarpCity, Leila, Vodka Continued and VIctory
+  Suspect. A release candidate
   gets a card of its own. For a new stable release, Play asks first, tells you what can go wrong, and you pick
   UPDATE, NOT NOW or SKIP THIS RELEASE.
 - **Versions side by side.** Each card has its own saves, settings and caches (on Linux its own Proton prefix).
@@ -82,7 +95,7 @@ too). On Linux `install.sh` checks the tools.
 
 ## What has been tried, and what has not
 
-Honest status, 22 December 2026:
+Honest status, 1 January 2027:
 
 - **Linux**: works. LarpCity 1.3.0, LarpCity 1.3.1 RC4 and Leila 2.1.0 were built and played for many hours
   through PlayVice under Proton, on one PC with an NVIDIA card. The Leila card's update path was tried there too.
@@ -90,6 +103,9 @@ Honest status, 22 December 2026:
   not tests done here). The Leila build on Windows
   and the start from an existing Leila install were only run on Linux under PowerShell 7 with stand-ins, not on a
   Windows PC yet.
+- **New in 1.5.3, and hardly tried**: getting Vodka Continued, VIctory Suspect and WingVIn was run on Linux (the
+  Windows script under PowerShell 7). Nobody has played them through PlayVice yet, and WingVIn and PengVIn need an AMD
+  card, which was not there to test with.
 - New in 1.3.1 and not tried on a real Windows PC yet: installing the build tools from the window and the NVIDIA
   button. The installer was run under Wine with stand-ins for winget and Visual Studio.
 - The question about a new stable release has not come up by itself yet: no release newer than the cards exists.
@@ -115,7 +131,7 @@ On Windows: double-click `install.cmd`. PlayVice alone is `cargo build --release
 | `install.sh`, `install.cmd` | install PlayVice on this PC |
 | `xtask/` | `cargo xtask policy`, the check that keeps everything but our own text out |
 
-The repository holds text that was written for it, four open fonts (SIL Open Font License) and pictures of
+The repository holds text that was written for it, five open font files (SIL Open Font License) and pictures of
 its own window. `cargo xtask policy` refuses anything else by its name, its first bytes and long runs of encoded
 data: no executables, archives, textures, audio or data tables can be committed.
 
@@ -128,8 +144,10 @@ Windows PC where a step fails. Run `cargo xtask install-hooks` once, so the poli
 
 - [LarpCity](https://github.com/larpcity/larp) and [Leila](https://github.com/tshadofr/Leila) by tshadofr are the
   layers PlayVice builds and starts. They are their makers' work; what the window offers follows Leila's own launcher.
+- Vodka Continued, VIctory Suspect, PengVIn and WingVIn are their makers' work too. `launcher/sources.txt` has the
+  address each one comes from. WingVIn has its own window and updates itself; PlayVice only fetches and starts it.
 - PlayVice began inside a fork of [VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA).
-- [egui](https://github.com/emilk/egui) draws the window. Lilita One, Berkshire Swash and Barlow are the fonts.
+- [egui](https://github.com/emilk/egui) draws the window. Michroma, Covered By Your Grace and Barlow are the fonts.
 - [Proton](https://github.com/ValveSoftware/Proton) by Valve, [Wine](https://www.winehq.org/),
   [vkd3d-proton](https://github.com/HansKristian-Work/vkd3d-proton), [bubblewrap](https://github.com/containers/bubblewrap)
   and [cargo-xwin](https://github.com/rust-cross/cargo-xwin) are what the Linux side stands on.

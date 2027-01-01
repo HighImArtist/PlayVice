@@ -1,9 +1,9 @@
 PlayVice
 ========
 
-One launcher for LarpCity, the title's compatibility layer: its release v1.3.0 and, where it
-was put, a release candidate; Leila, which is larp with Leila's patches; and Vodka, a fork of larp for NVIDIA cards. v1.3.0 does not come ready-made: it is built from larp's source on your PC
-the first time you press Play on it. No game files are in here: you need your own copy
+One launcher for the builds of the title's compatibility layer: Vodka Continued, VIctory Suspect, LarpCity and
+Leila, and for AMD cards PengVIn (Linux) and WingVIn, its Windows port. None of them is in here: PlayVice gets the
+one you pick the first time you press Play on it. No game files are in here either: you need your own copy
 of the game (the folder with game_scarlett_master.exe).
 
 Start it
@@ -25,8 +25,10 @@ it builds and your saves in a folder of your own: %LOCALAPPDATA%\PlayVice on Win
 
 The window
 ----------
-Play      the chosen card, the big button (the sun in the picture starts the game too), and the quick
-          settings (console, upscaler, frame generation, frame cap, Reflex, first person, FPS counter).
+Play      the deck: the build you picked is the cassette in it. PLAY starts it (a click on the cassette does
+          too), STOP ends it, and the needle shows the frame rate. Beside it the quick settings (console,
+          upscaler, frame generation, frame cap, Reflex, first person, FPS counter); under it your other tapes:
+          click one to put it in the deck.
 Library   every card, with Play and Uninstall, the installs you already had, and the box for a fork of your own.
 Settings  larp's own settings (the ones of its F10 menu) as a page, the game folder, the controller's
           button icons, this PC's cores and threads, your saves, and PlayVice's version.
@@ -37,8 +39,12 @@ Settings, This PC shows what the last session came to. "FPS counter" shows the l
 game (F9 switches it there). "Check this PC" lists what a start needs and what was found.
 The window moves (Settings, About, Motion switches that off); it stands still while you play.
 
-Cards that are not built yet
----------------------------
+Tapes that are still in their wrapper
+-------------------------------------
+"DOWNLOADS ON FIRST PLAY" (Vodka Continued, VIctory Suspect, WingVIn): Play downloads the release its makers
+published, checks that it is that file to the byte, and starts it. No build tools are needed. When
+Microsoft's Visual C++ runtime is not on the PC, Play installs it first with Microsoft's own installer: click
+Yes when Windows asks.
 A card that says "BUILDS ON FIRST PLAY" is one whose program is not on this PC yet. Press Play and
 PlayVice downloads larp's source and builds it on your PC, once (a whole build, so it takes a while), then
 starts it. The scripts that do it are inside PlayVice. The build needs Git, Rust and, on Windows, Visual
@@ -156,35 +162,38 @@ Settings for your PC
 --------------------
 Settings, Graphics, FOR THIS PC: SHOW asks the build what it recommends for your graphics card (LarpCity
 keeps a table of what players report works best on 6, 8, 12 and 16 GB cards) and shows how that differs
-from what is set now. Nothing changes until you press APPLY. LarpCity 1.3.1 and later, and Sniff.
+from what is set now. Nothing changes until you press APPLY. LarpCity 1.3.1 and later.
 Settings, This PC, MEASURE (Linux): starts the game without a window on your save, stands still, and
 tells the frame rate, how busy the card was and how much of its memory was in use. The same scene every
 time, so you can compare two builds or a setting before and after.
 
 More forks, and how it looks
 ----------------------------
-The Library has two more cards that build on their first Play: VIctory-SandBar 0.3.2 and ReVIctory 0.9.0
-(made for AMD cards). ADD A FORK OF YOUR OWN takes any other fork's address.
+ADD A FORK OF YOUR OWN takes any other fork's address: it gets a card and
+is built on its first Play.
 Settings, About, LOOK: four sets of colours, the size everything is drawn at, and motion on or off.
 
-Vodka
------
-The cards "Vodka ..., Series S" and "Series X" are Vodka (github.com/skuza-oss/vodka), a fork of larp for
-Windows and NVIDIA RTX cards. The first Play builds it from Vodka's source (a while, once). PlayVice starts
-it the way a LarpCity card starts, without Vodka's own launcher, with saves and settings of its own.
-Its DLSS frame generation goes through NVIDIA's Streamline, which is built in beside the program.
-Vodka is made for Windows. On Linux it runs under Proton, which its makers do not support.
-PlayVice looks for a newer Vodka at every start. When one is out, Play on the card asks whether you
-want it; after a yes it is built once and takes the old one's place. A build that fails keeps the
-Vodka you have.
+Vodka Continued
+---------------
+Vodka's makers stopped, and Vodka Continued goes on from it. PlayVice starts it the way a LarpCity card starts,
+without its own launcher, with saves and settings of its own: your furthest save comes along, as for every
+card. It is made for Windows and NVIDIA or AMD cards; on Linux it runs under Proton. Its own launcher has a
+second, newer renderer ("Native"); PlayVice uses the one that is called Legacy there.
+Do you still have the old Vodka? Its card stays for as long as its program is on your PC. It has no Uninstall,
+because nothing can build it again.
 
-Sniff (Linux)
--------------
-The cards "Sniff (experimental), Series S" and "Series X" are PlayVice's own test build: LarpCity 1.3.1's
-source, unchanged, built with other build settings. The first Play builds it, and its first start copies
-your saves, settings and pipelines from your newest LarpCity card. It is where changes are tried before
-they are said to help. Measured so far it is not shown to be faster than LarpCity 1.3.1. LarpCity, Leila
-and Vodka stay as their makers build them.
+VIctory Suspect
+---------------
+For NVIDIA cards. Release 3.3.1 comes with two engines; PlayVice starts Suspect Classic.
+
+WingVIn and PengVIn (AMD Radeon RX 6000, 7000 and 9000)
+-------------------------------------------------------
+PengVIn is for Linux, and WingVIn is its port to Windows. They open a window of their own, and their settings
+are in there. PlayVice gets them, gives them your game folder and starts them. WingVIn keeps its saves and
+settings beside its program (data\wingvin) and updates itself. They do not run on NVIDIA cards.
+
+A newer Vodka Continued or VIctory Suspect: PlayVice looks at every start. When one is out, Play on the card asks
+whether you want it. When getting it fails, the one you have stays.
 
 Leila
 -----
@@ -217,8 +226,7 @@ them. Whether fewer threads make the game faster or slower has not been measured
 What a first start does
 -----------------------
 - larp translates and compiles the game's shaders on its first start, with a progress bar at the top: larp
-  says 10 to 30 minutes for v1.3.0, longer on older processors. It is not stuck. Later starts are quick.
-- On Linux a release candidate's card first copies the saves, settings and shader caches of the 1.3.0 card, once.
+  says 10 to 30 minutes, longer on older processors. It is not stuck. Later starts are quick.
 
 Linux notes
 -----------

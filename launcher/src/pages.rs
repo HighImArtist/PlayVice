@@ -1,5 +1,5 @@
-//! The window's three pages and the rail that switches them: Play (a village at night with a bauble as the Play
-//! button, the chosen build, its quick settings and what stands in its way), Library (every build, with Play and
+//! The window's three pages and the bar at the top that switches them: Play (the deck with the chosen build in it, its
+//! quick settings, the shelf with the other builds and what stands in the way), Library (every build, with Play and
 //! Uninstall) and Settings (larp's own settings file as a page, PlayVice's switches, this PC with its real frame
 //! rate, the saves), and the check of this PC that opens over them.
 
@@ -9,7 +9,7 @@ use eframe::egui::{self, Align, Color32, CornerRadius, Layout, Rect, Sense, Shap
 
 use crate::system::{Os, Vendor};
 use crate::theme::{Kind, Sign};
-use crate::{App, cnf, fx, larpini, layers, makers, mods, offer, saves, theme, winter};
+use crate::{App, cnf, deck, fx, larpini, layers, makers, mods, offer, saves, theme};
 
 /// The settings page's sections.
 const TABS: [&str; 8] = ["Graphics", "Quality", "Game", "Mods", "Controls", "This PC", "Saves", "About"];
@@ -58,7 +58,7 @@ const NOT_LARP: &str =
 const PERF_ABOUT: &str = "Counted by the layer itself and read from its log: a line every five seconds, menus and loading screens left out. Frames that frame generation adds may not be in it.";
 
 fn page_frame() -> egui::Frame {
-    egui::Frame::NONE.inner_margin(egui::Margin { left: 28, right: 28, top: 30, bottom: 22 })
+    egui::Frame::NONE.inner_margin(egui::Margin { left: 28, right: 28, top: 22, bottom: 22 })
 }
 
 /// A value as a pick shows it.
@@ -90,7 +90,7 @@ fn button_at(ui: &mut egui::Ui, r: Rect, text: &str, enabled: bool, kind: Kind) 
     theme::btn(&mut child, text, r.size(), kind, enabled).clicked()
 }
 
-/// A card with snow on it and a caption over its rows; its edge lights up where the pointer is near.
+/// A card with a caption over its rows; its edge lights up where the pointer is near.
 fn group(ui: &mut egui::Ui, title: &str, body: impl FnOnce(&mut egui::Ui)) {
     let shown = theme::glass().show(ui, |ui| {
         ui.set_width(ui.available_width());
@@ -100,7 +100,6 @@ fn group(ui: &mut egui::Ui, title: &str, body: impl FnOnce(&mut egui::Ui)) {
         body(ui);
     });
     fx::lit_edge(ui.painter(), shown.response.rect, 14.0, fx::get(ui.ctx()), 0.0, false);
-    winter::snow_cap(ui.painter(), shown.response.rect, 14.0, title.len() as u32);
     ui.add_space(16.0);
 }
 
@@ -243,46 +242,30 @@ impl App {
         COUNTER.iter().position(|(k, _)| *k == self.panel).unwrap_or(0)
     }
 
-    /// The rail at the left: PlayVice's picture, the three pages, and the version at the bottom.
-    pub(crate) fn rail(&mut self, ui: &mut egui::Ui) {
-        let f = fx::get(ui.ctx());
-        let whole = ui.max_rect();
-        ui.vertical_centered(|ui| {
-            ui.spacing_mut().item_spacing.y = 8.0;
-            let (r, _) = ui.allocate_exact_size(vec2(52.0, 52.0), Sense::hover());
-            let breath = if f.moving { fx::pulse(f.t, 4.0) } else { 0.5 };
-            fx::light(
-                ui.painter(),
-                r.center(),
-                40.0 + 6.0 * breath,
-                theme::with_alpha(theme::gold(), (26.0 + 22.0 * breath) as u8),
-            );
-            if let Some(t) = &self.brand {
-                ui.painter().image(t.id(), r, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
-            }
-            ui.add_space(4.0);
-            if let Some(nav) = theme::rail_nav(ui, self.page) {
-                self.go(nav, None);
-            }
-        });
-        let p = ui.painter();
-        if whole.height() > 520.0 {
-            winter::snowman(p, pos2(whole.center().x, whole.bottom() - 40.0), 92.0, f);
+    /// The bar at the top: PlayVice's picture and name, the three pages, and what was found of this PC.
+    pub(crate) fn head(&mut self, ui: &mut egui::Ui) {
+        let r = ui.max_rect();
+        let p = ui.painter().clone();
+        let pic = Rect::from_center_size(pos2(r.left() + 19.0, r.center().y), Vec2::splat(38.0));
+        if let Some(t) = &self.brand {
+            p.image(t.id(), pic, Rect::from_min_max(pos2(0.0, 0.0), pos2(1.0, 1.0)), Color32::WHITE);
         }
+        let g = p.layout_no_wrap("PLAYVICE".to_string(), theme::brand(18.0), Color32::WHITE);
+        let wide = g.size().x;
+        p.galley(pos2(pic.right() + 12.0, r.center().y - 17.0), g, Color32::WHITE);
         p.text(
-            pos2(whole.center().x, whole.bottom() - 16.0),
-            egui::Align2::CENTER_BOTTOM,
-            "PLAYVICE",
-            theme::display(12.0),
-            theme::FAINT,
-        );
-        p.text(
-            pos2(whole.center().x, whole.bottom() - 2.0),
-            egui::Align2::CENTER_BOTTOM,
+            pos2(pic.right() + 13.0, r.center().y + 13.0),
+            egui::Align2::LEFT_CENTER,
             crate::update::VERSION,
-            theme::body(11.0),
-            theme::FAINT,
+            theme::body(11.5),
+            theme::MUTED,
         );
+        let left = pic.right() + 12.0 + wide + 34.0;
+        let tabs = Rect::from_min_max(pos2(left, r.top()), pos2(left + 390.0, r.bottom()));
+        if let Some(nav) = theme::tabs(ui, tabs, self.page) {
+            self.go(nav, None);
+        }
+        theme::pills(&p, pos2(r.right(), r.center().y - 13.0), tabs.right() + 16.0, &self.system_pills());
     }
 
     // ------------------------------------------------------------------------------------------------ Play
@@ -293,23 +276,13 @@ impl App {
         self.scroll("play").show(ui, |ui| {
             page_frame().show(ui, |ui| {
                 let w = ui.available_width();
-                fx::arriving(ui, since, 0, |ui| {
-                    let (top, _) = ui.allocate_exact_size(vec2(w, 30.0), Sense::hover());
-                    let p = ui.painter();
-                    let now =
-                        std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_secs()).unwrap_or(0);
-                    p.text(
-                        pos2(top.left() + 2.0, top.center().y),
-                        egui::Align2::LEFT_CENTER,
-                        winter::countdown(now),
-                        theme::script(21.0),
-                        theme::gold(),
-                    );
-                    theme::pills(p, pos2(top.right(), top.top()), &self.system_pills());
-                });
-                ui.add_space(8.0);
                 let missing = if self.os == Os::Linux && self.proton.is_none() {
                     Some("Install Proton Experimental in Steam (Library, then Tools) first.")
+                } else if self.os == Os::Windows
+                    && !self.vc_runtime
+                    && layer.as_ref().is_some_and(|l| layers::ready(l.id) && !self.has(l))
+                {
+                    Some("Microsoft's Visual C++ runtime is not on this PC. Play installs it first: click Yes when Windows asks.")
                 } else if self.os == Os::Windows && !self.vc_runtime {
                     Some("Install Microsoft's Visual C++ Redistributable (x64) first: https://aka.ms/vc14/vc_redist.x64.exe")
                 } else {
@@ -329,10 +302,25 @@ impl App {
                         });
                     ui.add_space(10.0);
                 }
-                fx::arriving(ui, since, 1, |ui| self.hero(ui, layer.as_ref(), busy, found, can_play));
-                ui.add_space(10.0);
-                self.quick_row(ui);
+                // wide enough: the quick settings stand beside the deck; else under the shelf
+                const QUICK_WIDE: f32 = 352.0;
+                let beside = w >= 1060.0;
+                fx::arriving(ui, since, 0, |ui| {
+                    let (rect, _) = ui.allocate_exact_size(vec2(w, 396.0), Sense::hover());
+                    let front = if beside { rect.with_max_x(rect.right() - QUICK_WIDE - 18.0) } else { rect };
+                    self.deck(ui, front, layer.as_ref(), busy, found, can_play);
+                    if beside {
+                        self.quick(ui, rect.with_min_x(front.right() + 18.0), busy);
+                    }
+                });
+                ui.add_space(18.0);
+                fx::arriving(ui, since, 1, |ui| self.shelf(ui, busy));
                 ui.add_space(16.0);
+                if !beside {
+                    let (rect, _) = ui.allocate_exact_size(vec2(w, 340.0), Sense::hover());
+                    self.quick(ui, rect, busy);
+                    ui.add_space(16.0);
+                }
                 fx::arriving(ui, since, 2, |ui| self.tiles(ui, layer.as_ref(), found));
                 if let Some(l) = &layer {
                     ui.add_space(14.0);
@@ -342,32 +330,37 @@ impl App {
         });
     }
 
-    /// The Play page's picture: the village at night, with the bauble that hangs in front of it as the Play button;
-    /// over its left what the chosen build is and what it waits for, with the big button; at its right the quick
-    /// settings, when they are open.
-    fn hero(&mut self, ui: &mut egui::Ui, layer: Option<&layers::Layer>, busy: bool, found: bool, can_play: bool) {
-        let w = ui.available_width();
-        let (rect, _) = ui.allocate_exact_size(vec2(w, 372.0), Sense::hover());
+    /// The deck: the chosen build as the cassette in it, a display with what it waits for, the needle of the frame rate
+    /// and the keys. A click on the cassette plays too.
+    fn deck(&mut self, ui: &mut egui::Ui, rect: Rect, layer: Option<&layers::Layer>, busy: bool, found: bool, can_play: bool) {
         let f = fx::get(ui.ctx());
         let p = ui.painter().clone();
-        let id = ui.scope_id().with("hero");
+        let id = ui.scope_id().with("deck");
 
         let present = layer.is_some_and(|l| self.has(l));
         let buildable = layer.is_some_and(|l| self.can_build(l));
         let gone = !present && layer.is_some_and(|l| crate::installs::is(l.id));
+        let ready = layer.is_some_and(|l| layers::ready(l.id));
+        let refused = layer.and_then(|l| layers::refused(l.id, self.gpu.vendor));
         let building = busy && {
             let s = self.shared.lock().unwrap();
-            s.tail || s.status.starts_with("Building")
+            s.tail || s.status.starts_with("Building") || s.status.starts_with("Downloading")
         };
         let other = layer.and_then(|l| l.made_for).filter(|m| *m != self.gpu.vendor && self.gpu.vendor != Vendor::Other);
         let (state, hint, tone): (&str, &str, Color32) = if busy {
             (
-                if building { "Building" } else { "Playing" },
+                match (building, ready) {
+                    (true, true) => "Downloading",
+                    (true, false) => "Building",
+                    _ => "Playing",
+                },
                 "The line at the bottom says what is going on. STOP ends it.",
-                theme::accent(),
+                theme::gold(),
             )
         } else if layer.is_none() {
-            ("Choose a build", "Pick one in the Library.", theme::MUTED)
+            ("No tape in the deck", "Pick a build from the shelf below.", theme::MUTED)
+        } else if let Some(why) = &refused {
+            ("Not for this card", why.as_str(), theme::WARN)
         } else if gone {
             ("Install not found", "Its folder was moved or removed. Add it again in the Library.", theme::WARN)
         } else if !present && !buildable {
@@ -382,10 +375,16 @@ impl App {
                 "The folder of your own copy of the game: the one with game_scarlett_master.exe in it.",
                 theme::WARN,
             )
+        } else if !present && ready {
+            (
+                "Downloads on first Play",
+                "Its makers' own release, checked before it is used. Nothing is compiled: it is a download of a few hundred MB, once.",
+                theme::accent(),
+            )
         } else if !present {
             (
                 "Builds on first Play",
-                "It is made ready on this PC before the game starts, once. That takes a while; the line at the bottom shows it. Which drive it builds on: Settings, Game, STORAGE.",
+                "It is made ready on this PC before the game starts, once. That takes a while; the line at the bottom shows it.",
                 theme::accent(),
             )
         } else if other.is_some() {
@@ -394,19 +393,14 @@ impl App {
                 "This build is made for another maker's graphics card than the one in this PC.",
                 theme::WARN,
             )
+        } else if layer.is_some_and(|l| layers::apart(l.id)) {
+            ("Ready to play", "It opens its own window, and its own settings are in there.", theme::SUCCESS)
         } else if layer.is_some_and(|l| l.id.starts_with("own-leila-")) {
-            (
-                "Ready to play",
-                "The bauble starts it, and so does PLAY. It runs where it stands, with the choices its own launcher saved.",
-                theme::SUCCESS,
-            )
+            ("Ready to play", "It runs where it stands, with the choices its own launcher saved.", theme::SUCCESS)
         } else {
-            (
-                "Ready to play",
-                "The bauble starts it, and so does PLAY. The quick settings are this build's own, the same ones as its F10 menu.",
-                theme::SUCCESS,
-            )
+            ("Ready to play", "The quick settings are this build's own, the same ones as its F10 menu.", theme::SUCCESS)
         };
+        let can_play = can_play && refused.is_none();
         let mode = if busy {
             theme::CardMode::Busy
         } else if can_play {
@@ -414,254 +408,251 @@ impl App {
         } else {
             theme::CardMode::Blocked
         };
+        let playing = busy && !building;
 
-        // the quick settings come in from the right; the text has the left, and the bauble hangs in what is between
-        let left = rect.left() + 30.0;
-        let open = self.quick_open;
-        let opened = ui.ctx().animate_bool_with_time(id.with("open"), open, 0.22);
-        let wide = (rect.width() * 0.40).clamp(300.0, 450.0);
-        let edge = rect.right() - 20.0 - wide * opened;
-        let room = (edge - left - 196.0).clamp(200.0, 430.0);
-        let gap = (edge - (left + room)).max(96.0);
-        let part = |k: f32| (left + room + gap * k - rect.left()) / rect.width();
-        let hang = part(0.5 - 0.14 * (1.0 - opened));
-        let radius = (rect.height() * 0.215).min(gap * 0.5 - 14.0).max(34.0);
+        deck::plate(&p, rect, 16.0);
+        let inner = rect.shrink2(vec2(28.0, 26.0));
+        let low = 104.0;
+        let high = inner.height() - low - 18.0;
+        let bay = Rect::from_min_size(inner.min, vec2((high - 20.0) * 1.58 + 28.0, high));
+        let screen = Rect::from_min_max(pos2(bay.right() + 16.0, bay.top()), pos2(inner.right(), bay.bottom()));
 
-        // the moon has the sky between the bauble and the tree
-        let moon = (hang + radius / rect.width() + 0.86 - rect.height() * 0.24 / rect.width()) * 0.5;
-
-        // the picture: what is near moves more with the pointer than what is far
-        let inner = rect.shrink(1.0);
-        let clip = p.with_clip_rect(inner.intersect(ui.clip_rect()));
-        let over = f.pointer.filter(|at| rect.contains(*at));
-        let target = over
-            .map(|at| ((at - rect.center()) / (rect.size() * 0.5)).clamp(Vec2::splat(-1.0), Vec2::splat(1.0)))
-            .unwrap_or(Vec2::ZERO);
-        let shift = vec2(
-            ui.ctx().animate_value_with_time(id.with("sx"), target.x, 0.3),
-            ui.ctx().animate_value_with_time(id.with("sy"), target.y, 0.3),
-        );
-        let hot = ui.data(|d| d.get_temp::<bool>(id.with("hot"))).unwrap_or(false);
-        let swell = ui.ctx().animate_bool_with_time(id.with("swell"), hot, 0.18);
-        winter::village(&clip, inner, winter::Look { t: f.t, shift, seed: 3, moon, church: moon - 0.02, tree: 0.86, scale: 1.0 });
-        // night from the left, for the text
-        let night = theme::with_alpha(theme::set().sky[2], 228);
-        let solid = left + room * 0.60;
-        clip.rect_filled(Rect::from_min_max(inner.min, pos2(solid, inner.bottom())), CornerRadius::ZERO, night);
-        theme::hgrad(
-            &clip,
-            Rect::from_min_max(pos2(solid, inner.top()), pos2(left + room + 90.0, inner.bottom())),
-            night,
-            Color32::TRANSPARENT,
-        );
-        let bauble = winter::bauble(&clip, inner, hang, radius, swell, f.t, mode != theme::CardMode::Blocked);
-        theme::bauble_sign(&clip, bauble, mode, swell, f);
-        fx::round_off(&p, rect, 20.0, ui.ctx().content_rect());
-        fx::lit_edge(&p, rect, 20.0, f, 0.2, false);
-        winter::snow_cap(&p, rect, 20.0, 11);
-
-        // the bauble is the Play button
-        let on_it = Rect::from_center_size(bauble.centre, Vec2::splat(bauble.radius * 2.0));
-        let on_resp =
-            ui.interact(on_it, id.with("bauble"), if mode == theme::CardMode::Play { Sense::click() } else { Sense::hover() });
-        let now_hot = mode == theme::CardMode::Play
-            && (on_resp.hovered() || self.shot.is_some())
-            && f.pointer.is_some_and(|at| (at - bauble.centre).length() <= bauble.radius);
-        ui.data_mut(|d| d.insert_temp(id.with("hot"), now_hot));
-        if now_hot {
-            ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
+        // the bay with the cassette; a lamp behind it when it turns
+        deck::bay(&p, bay, 10.0);
+        if busy {
+            fx::light(&p.with_clip_rect(bay.shrink(2.0)), bay.center(), bay.width() * 0.62, theme::with_alpha(theme::gold(), 70));
         }
-        fx::ripple(ui, &on_resp, on_it, bauble.radius, theme::gold());
-        let mut play = now_hot && on_resp.clicked();
+        let cassette_resp =
+            ui.interact(bay, id.with("cassette"), if mode == theme::CardMode::Play { Sense::click() } else { Sense::hover() });
+        let near =
+            ui.ctx().animate_bool_with_time(id.with("near"), mode == theme::CardMode::Play && cassette_resp.hovered(), 0.16);
+        let place = bay.shrink(11.0 - 3.0 * near);
+        if let Some(l) = layer {
+            let (name, version) = deck::names(l.label);
+            let (turn, wound) = match (busy, building) {
+                (true, true) => ((f.t * 7.0) as f32, ((f.t / 14.0).fract()) as f32),
+                (true, false) => ((f.t * 1.7) as f32, 0.30 + 0.25 * (f.t / 90.0).sin() as f32),
+                _ => (0.35, 0.04),
+            };
+            let tape = deck::Tape {
+                name,
+                version,
+                side: match self.consoles() {
+                    Some((_, _, 0)) => "S",
+                    Some(_) => "X",
+                    None => "",
+                },
+                stripe: deck::stripe(l.id),
+                turn,
+                wound,
+                here: present,
+            };
+            deck::cassette(&p, place, &tape, f);
+        } else {
+            p.text(bay.center(), egui::Align2::CENTER_CENTER, "NO TAPE", theme::display(22.0), theme::FAINT);
+        }
+        if near > 0.0 {
+            let c = bay.center() + vec2(0.0, 2.0);
+            p.circle_filled(c, 30.0 * near, theme::with_alpha(theme::berry(), 240));
+            theme::sign(
+                &p,
+                Sign::Play,
+                c + vec2(2.0, 0.0),
+                21.0 * near,
+                theme::with_alpha(theme::ON_ACCENT, (255.0 * near) as u8),
+            );
+        }
+        let mut play = mode == theme::CardMode::Play && cassette_resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked();
 
+        // the display
+        deck::bay(&p, screen, 10.0);
+        let text = p.with_clip_rect(screen.shrink(2.0).intersect(ui.clip_rect()));
+        fx::light(&text, pos2(screen.left() + 60.0, screen.top()), screen.width() * 0.7, theme::with_alpha(tone, 26));
+        let left = screen.left() + 18.0;
+        let room = screen.width() - 36.0;
         let tag = match mode {
             theme::CardMode::Play => ("READY", theme::SUCCESS),
-            theme::CardMode::Busy => (if building { "BUILDING" } else { "RUNNING" }, theme::accent()),
-            theme::CardMode::Blocked => (if !found { "NO GAME FOLDER" } else { "NOT READY" }, theme::WARN),
+            theme::CardMode::Busy => (if building { "MAKING IT READY" } else { "RUNNING" }, theme::gold()),
+            theme::CardMode::Blocked => (if !found && refused.is_none() { "NO GAME FOLDER" } else { "NOT READY" }, theme::WARN),
         };
-        theme::tag(&p, pos2(left, rect.top() + 24.0), tag.0, tag.1, f);
-
-        let text = p.with_clip_rect(
-            Rect::from_min_max(pos2(left, rect.top()), pos2(left + room, rect.bottom())).intersect(ui.clip_rect()),
-        );
-        if let Some(l) = layer {
-            text.galley(pos2(left + 1.0, rect.top() + 64.0), theme::spaced(&text, &l.label.to_uppercase(), 14.0, tone), tone);
+        theme::tag(&text, pos2(left - 2.0, screen.top() + 16.0), tag.0, tag.1, f);
+        let mut size = 40.0;
+        let long = text.layout_no_wrap(state.to_uppercase(), theme::display(size), tone).size().x;
+        if long > room {
+            size *= room / long;
         }
-        theme::title(&text, pos2(left, rect.top() + 150.0), state, 58.0, room);
+        text.text(pos2(left, screen.top() + 86.0), egui::Align2::LEFT_BOTTOM, state.to_uppercase(), theme::display(size), tone);
         if let Some(l) = layer {
-            theme::chips(&text, pos2(left, rect.top() + 164.0), &self.chips(l, present));
+            text.galley(
+                pos2(left, screen.top() + 88.0),
+                theme::elided(&text, l.label, theme::strong(15.0), Color32::WHITE, room),
+                Color32::WHITE,
+            );
         }
-        match self.live.filter(|_| busy && !building) {
-            // while the game runs: its frame rate, as the layer counts it
+        let live = self.live.filter(|_| playing);
+        let said = match live {
             Some(live) => {
-                let g = text.layout_no_wrap(format!("{:.0}", live.fps), theme::display(58.0), theme::accent());
-                let wide = g.size().x;
-                text.galley(pos2(left, rect.top() + 196.0), g, theme::accent());
-                text.text(
-                    pos2(left + wide + 8.0, rect.top() + 232.0),
-                    egui::Align2::LEFT_BOTTOM,
-                    "FPS",
-                    theme::display(20.0),
-                    theme::INK,
-                );
-                let mut line = format!("{:.1} ms a frame", live.ms);
+                let mut line = format!("{:.0} FPS, {:.1} ms a frame", live.fps, live.ms);
                 if let Some(slow) = live.slow_fps() {
                     line.push_str(&format!(", 1% low {slow:.0}"));
                 }
                 if let Some(card) = live.card {
                     line.push_str(&format!(", card {card}% busy"));
                 }
-                text.text(
-                    pos2(left + wide + 8.0, rect.top() + 250.0),
-                    egui::Align2::LEFT_BOTTOM,
-                    line,
-                    theme::body(13.0),
-                    theme::MUTED,
-                );
+                line
             }
-            None => {
-                text.galley(
-                    pos2(left, rect.top() + 202.0),
-                    theme::wrapped(&text, hint, theme::body(14.0), theme::MUTED, room.min(430.0), 3),
-                    theme::MUTED,
-                );
-            }
+            None => hint.to_string(),
+        };
+        text.galley(
+            pos2(left, screen.top() + 114.0),
+            theme::wrapped(&text, &said, theme::body(14.0), theme::MUTED, room, 4),
+            theme::MUTED,
+        );
+        if let Some(l) = layer {
+            let chips = p.with_clip_rect(screen.shrink2(vec2(16.0, 0.0)).intersect(ui.clip_rect()));
+            theme::chips(&chips, pos2(left, screen.bottom() - 40.0), &self.chips(l, present));
         }
 
-        // the big button
-        let size = vec2(room.min(250.0), 56.0);
-        let place = Rect::from_min_size(pos2(left, rect.bottom() - 28.0 - size.y), size);
-        let mut child =
-            ui.new_child(UiBuilder::new().id_salt("big-button").max_rect(place).layout(Layout::left_to_right(Align::Center)));
-        let folder_first = !busy && !found && layer.is_some();
-        let resp = if busy {
-            theme::big_button(
-                &mut child,
-                size,
-                "STOP",
-                theme::Icon::Stop,
-                true,
-                theme::mix(theme::well(), theme::ERROR, 0.34),
-                theme::mix(theme::well(), theme::ERROR, 0.26),
-            )
-        } else if folder_first {
-            theme::big_button(
-                &mut child,
-                size,
-                "GAME FOLDER",
-                theme::Icon::Play,
-                true,
-                theme::ON,
-                theme::mix(theme::ON, Color32::BLACK, 0.28),
-            )
-        } else {
-            theme::big_button(&mut child, size, "PLAY", theme::Icon::Play, can_play, theme::berry(), theme::ember())
+        // the needle: now, or the last session's usual rate
+        let wide = (inner.width() * 0.34).clamp(220.0, 300.0);
+        let dial = Rect::from_min_max(pos2(inner.right() - wide, inner.bottom() - low), inner.max);
+        let last = self.last_session();
+        let value = live.map(|l| l.fps).or(if busy { None } else { last.as_ref().map(|s| s.median) });
+        let most = live.map(|l| l.fps).into_iter().chain(last.as_ref().map(|s| s.high)).fold(60.0, f32::max);
+        deck::needle(&p, dial, value, scale_top(most).max(90.0), live.is_some(), f);
+        let caption = match (live, &last) {
+            (Some(_), _) => "NOW",
+            (None, Some(_)) if !busy => "LAST SESSION",
+            _ => "",
         };
-        if resp.clicked() {
-            if busy {
-                self.shared.lock().unwrap().stop = true;
-            } else if folder_first {
-                self.pick_game_folder();
-            } else {
-                play = true;
-            }
+        p.text(
+            dial.left_top() + vec2(14.0, 12.0),
+            egui::Align2::LEFT_TOP,
+            caption,
+            theme::display(11.0),
+            theme::rgba(0x2a, 0x24, 0x20, 200),
+        );
+
+        // the keys
+        let keys = Rect::from_min_max(pos2(inner.left(), dial.top()), pos2(dial.left() - 24.0, inner.bottom()));
+        let gap = 10.0;
+        let print = theme::set().print;
+        let unit = (keys.width() - 2.0 * gap) / 4.0;
+        let top = keys.top() + 24.0;
+        let at = |from: f32, n: f32| {
+            Rect::from_min_max(pos2(keys.left() + from, top), pos2(keys.left() + from + n, keys.bottom() - 2.0))
+        };
+        let (k1, k2, k3) = (at(0.0, unit * 2.0), at(unit * 2.0 + gap, unit), at(unit * 3.0 + gap * 2.0, unit));
+        for (k, t) in [(k1, if playing { "NOW PLAYING" } else { "START THE GAME" }), (k2, "STOP"), (k3, "GAME FOLDER")] {
+            p.text(pos2(k.center().x, keys.top() + 9.0), egui::Align2::CENTER_CENTER, t, theme::display(13.0), print);
+        }
+        if theme::key(ui, k1, "play", "PLAY", Some(Sign::Play), theme::berry(), busy, can_play).clicked() && can_play {
+            play = true;
+        }
+        let plain = theme::mix(theme::set().plate_a, Color32::WHITE, 0.10);
+        if theme::key(ui, k2, "stop", "", Some(Sign::Stop), plain, false, busy).clicked() {
+            self.shared.lock().unwrap().stop = true;
+        }
+        let folder = if !found && layer.is_some() { theme::gold() } else { plain };
+        if theme::key(ui, k3, "folder", "", Some(Sign::Folder), folder, false, !busy).clicked() {
+            self.pick_game_folder();
         }
         if play {
             self.play();
         }
-
-        if opened > 0.0 {
-            let at = pos2(edge, rect.top() + 24.0);
-            let seen = ui.clip_rect().intersect(inner);
-            let mut child = ui.new_child(UiBuilder::new().id_salt("quick-panel").max_rect(rect));
-            child.set_clip_rect(seen);
-            self.quick(&mut child, Rect::from_min_size(at, vec2(wide, rect.height() - 44.0)), busy);
-        }
     }
 
-    /// The line under the picture: which quick settings are on, as many as fit, and the button that opens them.
-    fn quick_row(&mut self, ui: &mut egui::Ui) {
-        let (rect, resp) = ui.allocate_exact_size(vec2(ui.available_width(), 44.0), Sense::click());
-        let hover = ui.ctx().animate_bool_with_time(resp.id.with("hover"), resp.hovered(), 0.14);
-        let p = ui.painter().clone();
-        p.rect_filled(rect, CornerRadius::same(14), theme::panel());
-        fx::lit_edge(&p, rect, 14.0, fx::get(ui.ctx()), 0.1 + 0.6 * hover, false);
-        let g = theme::spaced(&p, "QUICK SETTINGS", 14.0, theme::INK);
-        let mut x = rect.left() + 18.0;
-        let wide = g.size().x;
-        p.galley(pos2(x, rect.center().y - g.size().y * 0.5), g, theme::INK);
-        x += wide + 16.0;
-        let word =
-            p.layout_no_wrap(if self.quick_open { "CLOSE" } else { "CHANGE" }.to_string(), theme::display(15.0), theme::accent());
-        let end = rect.right() - 18.0 - word.size().x;
-        p.galley(pos2(end, rect.center().y - word.size().y * 0.5), word, theme::accent());
-
-        let mut texts: Vec<String> = Vec::new();
-        if let Some((_, _, which)) = self.consoles() {
-            texts.push(if which == 0 { "SERIES S" } else { "SERIES X" }.to_string());
-        }
-        if let Some(f) = &self.ini {
-            texts.push(match (f.chosen("upscaler"), f.chosen("upscaler_mode")) {
-                (Some("off"), _) => "NO UPSCALER".to_string(),
-                (Some(u), Some(m)) => format!("{} {}", shown(u), quick_text(m, false)),
-                (Some(u), None) => shown(u),
-                (None, Some(m)) => format!("UPSCALER {}", quick_text(m, false)),
-                (None, None) => "UPSCALER: DEFAULT".to_string(),
-            });
-            texts.push(match f.chosen("frame_generation") {
-                Some("off") => "NO FRAME GEN".to_string(),
-                Some(v) => format!("FRAME GEN {}", shown(v)),
-                None => "FRAME GEN: DEFAULT".to_string(),
-            });
-            texts.push(match f.chosen("frame_rate") {
-                Some(v) => format!("{v} FPS CAP"),
-                None => "FPS CAP: DEFAULT".to_string(),
-            });
-        }
-        let larp = layers::larp_like(&self.choice);
-        if larp {
-            texts.push(format!("FPS COUNTER {}", COUNTER[self.counter_at()].1));
-        }
-        if self.ini.is_some() {
-            for t in &texts {
-                let long = p.layout_no_wrap(t.clone(), theme::strong(12.5), theme::INK).size().x + 22.0;
-                if x + long > end - 14.0 {
-                    break;
-                }
-                x = theme::chip(&p, pos2(x, rect.center().y), t) + 7.0;
+    /// The builds as tapes: one for each, its two consoles together. Gives each one's ids, the one it shows first.
+    fn tapes(&self) -> Vec<Vec<layers::Layer>> {
+        let stem = |id: &str| id.strip_suffix("-s").or(id.strip_suffix("-x")).unwrap_or(id).to_string();
+        let mut out: Vec<(String, Vec<layers::Layer>)> = Vec::new();
+        for l in self.listed() {
+            let s = stem(l.id);
+            match out.iter_mut().find(|(o, _)| *o == s) {
+                Some((_, v)) => v.push(l),
+                None => out.push((s, vec![l])),
             }
-        } else {
-            let text = if larp { "Its settings show here after its first start." } else { "This build keeps its own settings." };
-            let g = theme::elided(&p, text, theme::body(13.0), theme::MUTED, end - 14.0 - x);
-            p.galley(pos2(x, rect.center().y - g.size().y * 0.5), g, theme::MUTED);
         }
-        fx::ripple(ui, &resp, rect, 14.0, Color32::WHITE);
-        if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
-            self.quick_open = !self.quick_open;
+        out.into_iter().map(|(_, v)| v).collect()
+    }
+
+    /// Which of a tape's sides is up: the chosen one, else one that is on this PC, else the first.
+    fn side_up(&self, tape: &[layers::Layer]) -> usize {
+        tape.iter().position(|l| l.id == self.choice).or_else(|| tape.iter().position(|l| self.has(l))).unwrap_or(0)
+    }
+
+    /// The shelf under the deck: the builds as small cassettes; a click puts one in the deck.
+    fn shelf(&mut self, ui: &mut egui::Ui, busy: bool) {
+        let f = fx::get(ui.ctx());
+        let w = ui.available_width();
+        let tapes = self.tapes();
+        let (gap, least) = (14.0, 138.0);
+        let fit = (((w + gap) / (least + gap)) as usize).max(1);
+        // the chosen one is always among the ones that are shown
+        let mut order: Vec<usize> = (0..tapes.len()).collect();
+        if let Some(at) = tapes.iter().position(|t| t.iter().any(|l| l.id == self.choice)).filter(|at| *at >= fit) {
+            order.remove(at);
+            order.insert(fit - 1, at);
+        }
+        let shown = order.len().min(fit);
+        let each = ((w + gap) / shown.max(1) as f32 - gap).min(186.0);
+        let high = each / 1.58;
+        let (rect, _) = ui.allocate_exact_size(vec2(w, 26.0 + high + 16.0), Sense::hover());
+        let p = ui.painter().clone();
+        p.galley(rect.min, theme::spaced(&p, "YOUR TAPES", 14.0, theme::INK), theme::INK);
+        let all = if tapes.len() > shown { format!("ALL {} IN THE LIBRARY", tapes.len()) } else { "TO THE LIBRARY".to_string() };
+        let g = p.layout_no_wrap(all, theme::display(14.0), theme::accent());
+        let link = Rect::from_min_size(pos2(rect.right() - g.size().x, rect.top()), g.size());
+        p.galley(link.min, g, theme::accent());
+        if ui
+            .interact(link.expand(6.0), ui.scope_id().with("to-library"), Sense::click())
+            .on_hover_cursor(egui::CursorIcon::PointingHand)
+            .clicked()
+        {
+            self.go(theme::Nav::Library, None);
+        }
+        // the board they stand on
+        let board = Rect::from_min_max(pos2(rect.left(), rect.bottom() - 9.0), rect.max);
+        fx::fill(&p, board, 3.0, theme::set().card_a, theme::set().card_b);
+        p.hline(board.x_range(), board.top() + 0.5, Stroke::new(1.0, theme::rgba(255, 255, 255, 50)));
+        let mut pick = None;
+        for (i, at) in order.iter().take(shown).enumerate() {
+            let tape = &tapes[*at];
+            let l = &tape[self.side_up(tape)];
+            let chosen = l.id == self.choice;
+            let r = Rect::from_min_size(pos2(rect.left() + (each + gap) * i as f32, rect.top() + 26.0), vec2(each, high));
+            let resp = ui.interact(r, ui.scope_id().with(("tape", l.id)), if busy { Sense::hover() } else { Sense::click() });
+            let up = ui.ctx().animate_bool_with_time(resp.id.with("up"), resp.hovered() && !busy, 0.12);
+            let (name, version) = deck::names(l.label);
+            let seen = deck::Tape {
+                name,
+                version,
+                side: if tape.len() > 1 { if l.id.ends_with("-x") { "X" } else { "S" } } else { "" },
+                stripe: deck::stripe(l.id),
+                turn: 0.3 + 1.1 * i as f32 + 1.4 * up,
+                wound: 0.03,
+                here: self.has(l),
+            };
+            let c = deck::cassette(&p, r.translate(vec2(0.0, 6.0 - 7.0 * up)), &seen, f);
+            if chosen {
+                fx::lit_edge(&p, c, 6.0, f, 1.0, true);
+            }
+            if resp.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(l.label).clicked() {
+                pick = Some(l.id);
+            }
+        }
+        if let Some(id) = pick {
+            self.choose(id);
         }
     }
 
-    /// The quick settings, open over the picture's right: a line of picks for each. A click on the heading closes them.
+    /// The quick settings: a line of picks for each.
     fn quick(&mut self, ui: &mut egui::Ui, rect: Rect, busy: bool) {
-        let head = Rect::from_min_size(rect.min, vec2(rect.width(), 42.0));
-        // what is behind the panel is not clicked through it
-        ui.interact(rect, ui.scope_id().with("quick-ground"), Sense::click());
-        let resp = ui.interact(head, ui.scope_id().with("quick-head"), Sense::click());
-        let hover = ui.ctx().animate_bool_with_time(resp.id.with("hover"), resp.hovered(), 0.14);
-        theme::quick_frame(ui, rect, hover);
-        let p = ui.painter().with_clip_rect(rect.intersect(ui.clip_rect()));
-        p.galley(pos2(rect.left() + 16.0, rect.top() + 14.0), theme::spaced(&p, "QUICK SETTINGS", 14.0, theme::INK), theme::INK);
-        theme::sign(
-            &p,
-            Sign::Cross,
-            pos2(rect.right() - 22.0, head.center().y),
-            13.0,
-            theme::mix(theme::accent(), Color32::WHITE, hover),
-        );
-        if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() {
-            self.quick_open = false;
-        }
-        let body = Rect::from_min_max(pos2(rect.left() + 14.0, head.bottom()), rect.max - vec2(14.0, 12.0));
+        let p = ui.painter().with_clip_rect(rect.expand(1.0).intersect(ui.clip_rect()));
+        p.rect_filled(rect, CornerRadius::same(14), theme::panel());
+        fx::lit_edge(&p, rect, 14.0, fx::get(ui.ctx()), 0.1, false);
+        p.galley(pos2(rect.left() + 18.0, rect.top() + 18.0), theme::spaced(&p, "QUICK SETTINGS", 14.0, theme::INK), theme::INK);
+        let body = Rect::from_min_max(pos2(rect.left() + 18.0, rect.top() + 50.0), rect.max - vec2(14.0, 12.0));
         let larp = layers::larp_like(&self.choice);
 
         // each line in a place of its own: one that is too wide for a narrow window cannot push the others
@@ -746,7 +737,7 @@ impl App {
         }
     }
 
-    /// Four tiles under the picture; a click on one goes to where it is set.
+    /// Four tiles under the shelf; a click on one goes to where it is set.
     fn tiles(&mut self, ui: &mut egui::Ui, layer: Option<&layers::Layer>, found: bool) {
         let w = ui.available_width();
         let cols = if w < 760.0 { 2 } else { 4 };
@@ -769,8 +760,9 @@ impl App {
 
         let (name, state) = match layer {
             Some(l) if self.has(l) && crate::installs::is(l.id) => (l.label, "Your own install, used where it stands"),
-            Some(l) if self.has(l) => (l.label, "Built and ready"),
+            Some(l) if self.has(l) => (l.label, "On this PC and ready"),
             Some(l) if crate::installs::is(l.id) => (l.label, "Not where it was"),
+            Some(l) if self.buildable() && layers::ready(l.id) => (l.label, "Downloads on your first Play"),
             Some(l) if self.buildable() => (l.label, "Builds on your first Play"),
             Some(l) => (l.label, "Not in this package"),
             None => ("None chosen", "Pick one in the Library"),
@@ -964,18 +956,28 @@ impl App {
         let since = self.shown_at;
         self.scroll("library").show(ui, |ui| {
             page_frame().show(ui, |ui| {
-                fx::arriving(ui, since, 0, |ui| theme::heading(ui, "A WRAPPED ONE IS BUILT ON ITS FIRST PLAY", "Library"));
+                fx::arriving(ui, since, 0, |ui| theme::heading(ui, "A WRAPPED TAPE IS FETCHED ON ITS FIRST PLAY", "Library"));
                 ui.add_space(6.0);
                 // first: a game that is on this PC already needs no build
                 if self.takes_installs() {
                     fx::arriving(ui, since, 0, |ui| self.have_box(ui, busy));
                     ui.add_space(10.0);
                 }
-                let listed = self.listed();
-                let count = listed.len();
-                for (i, l) in listed.iter().enumerate() {
-                    fx::arriving(ui, since, i + 1, |ui| self.shelf_card(ui, l, i, busy, found));
-                    ui.add_space(16.0);
+                let tapes = self.tapes();
+                let gap = 16.0;
+                let w = ui.available_width();
+                let cols = if w < 780.0 { 1 } else { 2 };
+                let each = (w - gap * (cols as f32 - 1.0)) / cols as f32;
+                let count = tapes.len().div_ceil(cols);
+                for (i, row) in tapes.chunks(cols).enumerate() {
+                    fx::arriving(ui, since, i + 1, |ui| {
+                        let (rect, _) = ui.allocate_exact_size(vec2(w, 172.0), Sense::hover());
+                        for (k, tape) in row.iter().enumerate() {
+                            let at = pos2(rect.left() + (each + gap) * k as f32, rect.top());
+                            self.tape_card(ui, Rect::from_min_size(at, vec2(each, rect.height())), tape, busy, found);
+                        }
+                    });
+                    ui.add_space(gap);
                 }
                 if self.buildable() {
                     ui.add_space(2.0);
@@ -993,93 +995,109 @@ impl App {
         });
     }
 
-    /// One build on the shelf: its cover (a present for one that is not built yet, a village for one that is; a click
-    /// on it plays), what it is, Play, and Uninstall (which asks once).
-    fn shelf_card(&mut self, ui: &mut egui::Ui, l: &layers::Layer, place: usize, busy: bool, found: bool) {
-        let w = ui.available_width();
+    /// One build in the Library: its cassette (in its wrapper when it is not on this PC yet; a click on it plays), what
+    /// it is, its two consoles, Play, and Uninstall (which asks once).
+    fn tape_card(&mut self, ui: &mut egui::Ui, rect: Rect, tape: &[layers::Layer], busy: bool, found: bool) {
+        let l = &tape[self.side_up(tape)];
         let chosen = self.choice == l.id;
         let present = self.has(l);
         let asking = self.confirm.as_deref() == Some(l.id);
-        let can = !busy && found && (present || self.can_build(l));
-        let (rect, resp) = ui.allocate_exact_size(vec2(w, 116.0), Sense::click());
-        let hover = ui.ctx().animate_bool_with_time(resp.id.with("hover"), resp.hovered(), 0.14);
+        let refused = layers::refused(l.id, self.gpu.vendor).is_some();
+        let can = !busy && found && !refused && (present || self.can_build(l));
+        let id = ui.scope_id().with(("tape-card", l.id));
+        let resp = ui.interact(rect, id, Sense::click());
+        let hover = ui.ctx().animate_bool_with_time(id.with("hover"), resp.hovered(), 0.14);
         let f = fx::get(ui.ctx());
         let p = ui.painter().clone();
         fx::fill(&p, rect, 14.0, theme::set().card_a, theme::set().card_b);
         if let Some(at) = f.pointer.filter(|at| rect.contains(*at)) {
             fx::light(&p.with_clip_rect(rect.shrink(2.0)), at, 250.0, theme::with_alpha(theme::gold(), 16));
         }
-
-        // the cover: it comes a little closer under the pointer, and shows a Play sign
-        let cover = Rect::from_min_max(rect.min + vec2(1.0, 1.0), pos2(rect.left() + 168.0, rect.bottom() - 1.0));
-        let cover_resp = ui.interact(cover, resp.id.with("cover"), if can { Sense::click() } else { Sense::hover() });
-        let near = ui.ctx().animate_bool_with_time(resp.id.with("near"), can && cover_resp.hovered(), 0.16);
-        {
-            let pc = p.with_clip_rect(cover.intersect(ui.clip_rect()));
-            let near_by = fx::scaled(cover, 1.0 + 0.05 * near);
-            if present {
-                let look = winter::Look {
-                    t: f.t + place as f64 * 7.3,
-                    shift: Vec2::ZERO,
-                    seed: place as u32 * 41 + 9,
-                    moon: 0.22,
-                    church: 0.30,
-                    tree: 0.76,
-                    scale: 0.42,
-                };
-                winter::village(&pc, near_by, look);
-            } else {
-                winter::present(&pc, near_by, place as u32, near, f.t);
-            }
-            pc.vline(cover.right() - 0.5, cover.y_range(), Stroke::new(1.0, theme::rgba(0, 0, 0, 90)));
-            if near > 0.0 {
-                let c = cover.center();
-                pc.circle_filled(c, 23.0 * near, theme::berry());
-                theme::sign(
-                    &pc,
-                    Sign::Play,
-                    c + vec2(1.0, 0.0),
-                    16.0 * near,
-                    theme::with_alpha(theme::ON_ACCENT, (255.0 * near) as u8),
-                );
-            }
-        }
-        fx::round_off(&p, rect, 14.0, ui.ctx().content_rect());
-        winter::snow_cap(&p, rect, 14.0, place as u32 + 20);
         fx::lit_edge(&p, rect, 14.0, f, 0.1 + 0.5 * hover, chosen);
 
-        let (bw, bh) = (124.0, 34.0);
-        let b1 = Rect::from_min_size(pos2(rect.right() - 18.0 - bw, rect.top() + 19.0), vec2(bw, bh));
-        let b2 = b1.translate(vec2(0.0, bh + 10.0));
-        let left = cover.right() + 14.0;
-        let room = b1.left() - 18.0 - left;
-        let text = p.with_clip_rect(Rect::from_min_max(rect.min, pos2(left + room, rect.bottom())).intersect(ui.clip_rect()));
-        text.galley(
-            pos2(left, rect.top() + 15.0),
-            theme::elided(&text, l.label, theme::strong(18.0), Color32::WHITE, room),
-            Color32::WHITE,
-        );
+        // the cassette: it comes a little closer under the pointer, its reels turn, and it shows a Play sign
+        let cover = Rect::from_min_size(rect.min + vec2(14.0, 16.0), vec2((rect.width() * 0.38).clamp(150.0, 218.0), 140.0));
+        let cover_resp = ui.interact(cover, id.with("cover"), if can { Sense::click() } else { Sense::hover() });
+        let near = ui.ctx().animate_bool_with_time(id.with("near"), can && cover_resp.hovered(), 0.16);
+        let (name, version) = deck::names(l.label);
+        let seen = deck::Tape {
+            name,
+            version: "",
+            side: if tape.len() > 1 { if l.id.ends_with("-x") { "X" } else { "S" } } else { "" },
+            stripe: deck::stripe(l.id),
+            turn: 0.4 + 2.0 * near,
+            wound: 0.04,
+            here: present,
+        };
+        let c = deck::cassette(&p, fx::scaled(cover, 1.0 + 0.03 * near), &seen, f).center();
+        if near > 0.0 {
+            p.circle_filled(c, 23.0 * near, theme::berry());
+            let ink = theme::with_alpha(theme::ON_ACCENT, (255.0 * near) as u8);
+            theme::sign(&p, Sign::Play, c + vec2(1.0, 0.0), 16.0 * near, ink);
+        }
+
+        let left = cover.right() + 18.0;
+        let right = rect.right() - 16.0;
+        let text = p.with_clip_rect(Rect::from_min_max(rect.min, pos2(right, rect.bottom())).intersect(ui.clip_rect()));
+        // its two consoles, at the upper right
+        let mut name_room = right - left;
+        let mut pick = None;
+        if tape.len() > 1 {
+            let wide = 76.0;
+            let place = Rect::from_min_size(pos2(right - wide, rect.top() + 14.0), vec2(wide, 28.0));
+            for (k, side) in tape.iter().enumerate() {
+                let r = Rect::from_min_size(place.min + vec2(38.0 * k as f32, 0.0), vec2(38.0, 28.0));
+                let on = side.id == l.id;
+                let resp = ui.interact(r, id.with(("side", k)), Sense::click());
+                let fill = if on { theme::berry() } else { theme::well() };
+                p.rect_filled(
+                    r.shrink(1.0),
+                    CornerRadius::same(6),
+                    theme::mix(fill, Color32::WHITE, if resp.hovered() { 0.10 } else { 0.0 }),
+                );
+                let word = if side.id.ends_with("-x") { "X" } else { "S" };
+                let ink = if on { Color32::WHITE } else { theme::MUTED };
+                p.text(r.center(), egui::Align2::CENTER_CENTER, word, theme::display(16.0), ink);
+                let about = if word == "X" { "Series X: for 16 GB cards and more" } else { "Series S: for 6 to 12 GB cards" };
+                if resp.on_hover_cursor(egui::CursorIcon::PointingHand).on_hover_text(about).clicked() {
+                    pick = Some(side.id);
+                }
+            }
+            name_room -= wide + 10.0;
+        }
+        let whole = if version.is_empty() { name.to_string() } else { format!("{name} {version}") };
+        let g = theme::elided(&text, &whole, theme::strong(18.0), Color32::WHITE, name_room);
+        text.galley(pos2(left, rect.top() + 15.0), g, Color32::WHITE);
+        let room = right - left;
         if asking {
-            let ask = "Delete this build's program and its build files? The next Play builds it again from nothing. Saves and settings stay.";
-            text.galley(
-                pos2(left, rect.top() + 43.0),
-                theme::wrapped(&text, ask, theme::body(13.5), theme::INK, room, 3),
-                theme::INK,
-            );
+            let ask = if layers::ready(l.id) {
+                "Delete this build's program? The next Play downloads it again. Saves and settings stay."
+            } else {
+                "Delete this build's program and its build files? The next Play builds it again. Saves and settings stay."
+            };
+            let g = theme::wrapped(&text, ask, theme::body(13.5), theme::INK, room, 3);
+            text.galley(pos2(left, rect.top() + 46.0), g, theme::INK);
         } else {
-            text.galley(
-                pos2(left, rect.top() + 42.0),
-                theme::elided(&text, l.note, theme::body(13.0), theme::MUTED, room),
-                theme::MUTED,
-            );
+            let g = theme::wrapped(&text, l.note, theme::body(12.5), theme::MUTED, room, 2);
+            text.galley(pos2(left, rect.top() + 45.0), g, theme::MUTED);
             let mut chips = self.chips(l, present);
+            if refused {
+                chips.insert(0, ("NOT FOR THIS CARD".to_string(), theme::WARN));
+            }
             if chosen {
-                chips.insert(0, ("CHOSEN".to_string(), theme::gold()));
+                chips.insert(0, ("IN THE DECK".to_string(), theme::gold()));
             }
             if saves::has_saves(&saves::title_dir(&self.data_of(l.id))) {
                 chips.push(("HAS SAVES".to_string(), theme::SUCCESS));
             }
-            theme::chips(&text, pos2(left, rect.top() + 74.0), &chips);
+            theme::chips(&text, pos2(left, rect.top() + 84.0), &chips);
+        }
+        let (bw, bh) = (((room - 10.0) * 0.5).min(130.0), 34.0);
+        let b1 = Rect::from_min_size(pos2(left, rect.bottom() - 16.0 - bh), vec2(bw, bh));
+        let b2 = b1.translate(vec2(bw + 10.0, 0.0));
+        if let Some(side) = pick {
+            self.choose(side);
+            return;
         }
 
         if asking {
@@ -1089,7 +1107,7 @@ impl App {
                 let text = match layers::uninstall(&self.root, self.work_dir().as_deref(), l.id) {
                     Ok(0) => format!("Nothing of {} was on this PC.", l.label),
                     Ok(n) => format!(
-                        "{} is uninstalled ({n} folder{} deleted). Play builds it again from nothing.",
+                        "{} is uninstalled ({n} folder{} deleted). Play makes it ready again.",
                         l.label,
                         if n == 1 { "" } else { "s" }
                     ),
@@ -1111,7 +1129,7 @@ impl App {
         }
         // not for a build that came as a download: no script makes it again
         let own = crate::installs::of(&self.installs, l.id).filter(|_| crate::installs::is(l.id)).map(|a| a.found);
-        let removable = present && self.can_build(l) && !l.id.starts_with("cnf-rc");
+        let removable = present && self.can_build(l) && !l.id.starts_with("cnf-rc") && !layers::gone(l.id);
         if removable && button_at(ui, b2, "UNINSTALL", !busy, Kind::Plain) {
             self.confirm = Some(l.id.to_string());
         }
@@ -1337,7 +1355,7 @@ impl App {
         }
         if layers::larp_like(&self.choice) && self.ini.is_some() {
             group(ui, "FOR THIS PC", |ui| {
-                let about = "LarpCity keeps a table of the settings that players report work best on each kind of card, by its memory (6, 8, 12 or 16 GB). SHOW asks this build what the table says for your PC and how it differs from what is set now; nothing changes until you press APPLY. LarpCity 1.3.1 and later, and Sniff.";
+                let about = "LarpCity keeps a table of the settings that players report work best on each kind of card, by its memory (6, 8, 12 or 16 GB). SHOW asks this build what the table says for your PC and how it differs from what is set now; nothing changes until you press APPLY. LarpCity 1.3.1 and later.";
                 let can = !busy && self.layers.iter().any(|l| l.id == self.choice && self.has(l));
                 if theme::setting_row(ui, "Recommended settings", about, |ui| {
                     theme::btn(ui, "SHOW", vec2(130.0, 32.0), Kind::Primary, can).clicked()
@@ -1522,7 +1540,7 @@ impl App {
             return group(ui, "MODS", |ui| {
                 note(
                     ui,
-                    "PlayVice manages the mods of LarpCity, Leila and Vodka. This build loads mods its own way, if it does: its page says how.",
+                    "PlayVice manages the mods of LarpCity, Leila, VIctory Suspect and the Vodkas. This build loads mods its own way, if it does: its page says how.",
                 )
             });
         }
@@ -2312,13 +2330,13 @@ impl App {
             }
         });
         group(ui, "LOOK", |ui| {
-            let about = "The snow, the village and its bauble, the fairy lights, and a page's parts coming in one after the other. Off: everything stands still, and the window draws only when something changes.";
+            let about = "The reels, the needle, the lamps, and a page's parts coming in one after the other. Off: everything stands still, and the window draws only when something changes.";
             if let Some(on) = switch(ui, "Motion", about, self.motion, true) {
                 self.motion = on;
                 self.cfg.set("motion", if on { "1" } else { "0" });
             }
             let names: Vec<&str> = theme::PALETTES.iter().map(|s| s.name).collect();
-            if let Some(i) = theme::setting_row(ui, "Colours", "The night, the panels and the buttons.", |ui| {
+            if let Some(i) = theme::setting_row(ui, "Colours", "The deck's front, the cabinet, the lamps and the keys.", |ui| {
                 theme::picks(ui, "look-colours", &names, Some(self.colours), true)
             }) {
                 self.colours = theme::set_palette(theme::PALETTES[i].key);
@@ -2340,7 +2358,7 @@ impl App {
         group(ui, "CREDITS", |ui| {
             note(
                 ui,
-                "PlayVice starts LarpCity builds; larp is its makers' work, and the game is your own copy. What the window offers follows Leila, tshadofr's launcher for Windows; its look and how it moves are PlayVice's own. Type: Lilita One, Berkshire Swash and Barlow (SIL Open Font License).",
+                "PlayVice starts LarpCity builds; larp is its makers' work, and the game is your own copy. What the window offers follows Leila, tshadofr's launcher for Windows; its look and how it moves are PlayVice's own. Type: Michroma, Covered By Your Grace, Barlow and Barlow Condensed (SIL Open Font License).",
             );
         });
     }

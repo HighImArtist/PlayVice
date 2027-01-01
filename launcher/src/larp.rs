@@ -268,6 +268,18 @@ pub fn check_at(repo: &str, flavor: Flavor) -> Option<Vec<Release>> {
     Some(parse_remote(&text, flavor))
 }
 
+/// The releases of a repository whose tags begin with another word than larp's `v` (Vodka Continued:
+/// `vodka-continued-1.1.5`), as if they were named `v1.1.5`. None without an answer.
+pub fn check_tags(repo: &str, prefix: &str) -> Option<Vec<Release>> {
+    let mut cmd = std::process::Command::new(if cfg!(windows) { "git.exe" } else { "git" });
+    cmd.args(["ls-remote", repo, &format!("refs/tags/{prefix}*")])
+        .env("GIT_TERMINAL_PROMPT", "0")
+        .env("GCM_INTERACTIVE", "never")
+        .stdin(std::process::Stdio::null());
+    let text = crate::system::output(&mut cmd)?;
+    Some(parse_remote(&text.replace(&format!("refs/tags/{prefix}"), "refs/tags/v"), Flavor::Plain))
+}
+
 fn file(root: &Path) -> PathBuf {
     root.join("data").join("larp-releases.txt")
 }

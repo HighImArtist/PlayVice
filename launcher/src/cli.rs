@@ -34,7 +34,7 @@ pub(super) fn print_plan(id: &str) -> Result<(), String> {
         println!("\n{} is not in the package yet.", layer.label);
         steps.push(layers::build_step(&ctx, id).ok_or("no repository to build it from (source= in data/play.cfg)")?);
     } else {
-        // Leila's card and Vodka's follow their releases: one the player said yes to is built before the start (once)
+        // the forks' cards follow their releases: one the player said yes to is built before the start (once)
         match ctx.follows(id).filter(|(fork, r)| fork.due(&ctx.root, r)) {
             Some((fork, r)) if fork.wanted(&ctx.root, r) => {
                 println!(
@@ -87,7 +87,7 @@ pub(super) fn build_now(id: &str) -> Result<(), String> {
     let layer = app.layers.iter().find(|l| l.id == id).ok_or(format!("no fork named {id}"))?;
     // the build needs no game folder
     let ctx = app.ctx(PathBuf::new());
-    // Leila's card and Vodka's follow their releases: one after the engine that is here is built too
+    // the forks' cards follow their releases: one after the engine that is here is built too
     let due = ctx.follows(id).filter(|(fork, r)| fork.due(&ctx.root, r));
     if app.present(layer) && due.is_none() {
         println!("{} is in the package already.", layer.label);
@@ -250,7 +250,7 @@ pub(super) fn windowless(id: &str, secs: u64, measure: bool) -> Result<(PathBuf,
             std::fs::write(&script, measure_script()).map_err(|e| format!("{}: {e}", script.display()))?;
             let script = ctx.win(&script);
             // (the variables win over the settings file, which is not written)
-            for pre in ["LARP", "LEILA"] {
+            for pre in ["LARP", "LEILA", "SUSPECT"] {
                 st.env.extend([
                     (format!("{pre}_INPUT_SCRIPT"), script.clone()),
                     (format!("{pre}_FRAME_GENERATION"), "off".into()),
@@ -265,7 +265,7 @@ pub(super) fn windowless(id: &str, secs: u64, measure: bool) -> Result<(PathBuf,
             && let Some(script) = std::env::var_os("PLAY_TEST_SCRIPT").map(PathBuf::from).filter(|f| f.is_file())
         {
             let script = ctx.win(&script);
-            st.env.extend([("LARP_INPUT_SCRIPT".into(), script.clone()), ("LEILA_INPUT_SCRIPT".into(), script)]);
+            st.env.extend(["LARP", "LEILA", "SUSPECT"].map(|pre| (format!("{pre}_INPUT_SCRIPT"), script.clone())));
         }
         // PLAY_TEST_ENV="NAME=value NAME=value": variables for the game itself (the sandbox passes on none of this
         // program's own), to try a switch of the layer
@@ -423,7 +423,7 @@ pub(super) fn command(args: &[String]) -> bool {
                     println!(
                         "{} release tags at {} ({}).",
                         found.len(),
-                        fork.repo,
+                        fork.repos[0],
                         if new { "some of them new here" } else { "none new here" }
                     );
                     match fork.newest(&root) {

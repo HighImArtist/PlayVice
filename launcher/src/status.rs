@@ -26,7 +26,10 @@ impl App {
             v.push(if present {
                 ("BUILT".to_string(), theme::SUCCESS)
             } else if self.buildable() {
-                ("BUILDS ON FIRST PLAY".to_string(), theme::accent())
+                (
+                    if layers::ready(l.id) { "DOWNLOADS ON FIRST PLAY" } else { "BUILDS ON FIRST PLAY" }.to_string(),
+                    theme::accent(),
+                )
             } else {
                 ("NOT IN PACKAGE".to_string(), theme::WARN)
             });
@@ -47,7 +50,10 @@ impl App {
             _ => v.push(("ANY CARD".into(), theme::MUTED)),
         }
         if !present && self.buildable() {
-            v.push(("BUILDS ON FIRST PLAY".into(), theme::accent()));
+            v.push((
+                if layers::ready(l.id) { "DOWNLOADS ON FIRST PLAY" } else { "BUILDS ON FIRST PLAY" }.into(),
+                theme::accent(),
+            ));
         } else if !present {
             v.push(("NOT IN PACKAGE".into(), theme::WARN));
         } else if l.made_for.is_some_and(|m| m != self.gpu.vendor && self.gpu.vendor != Vendor::Other) {
@@ -229,7 +235,11 @@ impl App {
             Some(l) if self.buildable() => v.push((
                 Warn,
                 "Build",
-                format!("{} is not built yet: the first Play builds it on this PC, once. That takes a while.", l.label),
+                if layers::ready(l.id) {
+                    format!("{} is not here yet: the first Play downloads it from its makers and checks it, once.", l.label)
+                } else {
+                    format!("{} is not built yet: the first Play builds it on this PC, once. That takes a while.", l.label)
+                },
             )),
             Some(l) => {
                 v.push((Bad, "Build", format!("{} is not in this package, and the scripts that build it are missing.", l.label)))

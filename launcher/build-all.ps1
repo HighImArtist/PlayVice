@@ -3,8 +3,10 @@
 #
 #   build-all.cmd [package folder]                      everything; default folder: PlayVice\ beside this repository
 #   build-all.cmd -Only NAME[,NAME] [package folder]    only these parts, the rest is left as it is
-#       NAME: launcher (PlayVice itself), nvidia, cnf-130 (larp v1.3.0) and cnf-131 (larp v1.3.1 release
-#             candidate 4); the last two are built from larp's source, only when named, never in a full build
+#       NAME: launcher (PlayVice itself), nvidia, and the cards, only when named, never in a full build:
+#             cnf-vodkac (Vodka Continued), cnf-suspect (Suspect Classic) and wingvin (WingVIn, for AMD cards), which
+#             are their makers' own programs, downloaded and checked: no Git, Rust or compiler is needed for them;
+#             cnf-131 (larp v1.3.1 release candidate 4) and leila, which are built from their source
 #   -NoAsk     never ask anything: when a tool is missing it stops and says so (PlayVice starts it this way)
 #   JOBS=6     (environment) parallel compile jobs; without it the compiler takes every thread. PlayVice passes the
 #              number of its THIS PC box.
@@ -43,15 +45,15 @@ if (-not $OnWindows -and -not $env:PLAY_PS_TEST) { Die 'this is the Windows scri
 if (-not $Out) { $Out = Join-Path (Split-Path -Parent $Repo) 'PlayVice' }
 $Out = [IO.Path]::GetFullPath($Out)
 $Work = if ($env:PLAY_WORK) { $env:PLAY_WORK } else { Join-Path $env:LOCALAPPDATA 'play-build' }
-$Parts = 'launcher', 'nvidia', 'cnf-130', 'cnf-131', 'larp-release', 'leila', 'cnf-vodka'
+$Parts = 'launcher', 'nvidia', 'cnf-131', 'larp-release', 'leila', 'cnf-vodkac', 'cnf-suspect', 'wingvin'
+# the parts that only download and check what makers publish
+$Ready = 'nvidia', 'cnf-vodkac', 'cnf-suspect', 'wingvin'
 # "-Only a,b" arrives as one word when the script is started with -File
 $Only = @($Only | ForEach-Object { "$_" -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 foreach ($o in $Only) { if ($Parts -cnotcontains $o) { Die "no part named $o (there are: $($Parts -join ', '))" } }
 # Want NAME: is this part asked for (all of them without -Only)
 function Want($n) { (-not $Only.Count) -or ($Only -ccontains $n) }
-# cnf-130 (larp v1.3.0, built from its source): only when named, never in a full build
-$V130 = $Only -ccontains 'cnf-130'
-# cnf-131 (larp v1.3.1 release candidate 4, built from its source): the same
+# cnf-131 (larp v1.3.1 release candidate 4, built from its source): only when named, never in a full build
 $V131 = $Only -ccontains 'cnf-131'
 $env:CARGO_FEATURE_PURE = '1'   # blake3 in Rust instead of assembly (the same program either way)
 $Jobs = @()
@@ -70,16 +72,22 @@ $Sources['larp-release.commit'] = "$($env:PLAY_LARP_COMMIT)"
 $Sources['larp-release.package'] = 'larp'
 # the part leila: a release of Leila that came after sources.txt, when the environment names its commit
 if ($env:PLAY_LEILA_COMMIT) { $Sources['leila-repo.commit'] = "$($env:PLAY_LEILA_COMMIT)" }
-# the part cnf-vodka: a release of Vodka that came after sources.txt, when the environment names its commit
-if ($env:PLAY_VODKA_COMMIT) { $Sources['vodka.commit'] = "$($env:PLAY_VODKA_COMMIT)" }
+# the parts cnf-vodkac and cnf-suspect: a release that came after sources.txt, when the environment names it (its
+# commit, for the build record)
+foreach ($k in 'vodkac', 'suspect') {
+    $c = [Environment]::GetEnvironmentVariable("PLAY_$($k.ToUpperInvariant())_COMMIT")
+    if ($c -match '^[0-9a-f]{40}$') { $Sources["cnf-$k.commit"] = $c }
+}
 function Src($k) { $Sources[$k] }
 if ($Out -in @([IO.Path]::GetPathRoot($Out), $env:USERPROFILE, $Repo, $Here)) { Die "not a package folder: $Out" }
 $lic = P $Out 'licences'
 New-Item -ItemType Directory -Force (P $Work 'src'), (P $Work 'dl'), (P $Out 'layers'), $lic, (P $Out 'data' 'logs') | Out-Null
 
 # ---------------------------------------------------------------- tools
-Say 'Tools'
-Need-Tools (-not $NoAsk)
+if (-not $Only.Count -or @($Only | Where-Object { $Ready -cnotcontains $_ }).Count) {
+    Say 'Tools'
+    Need-Tools (-not $NoAsk)
+}
 
 # ---------------------------------------------------------------- sources and downloads
 # git as it is on this PC, but the files come out as the fork wrote them (not with Windows line ends)
@@ -242,8 +250,6 @@ function Cnf-Layer($key, $folder, $name, $card) {
     Copy-Item (P $dir 'target' $Target 'release' 'larp.exe') (Join-Path $bin $exe)
     Swap $new (P $Out 'layers' $folder)
 }
-# larp v1.3.0 (layers\cnf-130): only when named
-if ($V130) { $card = Card; Cnf-Layer "cnf-130-$card" 'cnf-130' 'LarpCity v1.3.0' $card }
 # larp v1.3.1 release candidate 4 (layers\cnf-131): only when named
 if ($V131) { $card = Card; Cnf-Layer "cnf-131-$card" 'cnf-131' 'LarpCity v1.3.1 RC4' $card }
 # A release of larp that came after this script was written (the part larp-release, only when named; PlayVice finds
@@ -258,49 +264,147 @@ if ($Only -ccontains 'larp-release') {
     Cnf-Layer 'larp-release' "$($env:PLAY_LARP_FOLDER)" $name $card
 }
 
-# Vodka (layers\cnf-vodka): only when named. A fork of larp for Windows and NVIDIA cards (github.com/skuza-oss/vodka,
-# GPL-3.0-or-later), built from its source at the commit sources.txt names, or at PLAY_VODKA_COMMIT (a release of
-# Vodka that came after), the way its own scripts\build-release.ps1 builds its program: larp's recipe, the program
-# named vodka.exe. Nothing in its source is changed. Its launcher window and its installer are not built, and what
-# its launcher offers to download is not fetched, except what a LarpCity package carries beside the program and SDL3.
-if ($Only -ccontains 'cnf-vodka') {
-    if ($env:PLAY_VODKA_COMMIT -and "$($env:PLAY_VODKA_COMMIT)" -notmatch '^[0-9a-f]{40}$') { Die 'cnf-vodka: PLAY_VODKA_COMMIT has to name a commit (40 hex digits)' }
-    $name = "Vodka $(Src 'vodka.version')"
-    if ("$($env:PLAY_VODKA_NAME)" -match '^Vodka [0-9A-Za-z. ]{1,30}$') { $name = "$($env:PLAY_VODKA_NAME)" }
-    Say "$name (from its source: the Windows program and its shaders)"
-    $dir = Larp 'vodka'
-    $new = P $Out 'layers' 'cnf-vodka.new'
+# ---------------------------------------------------------------- what makers publish
+# Tag-Of KEY: the release this run takes: the one the environment names (PLAY_VODKAC_TAG), else the one in sources.txt
+function Tag-Of($key) {
+    $given = [Environment]::GetEnvironmentVariable('PLAY_' + ($key -replace '^cnf-', '').ToUpperInvariant() + '_TAG')
+    if (-not $given) { return (Src "$key.tag") }
+    if ($given -notmatch '^[0-9A-Za-z.-]{1,60}$') { Die "${key}: not a release's name: $given" }
+    $given
+}
+# Fork-Name KEY NAME: what a release the environment names is called, checked; else NAME and the version in sources.txt
+function Fork-Name($key, $name) {
+    $given = [Environment]::GetEnvironmentVariable('PLAY_' + ($key -replace '^cnf-', '').ToUpperInvariant() + '_NAME')
+    if ($given -match ('^' + [regex]::Escape($name) + ' [0-9A-Za-z. ]{1,30}$')) { return $given }
+    "$name $(Src "$key.version")"
+}
+# Released KEY: the file a fork's makers published for a release, in PLAY_WORK\dl; gives its path. The release
+# sources.txt names is checked against the SHA-256 there. One that came after is checked against the list of checksums
+# its makers publish with it (SHA256SUMS.txt): that shows a broken download, and trusts the makers' own page for the rest.
+function Released($key) {
+    $base = Src "$key.release"; $tag = Tag-Of $key; $name = Src "$key.asset"; $sum = Src "$key.sha256"
+    $dl = P $Work 'dl' "$key-$tag"
+    New-Item -ItemType Directory -Force $dl | Out-Null
+    if ($tag -cne (Src "$key.tag")) {
+        $list = Join-Path $dl 'SHA256SUMS.txt'
+        Invoke-WebRequest -UseBasicParsing -Uri "$base/$tag/SHA256SUMS.txt" -OutFile $list
+        $hit = @([IO.File]::ReadAllLines($list) | ForEach-Object { if ($_ -match ('^([0-9a-f]{64}) +\*?(' + (Src "$key.match") + ')\s*$')) { , @($Matches[1], $Matches[2]) } }) | Select-Object -First 1
+        if (-not $hit) { Die "${key}: $tag has no file this script knows" }
+        $sum = $hit[0]; $name = $hit[1]
+    }
+    $file = Join-Path $dl $name
+    if ((Test-Path $file) -and (Sum $file) -eq $sum) { return $file }
+    Write-Host "  downloading $base/$tag/$name"
+    Invoke-WebRequest -UseBasicParsing -Uri "$base/$tag/$name" -OutFile "$file.part"
+    if ((Sum "$file.part") -ne $sum) { Remove-Item "$file.part"; Die "${key}: $name is not the file its SHA-256 names" }
+    Move-Item -Force "$file.part" $file
+    $file
+}
+# Vc-Runtime: Microsoft's Visual C++ runtime, which these programs need and a new Windows does not have. When it is
+# missing, Microsoft's own installer is fetched, its signature checked, and started: Windows asks for permission.
+function Vc-Runtime {
+    if (-not $OnWindows) { return }
+    $sys = Join-Path $env:SystemRoot 'System32'
+    $lacks = { @('vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll' | Where-Object { -not (Test-Path (Join-Path $sys $_)) }).Count }
+    if (-not (& $lacks)) { return }
+    Say "Microsoft's Visual C++ runtime"
+    $url = 'https://aka.ms/vs/17/release/vc_redist.x64.exe'
+    $exe = P $Work 'dl' 'vc_redist.x64.exe'
+    Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $exe
+    $sig = Get-AuthenticodeSignature $exe
+    if ($sig.Status -ne 'Valid' -or $sig.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') { Remove-Item $exe; Die "$url is not signed by Microsoft" }
+    try { Start-Process -FilePath $exe -ArgumentList '/install', '/passive', '/norestart' -Wait } catch { }
+    if (& $lacks) { Die "Microsoft's Visual C++ runtime is missing. Install it from $url, then press Play again." }
+}
+# Ready-Layer KEY NAME EXE LINES: a fork's own published program as layers\KEY, unpacked into bin. Nothing is compiled
+# and nothing in it is changed.
+function Ready-Layer($key, $name, $exe, [string[]]$lines) {
+    Say "$name (its makers' own program, checked)"
+    Vc-Runtime
+    $zip = Released $key
+    $new = P $Out 'layers' "$key.new"
     if (Test-Path $new) { Remove-Item -Recurse -Force $new }
     $bin = Join-Path $new 'bin'
-    New-Item -ItemType Directory -Force (Join-Path $bin 'dlss'), (Join-Path $bin 'D3D12') | Out-Null
-    # its replacement shaders, where the program takes them by itself
-    Copy-Item -Recurse (P $dir 'target' 'shader-replace') (Join-Path $bin 'shader-replace')
-    Get-ChildItem (Join-Path $bin 'shader-replace') -Recurse -Filter '*.part' | Remove-Item -Force
-    $sl = Get-Release 'streamline'
-    foreach ($f in 'nvngx_dlss.dll', 'nvngx_dlssd.dll', 'nvngx_dlssg.dll') { Unzip-Entry $sl ("bin/x64/" + [regex]::Escape($f) + '$') (P $bin 'dlss' $f) }
-    Fsr (Join-Path $bin 'fsr')
-    $d3d12 = Get-Release 'd3d12'
-    foreach ($f in 'D3D12Core.dll', 'd3d12SDKLayers.dll') { Unzip-Entry $d3d12 ("^build/native/bin/x64/" + [regex]::Escape($f) + '$') (P $bin 'D3D12' $f) }
-    # SDL3.dll, for PlayStation controllers: the release Vodka's own scripts\get-runtimes.ps1 names
-    Unzip-Entry (Get-Release 'sdl3') '^SDL3\.dll$' (Join-Path $bin 'SDL3.dll')
-    if ((Sum (Join-Path $bin 'SDL3.dll')) -ne (Src 'sdl3.dll.sha256')) { Die 'cnf-vodka: SDL3.dll is not the file sources.txt names (SHA-256)' }
-    # NVIDIA's Streamline, which Vodka's DLSS frame generation goes through: the files its own
-    # scripts\get-runtimes.ps1 names, from the same kit, in bin\streamline where the program looks by itself
-    New-Item -ItemType Directory -Force (Join-Path $bin 'streamline') | Out-Null
-    foreach ($f in 'sl.interposer.dll', 'sl.common.dll', 'sl.dlss_g.dll', 'sl.reflex.dll', 'sl.pcl.dll', 'nvngx_dlssg.dll') {
-        Unzip-Entry $sl ("^bin/x64/" + [regex]::Escape($f) + '$') (P $bin 'streamline' $f)
-        if ((Sum (P $bin 'streamline' $f)) -ne (Src "streamline.$f.sha256")) { Die "cnf-vodka: $f is not the file sources.txt names (SHA-256)" }
+    New-Item -ItemType Directory -Force $bin | Out-Null
+    [IO.Compression.ZipFile]::ExtractToDirectory($zip, $bin)
+    if (-not (Test-Path (Join-Path $bin $exe))) { Die "${key}: no $exe in $zip" }
+    # what the makers' launcher fetches beside the program, where the package has none of its own
+    if (-not (Test-Path (P $bin 'dlss' 'nvngx_dlss.dll'))) {
+        $sl = Get-Release 'streamline'
+        New-Item -ItemType Directory -Force (Join-Path $bin 'dlss') | Out-Null
+        foreach ($f in 'nvngx_dlss.dll', 'nvngx_dlssd.dll', 'nvngx_dlssg.dll') { Unzip-Entry $sl ("bin/x64/" + [regex]::Escape($f) + '$') (P $bin 'dlss' $f) }
     }
-    foreach ($f in 'license.txt', '3rd-party-licenses.md') { Unzip-Entry $sl ('^' + [regex]::Escape($f) + '$') (P $bin 'streamline' $f) }
-    Record $new $name 'vodka' @(
-        "$name (github.com/skuza-oss/vodka), a fork of larp for Windows and NVIDIA cards, built as its own scripts\build-release.ps1 builds its program: cargo build --release -p larp, fat link-time optimisation, one codegen unit.",
-        "bin\shader-replace: its replacement shaders, compiled from the same source by dxc.",
-        "bin\dlss and bin\streamline are NVIDIA's (its Streamline kit; DLSS frame generation goes through bin\streamline), bin\fsr AMD's, bin\D3D12 Microsoft's Direct3D 12 runtime, bin\SDL3.dll libsdl.org's: see sources.txt.",
-        "Not in here: Vodka's launcher, and what that launcher downloads besides (MFG-Unlocker, XeSS)."
+    if (-not (Test-Path (P $bin 'streamline' 'sl.interposer.dll'))) {
+        $sl = Get-Release 'streamline'
+        New-Item -ItemType Directory -Force (Join-Path $bin 'streamline') | Out-Null
+        foreach ($f in 'sl.interposer.dll', 'sl.common.dll', 'sl.dlss_g.dll', 'sl.reflex.dll', 'sl.pcl.dll', 'nvngx_dlssg.dll') {
+            Unzip-Entry $sl ("^bin/x64/" + [regex]::Escape($f) + '$') (P $bin 'streamline' $f)
+            if ((Sum (P $bin 'streamline' $f)) -ne (Src "streamline.$f.sha256")) { Die "${key}: $f is not the file sources.txt names (SHA-256)" }
+        }
+        foreach ($f in 'license.txt', '3rd-party-licenses.md') { Unzip-Entry $sl ('^' + [regex]::Escape($f) + '$') (P $bin 'streamline' $f) }
+    }
+    if (-not (Test-Path (P $bin 'fsr' 'amd_fidelityfx_loader_dx12.dll'))) { Fsr (Join-Path $bin 'fsr') }
+    if (-not (Test-Path (P $bin 'D3D12' 'D3D12Core.dll'))) {
+        New-Item -ItemType Directory -Force (Join-Path $bin 'D3D12') | Out-Null
+        Unzip-Entry (Get-Release 'd3d12') '^build/native/bin/x64/D3D12Core\.dll$' (P $bin 'D3D12' 'D3D12Core.dll')
+    }
+    # SDL3.dll, for PlayStation controllers: the release Vodka's own scripts\get-runtimes.ps1 names
+    if (-not (Test-Path (Join-Path $bin 'SDL3.dll'))) {
+        Unzip-Entry (Get-Release 'sdl3') '^SDL3\.dll$' (Join-Path $bin 'SDL3.dll')
+        if ((Sum (Join-Path $bin 'SDL3.dll')) -ne (Src 'sdl3.dll.sha256')) { Die "${key}: SDL3.dll is not the file sources.txt names (SHA-256)" }
+    }
+    Record $new $name $key $lines
+    Swap $new (P $Out 'layers' $key)
+}
+# Vodka Continued (layers\cnf-vodkac): only when named. Vodka, a fork of larp, kept going by others after its maker
+# stopped (GPL-3.0-or-later): the program its makers publish, of the release sources.txt names or the one in
+# PLAY_VODKAC_TAG (a release that came after).
+if ($Only -ccontains 'cnf-vodkac') {
+    $name = Fork-Name 'cnf-vodkac' 'Vodka Continued'
+    Ready-Layer 'cnf-vodkac' $name 'vodka-continued.exe' @(
+        "$name (git.gtahub.st/ClemEsBot1/vodka-continued), Vodka kept going: the program its makers published, unchanged.",
+        "Release $(Tag-Of 'cnf-vodkac'). It needs a processor with AVX2. Its source is at the address and commit above.",
+        "bin\dlss and bin\streamline are NVIDIA's (its Streamline kit), bin\fsr AMD's, bin\D3D12 Microsoft's Direct3D 12 runtime, bin\SDL3.dll libsdl.org's: see sources.txt.",
+        "PlayVice starts vodka-continued.exe itself (its renderer Legacy), not its launcher and not its native renderer."
     )
-    # the program PlayVice looks for goes in last
-    Copy-Item (P $dir 'target' $Target 'release' 'vodka.exe') (Join-Path $bin 'vodka.exe')
-    Swap $new (P $Out 'layers' 'cnf-vodka')
+}
+# Suspect Classic (layers\cnf-suspect): only when named. The engine of VIctory Suspect (GPL-3.0-or-later), a fork of
+# larp by way of larp-more-better: the package its makers publish, with NVIDIA's, AMD's and Microsoft's files in it.
+if ($Only -ccontains 'cnf-suspect') {
+    $name = Fork-Name 'cnf-suspect' 'VIctory Suspect'
+    Ready-Layer 'cnf-suspect' $name 'suspect-classic.exe' @(
+        "$name (github.com/DKSus17/Suspect): the engine Suspect Classic its makers published, unchanged.",
+        "Release $(Tag-Of 'cnf-suspect'). It needs a processor with AVX2. Its source is the folder engine at the address above.",
+        "Not in here: its launcher, and its second engine, Suspect Native."
+    )
+}
+# WingVIn (layers\wingvin and data\wingvin): only when named. PengVIn for Windows, by makers of its own, for AMD cards.
+# It keeps its settings, saves and shaders beside its program, so the program goes into data\wingvin\app, where an
+# uninstall leaves the saves. What is there of the player's stays. It updates itself from then on.
+if ($Only -ccontains 'wingvin') {
+    $name = "WingVIn $(Src 'wingvin.version')"
+    Say "$name (its makers' own program, checked)"
+    Vc-Runtime
+    $zip = Released 'wingvin'
+    $tmp = P $Out 'data' 'wingvin' 'new'
+    if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp }
+    New-Item -ItemType Directory -Force $tmp | Out-Null
+    [IO.Compression.ZipFile]::ExtractToDirectory($zip, $tmp)
+    if (-not (Test-Path (P $tmp 'WingVIn' 'WingVIn.exe'))) { Die "wingvin: no WingVIn.exe in $zip" }
+    $app = P $Out 'data' 'wingvin' 'app'
+    New-Item -ItemType Directory -Force $app | Out-Null
+    try { Copy-Item -Path (P $tmp 'WingVIn' '*') -Destination $app -Recurse -Force }
+    catch { Die "could not put WingVIn into ${app}: close it, then press Play again ($($_.Exception.Message))" }
+    Remove-Item -Recurse -Force $tmp
+    $new = P $Out 'layers' 'wingvin.new'
+    if (Test-Path $new) { Remove-Item -Recurse -Force $new }
+    New-Item -ItemType Directory -Force $new | Out-Null
+    Record $new $name 'wingvin' @(
+        "$name (git.gtahub.st/wingvindev/WingVIn), PengVIn for Windows: the program its makers published, unchanged.",
+        "It is in data\wingvin\app, with its settings, saves and shaders beside it, and updates itself.",
+        "For AMD cards: RX 6000, 7000 and 9000, with Resizable BAR on."
+    )
+    Swap $new (P $Out 'layers' 'wingvin')
 }
 
 # ---------------------------------------------------------------- Leila
@@ -383,13 +487,14 @@ if (Want 'launcher') {
 }
 Copy-Item (Join-Path $Here 'PACKAGE-README.txt') (Join-Path $Out 'README.txt') -Force
 Copy-Item (Join-Path $Repo 'LICENSE') (Join-Path $lic 'GPL-3.0.txt') -Force
-foreach ($f in 'lilitaone', 'berkshireswash', 'barlow') { Copy-Item (P $Here 'assets' "OFL-$f.txt") (Join-Path $lic "Font-$f-OFL.txt") -Force }
+foreach ($f in 'michroma', 'coveredbyyourgrace', 'barlow') { Copy-Item (P $Here 'assets' "OFL-$f.txt") (Join-Path $lic "Font-$f-OFL.txt") -Force }
 # the way back to this repository: PlayVice builds a fork that is not in the package yet with its scripts
 Write-Text (Join-Path $Out 'source.txt') "$Repo`n"
 
 # SOURCES.txt: what is in the package now and where it comes from
 function Has($f) { Test-Path (P $Out 'layers' $f) }
-$head = @(Read-Out 'git' @('-C', $Repo, 'rev-parse', 'HEAD')) | Select-Object -First 1
+$head = ''
+if (Have git) { $head = @(Read-Out 'git' @('-C', $Repo, 'rev-parse', 'HEAD')) | Select-Object -First 1 }
 if (-not $head) { $head = 'unknown' }
 $t = @(
     "Where each program in this package comes from (written by build-all.ps1 on $(Get-Date -Format yyyy-MM-dd)).",
@@ -407,10 +512,10 @@ $t += @(
     '',
     'Not built here:',
     "nvidia\                    NVIDIA's Streamline and DLSS: $(Src 'streamline.url') (licences\NVIDIA-*)",
-    "cnf-13x\bin\fsr            AMD's FidelityFX DLLs: $(Src 'fsr.base') (licences\AMD-FidelityFX.txt)",
-    "cnf-13x\bin\dlss           NVIDIA's DLSS, from the same Streamline kit",
-    "cnf-13x\bin\D3D12          Microsoft's Direct3D 12 runtime: $(Src 'd3d12.url')",
-    'fonts inside PlayVice      Lilita One, Berkshire Swash and Barlow (licences\Font-*-OFL.txt)',
+    "layers\*\bin\fsr         AMD's FidelityFX DLLs: $(Src 'fsr.base') (licences\AMD-FidelityFX.txt)",
+    "layers\*\bin\dlss        NVIDIA's DLSS, from the same Streamline kit",
+    "layers\*\bin\D3D12       Microsoft's Direct3D 12 runtime: $(Src 'd3d12.url')",
+    'fonts inside PlayVice      Michroma, Covered By Your Grace and Barlow (licences\Font-*-OFL.txt)',
     '',
     'Made on Windows: it has no Linux PlayVice program and no LarpCity for Linux. Use',
     'build-all.sh on Linux for those.',

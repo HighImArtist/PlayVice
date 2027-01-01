@@ -125,6 +125,22 @@ fn linux_command(ctx: &Ctx, layer: &str, st: &Step) -> Result<(Command, Option<S
         cmd.args(&st.args).current_dir(&st.cwd).envs(st.env.iter().cloned());
         return Ok((cmd, None));
     }
+    if let Via::Native = st.via {
+        // in a scope of its own, so that Stop ends the game it started too
+        let mut line: Vec<String> = Vec::new();
+        let unit =
+            (system::which("systemd-run").is_some() && has_user_bus()).then(|| format!("play-{layer}-{}", std::process::id()));
+        if let Some(u) = &unit {
+            line.extend(
+                ["systemd-run", "--user", "--scope", "--quiet", "--collect", "--unit", u.as_str(), "--"].map(String::from),
+            );
+        }
+        line.push(st.exe.display().to_string());
+        line.extend(st.args.iter().cloned());
+        let mut cmd = Command::new(&line[0]);
+        cmd.args(&line[1..]).current_dir(&st.cwd).envs(st.env.iter().cloned());
+        return Ok((cmd, unit));
+    }
     let proton = ctx
         .proton
         .as_ref()
@@ -402,8 +418,6 @@ pub fn shared_data(layer: &str) -> Option<&str> {
     match layer {
         // the release candidate's own
         "cnf-rc-s" | "cnf-rc-x" => Some("cnf-rc"),
-        // v1.3.0's own
-        "cnf-130-s" | "cnf-130-x" => Some("cnf-130"),
         // the release candidate built on Windows
         "cnf-131-s" | "cnf-131-x" => Some("cnf-131"),
         // Leila's two consoles

@@ -1,16 +1,15 @@
 # PlayVice
 
-One window for LarpCity, the title's compatibility layer: its release v1.3.0 and, where its folder
-is there, a release candidate. Press Play and the game starts with the chosen card. A card that is not on the PC
-yet is built from larp's source first, by itself, and then started.
+One window for the builds of the title's compatibility layer: Vodka Continued, VIctory Suspect, LarpCity, Leila,
+PengVIn (Linux) and WingVIn (Windows). Press Play and the game starts with the chosen card. A card that is not on the
+PC yet is fetched first, by itself, and then started: its makers' release, or a build from its source.
 
 ## The window
 
-Three pages, switched in the rail at the left. What the window offers follows Leila, tshadofr's launcher for
-Windows (github.com/tshadofr/Leila); its look and how it moves are PlayVice's own, and dressed for Christmas:
-snow that steps aside for the pointer, a village at night with a glass bauble that is the Play button, a present as
-the cover of each build that is not made yet, fairy lights round the chosen one, and a page's parts that come in one
-after the other. Settings,
+Three pages, switched in the bar at the top. What the window offers follows Leila, tshadofr's launcher for
+Windows (github.com/tshadofr/Leila); its look and how it moves are PlayVice's own: a tape deck. The chosen build is
+the cassette in it, its reels turn while the game runs, a needle shows the frame rate, and the other builds stand on a
+shelf under it (`src/deck.rs` draws them). A build that is not on the PC yet is still in its wrapper. Settings,
 About has a switch that makes all of it stand still (`motion=0`); the window also stands still while another
 window is the one in use, so it takes nothing from a running game.
 
@@ -21,9 +20,9 @@ band it usually stayed in, the slowest frame in a hundred), menus and loading sc
 F9 switches it there). "Check this PC" lists what a start needs with what was found.
 
 - **Play**: the chosen card, what stands between it and the game (no game folder, not built yet, a missing
-  Proton or Visual C++ runtime), the big button, and the quick settings: Series S or X, upscaler and its mode,
+  Proton or Visual C++ runtime), the keys (PLAY, STOP, GAME FOLDER), the other builds, and the quick settings: Series S or X, upscaler and its mode,
   frame generation, the frame cap, Reflex, first person.
-- **Library**: every card with Play and Uninstall, the installs a player already had (Windows, see below), and the
+- **Library**: every build with its two consoles, Play and Uninstall, the installs a player already had (Windows, see below), and the
   box for a fork of your own. Uninstall deletes the
   card's program in `layers/` and what its build left in the scripts' work folder (its source and build
   output), after asking once; the next Play builds it again from nothing. Saves, settings and caches (`data/`)
@@ -139,7 +138,8 @@ PlayVice was called Play until 6 December 2026. Until 9 December 2026 it also ha
 this launcher began in), Leila V2, foxhound, miranda, ReVIctory, victory-linux-rdna4, Darner and a list of 28 more forks: they were
 taken out, PlayVice is for LarpCity now. A fork of your own can still be added. Since 11 December 2026 Leila is
 back as a card on both systems: its engine, larp with Leila's patches, started without Leila's launcher and kept
-at Leila's newest release.
+at Leila's newest release. Since 1 January 2027 (1.5.3) Vodka Continued, VIctory Suspect, PengVIn and WingVIn are
+cards, and LarpCity 1.3.0, Sniff, VIctory-SandBar, ReVIctory and the build of the old Vodka are out.
 
 ## Why it is useful
 
@@ -168,9 +168,8 @@ Double-click `install.cmd` in the repository's folder (`install.cmd [folder]`, d
 install what is missing with winget, builds PlayVice, fetches NVIDIA's DLSS files, and adds PlayVice to the
 Start menu and the desktop. That takes a few minutes once the tools are there.
 
-No card is installed. Each is built from larp's source the first time you press Play on it, as on Linux:
-PlayVice downloads the source and compiles it, once (a whole build of larp, so it takes a while), then starts it.
-`launcher\build-all.cmd -Only cnf-130 [folder]` builds larp v1.3.0 ahead of time instead.
+No card is installed. Each is fetched or built the first time you press Play on it, as on Linux, once, and then
+started. `launcher\build-all.cmd -Only cnf-vodkac [folder]` gets Vodka Continued ahead of time instead.
 
 Not run on Windows yet: the scripts were written and tried on Linux (see "What is proven" below).
 
@@ -188,8 +187,8 @@ PlayVice/install.sh             # or double-click install.sh and choose "run in 
 3. gets what a fork's build needs once (cargo-xwin, and Microsoft's C runtime and Windows SDK, about 1 GB);
 4. adds PlayVice to the application menu and the desktop.
 
-That takes a few minutes. No card is installed: each is built from larp's source the first time you press
-Play on it. `install.sh --all` builds larp v1.3.0 at once instead. Running
+That takes a few minutes. No card is installed: each is fetched or built the first time you press
+Play on it. `install.sh --all` gets Vodka Continued at once. Running
 `install.sh` again updates PlayVice and keeps `data/`.
 
 To play you also need Steam with Proton Experimental in its library, and for the game's own window gamescope
@@ -199,16 +198,19 @@ Windows has the same in PowerShell: `install.cmd`, `launcher\build-all.cmd` and 
 
 ## The cards
 
-None comes ready-made: each is built on your PC from larp's source, at the commit `sources.txt` names, by
-`build-all.sh` (Windows: `build-all.ps1`):
+PlayVice itself holds none of them. `build-all.sh` (Windows: `build-all.ps1`) gets each on its first Play, as
+`sources.txt` names it: the release its makers published, checked against its SHA-256 and unchanged (Vodka Continued,
+VIctory Suspect, WingVIn), or a build from its source at the commit named there (the others):
 
 | Card | What | Source |
 |---|---|---|
-| LarpCity 1.3.0 (Series S, Series X) | larp's release v1.3.0 (LarpCity): the build for your system and card (Linux/Proton, Windows NVIDIA, Windows AMD), with its replacement shaders and a data folder of its own | https://github.com/larpcity/larp |
+| Vodka Continued (Series S, Series X) | 1.1.5, the community's continuation of Vodka. The program of its own release (`vodka-continued.exe`), started as a LarpCity card is, without its launcher, with data of its own (`data/cnf-vodkac`). Its launcher's second renderer ("Native") is not used. The card follows its releases; see "Ready-made cards" below | `cnf-vodkac.*` in `sources.txt` |
+| VIctory Suspect (Series S, Series X), NVIDIA | 3.3.1, its engine Suspect Classic 3.2.1 (`suspect-classic.exe`; its variables are `SUSPECT_...`), the same way. Its other engine, Suspect Native, is not used | `cnf-suspect.*` |
+| WingVIn, Windows, AMD RDNA 2, 3 and 4 | 0.1.22, the Windows port of PengVIn. A program with a window, settings and updates of its own; PlayVice fetches it to `data\wingvin\app`, gives it the game folder and starts it | `wingvin.*` |
+| PengVIn, Linux, AMD RDNA 2, 3 and 4 | 0.3.3, built from its source by the part `pengvin` of `build-all.sh`. A Linux program of its own: no Proton | `pengvin.*` |
 | LarpCity 1.3.1 RC4 (Series S, Series X), Windows | Windows only: larp's release candidate v1.3.1-rc.4, built from its source on a first Play by the part `cnf-131` of `build-all.ps1` (tags `v1.3.1-rc.4` for NVIDIA, `v1.3.1-amd-rc.4` for AMD). Its own data folder (`data\cnf-131`), which starts with the saves, settings and pipelines of the build before it | https://github.com/larpcity/larp/releases |
 | Leila (Series S, Series X) | Leila's engine, which is larp at the commit Leila names, renamed, with Leila's patches (2.1.0, "Leila Winter", 10 Dec 2026: v1.3.0 and 26 commits of larp's Windows line, 41 patches). Built on a first Play by the part `leila` of `build-all` and started by PlayVice as a LarpCity card is (`run <game> --execute`, its variables are `LEILA_...`), without Leila's launcher, whose window is not built. On Linux the way Leila's own `engine/build.ps1` makes it, with cargo-xwin; larp's Linux / Proton work is not in it. On Windows by that script itself; a Leila that is installed already is used where it stands. The cards follow Leila's releases. See "Leila" below. | https://github.com/tshadofr/Leila |
-| Vodka (Series S, Series X) | Vodka v0.6.3 (skuza, 12 Dec 2026), a fork of larp for Windows and NVIDIA cards, unchanged: its program `vodka.exe`, built on a first Play by the part `cnf-vodka` of `build-all` the way Vodka's own `scripts/build-release.ps1` builds it, and started by PlayVice as a LarpCity card is (`run <game> --execute [--console series-s]`, larp's own variable names). Its own data folder (`data/cnf-vodka`); its pipelines are its own, a save comes over as for any build. Vodka's launcher window is not built; of what it downloads, NVIDIA's Streamline (which Vodka's DLSS frame generation goes through) and, on Windows, SDL3 are beside the program, MFG-Unlocker and XeSS are not fetched. The card stays at the release `sources.txt` names. Vodka is made for Windows; on Linux it runs under Proton as a Windows program, which its maker does not support. Tried on 12 Dec 2026 on Linux under Proton (RTX 5060 Ti), in starts without a window that loaded a save: in the world for 15 minutes at about 29 frames a second without frame generation; with DLSS frame generation at 3x Streamline reported three frames presented for each of the game's in 47 of 49 reports ten seconds apart (the other two at the start); the log shows it forwarding a DualSense's trigger effects. Under Proton Streamline writes one error line a frame into the log (`setDynamicMFGParams failed`, a call Proton's NVIDIA layer does not have), about 30 MB an hour; the game goes on. `build-all.ps1` was run under PowerShell 7 on Linux only. Not played by hand with this build, and not tried on Windows. | https://github.com/skuza-oss/vodka |
-| Sniff (Series S, Series X), Linux | PlayVice's own test build: LarpCity v1.3.1's source for Linux / Proton, unchanged, built by the part `cnf-sniff` of `build-all.sh` with other build settings. Experimental: see "Sniff" below for what was measured | https://github.com/larpcity/larp |
+| Vodka (Series S, Series X) | The old Vodka. Its makers stopped and its source is gone, so the card shows only where its program is on the PC already (`layers/cnf-vodka`), and it has no Uninstall | none |
 | LarpCity 1.3.1 RC4 (Series S, Series X) | Linux only, and only in a package that has `layers/cnf-rc`: larp's release candidate as downloaded | https://github.com/larpcity/larp/releases |
 
 The Settings page has, for every LarpCity card (under Game and Controls):
@@ -247,15 +249,12 @@ The Settings page has, for every LarpCity card (under Game and Controls):
 A release candidate of larp can stand beside these as cards of its own ("LarpCity 1.3.1 RC4"): the files of
 its official Linux package in `layers/cnf-rc` (`bin/larp.exe` named `bin/larp-linux.exe`, with a `d3dcompiler_47.dll`
 beside it), unchanged and not built here. The cards show only when that folder is there. Everything it writes
-is in `data/cnf-rc`, which starts on its first Play as a copy of the 1.3.0 card's saves, settings and shader caches
+is in `data/cnf-rc`, which starts on its first Play as a copy of the saves, settings and shader caches of LarpCity 1.3.0, where that was played
 (once, with the Proton prefix's driver cache), and each start's output is in
 `data/cnf-rc/logs/play-<card>-<time>.log`, kept through a batch file as larp's own `linux/run.sh` does.
 
-larp v1.3.0 ("LarpCity 1.3.0, Series S" and "Series X", `layers/cnf-130`) is there on both
-systems. A first Play builds it from larp's source at the commit its package for the system and card names
-(`build-all --only cnf-130`, with the keys `cnf-130-linux`, `cnf-130-nvidia` and
-`cnf-130-amd` of `sources.txt`). Everything it writes is in `data/cnf-130`. Its first start translates every shader again, once: v1.3.0 changed the
-cache keys. The experimental own builds of larp
+The card for larp v1.3.0 was taken out on 1 January 2027; what it wrote stays in `data/cnf-130`, and its save and
+pipelines are still offered to the other cards. The experimental own builds of larp
 (v1.2.0, v1.2.4 and v1.2.6 RC1 with our changes) were taken out on 8 December 2026: side by side they played the
 same as larp's release candidate. The card for larp v1.2.4 followed on 9 December 2026, and the release candidate's
 cards went from v1.2.6 RC1 to v1.3.1 RC2 the same day.
@@ -271,7 +270,7 @@ does not stop the look. A final release's tag counts only once one of the two li
 (asked with the system's `curl`): larp's makers set such a tag before the release is out. The source of a card is
 downloaded the same way: `sources.txt` names both addresses and the first that has the commit is used. larp tags a release `v1.3.0`, a candidate `v1.3.1-rc.4`, and the builds for AMD cards and
 for Linux `v1.3.1-amd-rc.4`, `v1.3.1-linux-rc.4`; any other tag is passed over. What this PC's build has after the
-cards PlayVice has itself (Windows: 1.3.1 RC4; Linux: 1.3.0, or 1.3.1 RC4 in a package with `layers/cnf-rc`) is kept
+cards PlayVice has itself (Windows: 1.3.1 RC4; Linux: none, or 1.3.1 RC4 in a package with `layers/cnf-rc`) is kept
 in `data/larp-releases.txt`, and the newest of them gets two cards (`cnf-1-3-2-rc-1-s`, `-x`), as does every one
 that is built already. `PlayVice --releases` does the look by itself and prints it.
 
@@ -343,61 +342,21 @@ Leila with its own launcher (`engine\leila.exe`, by default in `%LOCALAPPDATA%\L
 `%APPDATA%\Leila\config.json`) or added the same way. It gets no card of its own: Leila's cards use it (next
 section).
 
-### Vodka
+### Ready-made cards
 
-The cards Vodka, Series S and Series X (`cnf-vodka-s`, `cnf-vodka-x`; folder `cnf-vodka` in `layers/` and
-`data/`). Vodka is larp with its maker's changes and keeps larp's names, so the cards are LarpCity cards with
-another program: `vodka.exe run <game> --execute [--console series-s]` with `LARP_CACHE_DIR`, `LARP_DATA_DIR` and
-the other variables a LarpCity card gets. The part `cnf-vodka` of `build-all.sh` / `build-all.ps1` builds it from
-`vodka.git` at `vodka.commit` (`sources.txt`; `PLAY_VODKA_COMMIT` names another commit) with larp's recipe, and
-puts beside it what a LarpCity package carries. On Linux its copy of libopus needs two things a build on Windows
-does not: a header under the name its code uses (`vodka.case`) and a compiler flag (`vodka.cl`); both are given
-to the compiler from outside, the source is not changed.
+Vodka Continued, VIctory Suspect and WingVIn are programs their makers publish. The functions `released` and
+`ready_layer` of `build-all.sh` (`Released` and `Ready-Layer` in `build-all.ps1`) download the file `sources.txt` names
+(`<part>.tag`, `.asset`), refuse it when its SHA-256 is not `<part>.sha256`, and unpack it: nothing is compiled and
+nothing in it is changed. On Windows, when Microsoft's Visual C++ runtime is not installed, Microsoft's own installer is
+downloaded, its signature checked, and started; Windows asks for permission.
 
-**Releases** (`leila.rs`, which holds both forks whose card follows its releases). Each start reads the tags of
-Vodka's repository and keeps them in `data/vodka-releases.txt`. A release after v0.6.3 is asked about at the
-card's next Play, as Leila's is: after a yes it is built on that Play, once, at the tag's commit
-(`PLAY_VODKA_COMMIT`, `PLAY_VODKA_NAME`), and takes the place of `layers/cnf-vodka` when its build ends well. A
-build that fails leaves the Vodka that is there (`data/vodka-update.txt` keeps it from being tried at every
-Play). The files beside the program (Streamline, SDL3, DLSS) stay the ones `sources.txt` names. Tried by tests
-and by `PlayVice --releases` against Vodka's repository; no release after v0.6.3 existed on 12 Dec 2026, so a
-real update has not run yet.
+Vodka Continued and VIctory Suspect keep larp's way of starting: `<program> run <game> --execute [--console
+series-s]`, with their variables (`LARP_...` and `SUSPECT_...`), so they are LarpCity cards with another program.
 
-### Sniff
-
-The cards Sniff, Series S and Series X (`cnf-sniff-s`, `cnf-sniff-x`; folder `cnf-sniff`; Linux only). Sniff is
-where a change is tried before it is said to help: the three stock cards (LarpCity, Leila, Vodka) are built as
-their makers build them, and Sniff is the only card that differs. It is LarpCity's source at `sniff.commit`
-(`sources.txt`), not changed, built with `sniff.lto` and `sniff.units` (fat link-time optimisation and one codegen
-unit, as Vodka's maker builds Vodka), and with a play profile when `sources.txt` names one (`sniff.pgo.url`,
-`.sha256`, `.commit`; the profile is used only for the commit it was recorded on). It has a data folder of its
-own; its first start copies the saves, settings and pipelines of the newest LarpCity card.
-
-What was measured (12 and 13 Dec 2026; RTX 5060 Ti 16 GB, i5-12400F, Proton Experimental). Every run starts
-without a window from the same copy of one save and stands still in the city for seven minutes, frame generation
-off. The layer reports its frame rate every five seconds; a report counts from a minute after arriving, and only
-when every other program on the PC together used under 3% of the processor in those seconds. A run with fewer
-than twelve such reports is left out (13 of the 24 runs: something else was working on the PC, or the run ended early).
-
-| Build | Runs that count | Frames a second (each run's middle value) | Draws a frame |
-|---|---|---|---|
-| LarpCity 1.3.1 as its makers build it | 3 | 28.8, 28.9, 31.4 | about 3,700 |
-| Vodka 0.6.3 as PlayVice builds it | 2 | 32.9, 34.9 | about 5,100 |
-| Vodka 0.6.3 without the Streamline files | 3 | 32.8, 33.9, 34.1 | about 5,100 |
-| Sniff: fat link-time optimisation, one codegen unit | 1 | 29.4 | about 3,600 |
-| Sniff: the same with a play profile (recorded in that scene) | 1 | 33.4 | about 3,700 |
-| LarpCity 1.3.1 with `LARP_COPY_MEMO=1` | 1 | 27.7 | about 3,800 |
-
-- Vodka is faster than LarpCity 1.3.1 here: every Vodka run is above every LarpCity run, about 34 against about
-  29 to 31, while it draws more. What makes it differ is in its code (about 80 of the 104 files of the graphics
-  layer differ), not in how it is built, and none of that code is in Sniff.
-- The Streamline files PlayVice adds to Vodka (for DLSS frame generation) cost nothing that this shows.
-- Sniff is not shown to be faster or slower: one run each, and LarpCity's own three runs lie 2.6 apart. The
-  profile is not shipped. LarpCity's opt-in switches (`LARP_COPY_MEMO`, `LARP_WAIT_SPIN_US`,
-  `LARP_DESCRIPTOR_STRIPES`) are not set: none is shown to help.
-- Of these starts, 3 of 8 of Vodka and 2 of 18 of LarpCity's code ended by themselves within two minutes of
-  loading the save, each time an error in the title's own code. All of them are starts without a window that load
-  the same save; whether it happens in play is not known.
+**Releases** (`leila.rs`, which holds every line whose card follows its releases). Each start reads the tags of their
+repositories. A later release is asked about at the card's next Play, as Leila's is: after a yes its file is downloaded
+and checked against the `SHA256SUMS.txt` of that release, and takes the old one's place when that ends well. This has
+not run with a real later release yet: there was none on 1 January 2027.
 
 ### Leila
 
@@ -436,14 +395,7 @@ card, and is built at its newest version on its first Play. It has to be built l
 workspace with the program in `apps/`.
 
 `forks.txt` is the list of forks for everybody: a fork there is a card that builds on its first Play, and costs
-the launcher one line of text. Since 12 December 2026 it has two, at their newest release: VIctory-SandBar 0.3.2
-and ReVIctory 0.9.0 (made for AMD cards). Both were built here by `build-fork.sh` and started once without a
-window under Proton on an NVIDIA card: SandBar drew its frames for 150 seconds (its own log), ReVIctory opened
-its picture and ran for 150 seconds without a crash record (it has no log of its own to read under Proton).
-Neither was played. victory-bogdy 2.1.0 is not listed: its build needs the Windows SDK's `rc.exe` for its icon,
-which a build on Linux does not have, and its source is not changed here. The runners that are downloads of a
-ready-made program and not a source to build (Darner, FoxHound) are not listed either. The 28 forks listed
-until 9 December 2026 stay out.
+the launcher one line of text. It is empty now: VIctory-SandBar and ReVIctory were in it until 1 January 2027.
 
 ### How a fork is built
 
@@ -490,18 +442,17 @@ What is proven of LarpCity built from source (on this project's Linux PC):
   code (176 of 176, 174 of 174 and 176 of 176), with another name stamp of the compiler in it.
 - 7 Dec, larp v1.2.4 (its card was taken out on 9 Dec): the Linux/Proton program built, printed its version
   under Proton, and its replacement shader set had the same 247 files as the release's.
-- v1.3.0 (`--only cnf-130`, 9 December 2026): the Linux/Proton program builds with `build-all.sh --only cnf-130`,
-  and its replacement shader set has the same 247 files as the release's. Its two Windows programs are not built
-  or tried yet.
+- Vodka Continued 1.1.5 and Suspect Classic 3.2.1 (1 January 2027): downloaded, checked and unpacked by both scripts
+  (`build-all.ps1` under PowerShell 7 on Linux), WingVIn 0.1.22 by `build-all.ps1`. Not played through PlayVice yet.
 - The programs are not byte for byte the released ones (another build PC and linker).
 
 ## Build everything at once
 
 ```sh
 launcher/build-all.sh [folder]                    # Linux (default folder: PlayVice/ beside the repository)
-launcher/build-all.sh --only cnf-130 [folder]     # one part: launcher, launcher-windows, nvidia, cnf-130
+launcher/build-all.sh --only cnf-vodkac [folder]  # one part: launcher, launcher-windows, nvidia, cnf-vodkac, ...
 launcher\build-all.cmd [folder]                   # Windows: double-click, or from a command prompt
-launcher\build-all.cmd -Only cnf-130 [folder]     # Windows, one part: launcher, nvidia, cnf-130
+launcher\build-all.cmd -Only cnf-vodkac [folder]  # Windows, one part: launcher, nvidia, cnf-vodkac, ...
 ```
 
 - LarpCity is compiled from its source at the exact commit in `sources.txt`; nothing in it is changed.
@@ -548,7 +499,7 @@ layers/cnf/bin/                           LarpCity, built from its source: larp-
                                           (Linux), or on Windows larp.exe with shader-replace-nvidia/, or
                                           larp-amd.exe with shader-replace-amd/; dlss/, fsr/ and D3D12/ from
                                           NVIDIA, AMD and Microsoft
-layers/cnf-130/bin/                       larp v1.3.0, the same way
+layers/cnf-vodkac/bin/, cnf-suspect/bin/   the makers' release of Vodka Continued and Suspect Classic
 layers/cnf-rc/                            larp's release candidate as downloaded (Linux), when it was put there
 layers/<fork>/                            a fork of your own: its program, d3dcompiler_47.dll, BUILD.txt
 nvidia/                                   NVIDIA's Streamline and DLSS DLLs (sl.*.dll, nvngx_dlss*.dll)
@@ -615,7 +566,7 @@ PlayVice writes this file itself; all keys are optional.
 | `update` | where a start looks for a newer PlayVice: a folder or an https address; `off` for none |
 | `fps_counter` | the layer's own frame counter in the game from the start: `mini`, `medium`, or `off` (the default) |
 | `motion` | `0`: the window stands still (Settings, About) |
-| `colours` | the set of colours (Settings, About, LOOK): `eve` (the default), `gingerbread`, `snowfall`, `candy` |
+| `colours` | the set of colours (Settings, About, LOOK): `silver` (the default), `black`, `walnut`, `harbour` |
 | `size` | how large the window's content is drawn, in percent (LOOK): `85`, `100` (the default), `115`, `130` |
 
 LarpCity keeps what you set in its own menu (F10): PlayVice passes its defaults for the frame-rate cap, the
@@ -651,6 +602,6 @@ upscaler and its mode, frame generation and Reflex only while LarpCity's setting
 
 ## Licences
 
-GPL-3.0-or-later, as the layers it starts. The fonts in `assets/` are Lilita One,
-Berkshire Swash and Barlow, under the SIL Open Font License (`assets/OFL-*.txt`). Everything in the window is drawn by
+GPL-3.0-or-later, as the layers it starts. The fonts in `assets/` are Michroma,
+Covered By Your Grace, Barlow and Barlow Condensed, under the SIL Open Font License (`assets/OFL-*.txt`). Everything in the window is drawn by
 the code; nothing of the game's art is used.

@@ -103,21 +103,22 @@ impl App {
         }
         let (root, os, card, shared) = (self.root.clone(), self.os, self.gpu.vendor, self.shared.clone());
         let before: Vec<String> = self.releases.iter().map(|r| r.tag.clone()).collect();
-        let forks_before = [self.leila.as_ref().map(|r| r.tag.clone()), self.vodka.as_ref().map(|r| r.tag.clone())];
+        let forks_before = self.newest.clone();
         std::thread::spawn(move || {
             let flavor = larp::Flavor::of(os, card);
             let found = larp::check(flavor, &larp::load(&root, flavor));
             let forks_found: Vec<_> = leila::LINES.iter().map(|fork| fork.check()).collect();
             let mut s = shared.lock().unwrap();
-            // Leila, Vodka: a release after the engine that is here is offered at the card's next Play
-            for ((fork, found), before) in leila::LINES.iter().zip(forks_found).zip(forks_before) {
+            // the forks: a release after the engine that is here is offered at the card's next Play
+            for (fork, found) in leila::LINES.iter().zip(forks_found) {
                 let name = fork.name;
+                let before = forks_before.iter().find(|(key, _)| *key == fork.key).map(|(_, r)| r.tag.as_str());
                 let said = match found {
                     Err(e) => format!("The last look failed: {e}."),
                     Ok(found) => {
                         fork.remember(&root, &found);
                         match fork.newest(&root) {
-                            Some(r) if before.as_deref() != Some(r.tag.as_str()) => {
+                            Some(r) if before != Some(r.tag.as_str()) => {
                                 s.release_found = true;
                                 if !s.busy {
                                     s.status = format!(
@@ -219,9 +220,8 @@ impl App {
         self.layers.extend(installs::cards(&self.installs));
         self.releases = releases_shown(&self.root, self.os, self.gpu.vendor);
         self.layers.extend(larp::cards(&self.releases, self.os, self.gpu.vendor));
-        (self.leila, self.vodka) = (leila::LEILA.newest(&self.root), leila::VODKA.newest(&self.root));
-        leila::dress(&mut self.layers, &self.root, &self.installs, self.leila.as_ref());
-        leila::dress_vodka(&mut self.layers, &self.root, self.vodka.as_ref());
+        self.newest = leila::newest(&self.root);
+        leila::dress_all(&mut self.layers, &self.root, &self.installs, &self.newest);
         self.have_at = None;
     }
 

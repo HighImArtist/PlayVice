@@ -32,8 +32,9 @@ const EXCEPTIONS: &[(&str, &str)] = &[
     ("docs/library.webp", "a picture of PlayVice's own window for README.md: drawn by its code, nothing of a game in it"),
     ("docs/mods.webp", "a picture of PlayVice's own window for README.md: drawn by its code, nothing of a game in it"),
     // Open fonts for PlayVice's window (launcher/README.md), each with its licence beside it.
-    ("launcher/assets/LilitaOne-Regular.ttf", "Lilita One, SIL Open Font License (launcher/assets/OFL-lilitaone.txt)"),
-    ("launcher/assets/BerkshireSwash-Regular.ttf", "Berkshire Swash, SIL Open Font License (launcher/assets/OFL-berkshireswash.txt)"),
+    ("launcher/assets/Michroma-Regular.ttf", "Michroma, SIL Open Font License (launcher/assets/OFL-michroma.txt)"),
+    ("launcher/assets/CoveredByYourGrace.ttf", "Covered By Your Grace, SIL Open Font License (launcher/assets/OFL-coveredbyyourgrace.txt)"),
+    ("launcher/assets/BarlowCondensed-SemiBold.ttf", "Barlow Condensed SemiBold, SIL Open Font License (launcher/assets/OFL-barlow.txt)"),
     ("launcher/assets/Barlow-Medium.ttf", "Barlow Medium, SIL Open Font License (launcher/assets/OFL-barlow.txt)"),
     ("launcher/assets/Barlow-SemiBold.ttf", "Barlow SemiBold, SIL Open Font License (launcher/assets/OFL-barlow.txt)"),
 ];

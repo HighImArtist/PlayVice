@@ -108,6 +108,9 @@ pub(super) fn follow_in(ctx: &Ctx, id: &str, own: &Path, had_save: bool, shared:
 
 pub(super) fn worker(ctx: &Ctx, layer: &layers::Layer, shared: &Arc<Mutex<Shared>>) -> Result<String, String> {
     let id = layer.id;
+    if let Some(why) = layers::refused(id, ctx.gpu.vendor) {
+        return Err(why);
+    }
     std::fs::create_dir_all(ctx.root.join("data").join("logs")).map_err(|e| e.to_string())?;
     // what follows the player to this build (follow.rs): a build of PlayVice's own, and whether it had a save when
     // Play was pressed
@@ -130,6 +133,8 @@ pub(super) fn worker(ctx: &Ctx, layer: &layers::Layer, shared: &Arc<Mutex<Shared
         })?;
         let status = if st.window {
             format!("Building {}: a window has opened for it. It asks before it installs anything; answer there.", layer.label)
+        } else if layers::ready(id) {
+            format!("Downloading {} from its makers (once; the next starts are quick)...", layer.label)
         } else {
             format!(
                 "Building {} from its source{} (once; this takes a while)...",
@@ -155,7 +160,7 @@ pub(super) fn worker(ctx: &Ctx, layer: &layers::Layer, shared: &Arc<Mutex<Shared
             Ran::Code(c) => return Err(format!("the build of {} ended with code {c:?}; see the log", layer.label)),
         }
     }
-    // Leila's card and Vodka's follow their releases: one after the engine that is here, which the player said yes to, is
+    // The forks' cards follow their releases: one after the engine that is here, which the player said yes to, is
     // built first, once. A build that does not end well leaves the engine that was there, and the game starts with it.
     if let Some((fork, r)) = ctx.follows(id).filter(|(fork, r)| fork.wanted(&ctx.root, r))
         && let Some(st) = layers::build_step(ctx, id)
@@ -164,6 +169,8 @@ pub(super) fn worker(ctx: &Ctx, layer: &layers::Layer, shared: &Arc<Mutex<Shared
         let name = format!("{} {}", fork.name, r.version.text());
         let status = if st.window {
             format!("{name} is out: a window has opened to build it. It asks before it installs anything; answer there.")
+        } else if fork.ready {
+            format!("{name} is out: downloading it from its makers...")
         } else {
             format!("{name} is out: building it from its source (once; this takes a while)...")
         };
@@ -178,8 +185,12 @@ pub(super) fn worker(ctx: &Ctx, layer: &layers::Layer, shared: &Arc<Mutex<Shared
             }
             Ok(Ran::Code(Some(0))) if !fork.due(&ctx.root, r) => {}
             _ => {
+                // a download can fail for a moment: the next Play tries again
+                if fork.ready {
+                    fork.untried(&ctx.root);
+                }
                 shared.lock().unwrap().status =
-                    format!("{name} did not build (see the log): playing with the {} that is here.", fork.name)
+                    format!("{name} did not come (see the log): playing with the {} that is here.", fork.name)
             }
         }
     }

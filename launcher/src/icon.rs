@@ -1,4 +1,4 @@
-//! PlayVice's own picture: a red glass bauble with a Play sign, hanging on a green square with snow at its foot. Drawn
+//! PlayVice's own picture: a cassette with a Play sign between its reels, on a warm red square. Drawn
 //! here, pixel by pixel (nothing of the game's art), with no library, so that the build script can put it into the
 //! Windows program as its icon and the window and a desktop shortcut can use the same one.
 
@@ -15,39 +15,41 @@ fn at(x: f32, y: f32) -> Option<Rgb> {
     if qx.max(0.0).hypot(qy.max(0.0)) > corner {
         return None;
     }
-    let (cx, cy, r) = (0.5, 0.56, 0.325);
-    let (dx, dy) = ((x - cx) / r, (y - cy) / r);
-    let d = dx.hypot(dy);
-    if d < 1.0 {
-        // the Play sign, then the glass: lit from the top left, with a spot of light on it
-        let (px, py) = (dx - 0.06, dy.abs());
-        if px > -0.33 && px < 0.42 && py < 0.44 * (0.42 - px) / 0.75 {
-            return Some([255.0, 250.0, 238.0]);
+    let inside = |x0: f32, y0: f32, x1: f32, y1: f32, r: f32| {
+        let (mx, my) = ((x0 + x1) * 0.5, (y0 + y1) * 0.5);
+        let (qx, qy) = ((x - mx).abs() - ((x1 - x0) * 0.5 - r), (y - my).abs() - ((y1 - y0) * 0.5 - r));
+        qx.max(0.0).hypot(qy.max(0.0)) <= r && qx.max(qy) <= r
+    };
+    let cream = [246.0, 236.0, 214.0];
+    let dark = [30.0, 26.0, 27.0];
+    // the cassette: its shell, a strip of paper along the top, the two reels and the Play sign between them
+    if inside(0.10, 0.23, 0.90, 0.77, 0.06) {
+        if inside(0.16, 0.285, 0.84, 0.37, 0.015) {
+            return Some(cream);
         }
-        let lit = (1.0 - (dx + 0.34).hypot(dy + 0.38) / 1.5).clamp(0.0, 1.0);
-        let glass = if lit < 0.5 {
-            lerp([96.0, 8.0, 22.0], [212.0, 38.0, 56.0], lit * 2.0)
-        } else {
-            lerp([212.0, 38.0, 56.0], [255.0, 122.0, 122.0], lit * 2.0 - 1.0)
-        };
-        let spot = (1.0 - (dx + 0.46).hypot(dy + 0.54) / 0.15).clamp(0.0, 1.0);
-        return Some(lerp(glass, [255.0, 240.0, 236.0], (spot * 2.0).min(0.85)));
+        for cx in [0.295, 0.705] {
+            let d = (x - cx).hypot(y - 0.53);
+            if d < 0.115 {
+                // six teeth in the hub
+                let a = (y - 0.53).atan2(x - cx) / std::f32::consts::TAU * 6.0;
+                let tooth = (a - a.round()).abs() < 0.17 && d > 0.032;
+                return Some(if d > 0.072 || tooth { cream } else { dark });
+            }
+        }
+        let (px, py) = (x - 0.50, (y - 0.53).abs());
+        if px > -0.062 && px < 0.082 && py < 0.088 * (0.082 - px) / 0.144 {
+            return Some([255.0, 181.0, 74.0]);
+        }
+        // the thick edge at its foot
+        let lean = (0.77 - y) * 0.35;
+        if y > 0.685 && x > 0.25 + lean && x < 0.75 - lean {
+            return Some([74.0, 66.0, 66.0]);
+        }
+        return Some(lerp([62.0, 55.0, 56.0], dark, (y - 0.23) / 0.30));
     }
-    // its gold cap, the ring in it, and the string
-    if (x - cx).abs() < 0.075 && y > cy - r - 0.055 && y < cy - r + 0.02 {
-        return Some(lerp([250.0, 214.0, 126.0], [176.0, 122.0, 46.0], (x - cx) / 0.15 + 0.5));
-    }
-    let ring = (x - cx).hypot(y - (cy - r - 0.085));
-    if (0.026..0.046).contains(&ring) || ((x - cx).abs() < 0.010 && y < cy - r - 0.12) {
-        return Some([247.0, 201.0, 100.0]);
-    }
-    // the snow at the foot, a light round the glass, and the night
-    let snow = 0.86 + 0.025 * (x * 7.0 + 0.8).sin();
-    if y > snow {
-        return Some(lerp([246.0, 250.0, 252.0], [176.0, 205.0, 222.0], (y - snow) / 0.16));
-    }
-    let night = lerp([28.0, 104.0, 78.0], [9.0, 46.0, 40.0], y);
-    Some(lerp(night, [255.0, 176.0, 110.0], (1.0 - (d - 1.0) / 0.55).clamp(0.0, 1.0).powi(2) * 0.42))
+    // its shadow, and the ground
+    let ground = lerp([238.0, 106.0, 58.0], [176.0, 54.0, 24.0], y);
+    Some(if inside(0.10, 0.26, 0.90, 0.81, 0.06) { lerp(ground, [60.0, 14.0, 6.0], 0.45) } else { ground })
 }
 
 /// The picture as RGBA bytes, `size` pixels each way: each pixel the middle of sixteen places in it.

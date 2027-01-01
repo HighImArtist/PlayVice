@@ -167,8 +167,8 @@ pub fn any(dir: &Path) -> bool {
 /// A folder that is there already is the player's own: it stays, and the build loads it as it always did.
 pub fn ready(os: Os, root: &Path, id: &str, folder: &str) -> Result<(), String> {
     let mods = dir(root);
-    // Vodka gets it in a variable (layers.rs)
-    if id.starts_with("cnf-vodka") || !any(&mods) {
+    // Vodka and Suspect get it in a variable (layers.rs)
+    if id.starts_with("cnf-vodka") || id.starts_with("cnf-suspect") || !any(&mods) {
         return Ok(());
     }
     let build = root.join("layers").join(folder);

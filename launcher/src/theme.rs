@@ -1,10 +1,10 @@
-//! The look: Christmas. The window is a winter night with snow over dark hills, its Play page a snowed-in village
-//! with a glass bauble that is the Play button, its menu ornaments on a string, and its panels have snow on them
-//! (winter.rs draws those pictures, fx.rs what moves). Here are the colours, the fonts and the widgets.
-//! What the window has is what Leila's launcher has (github.com/tshadofr/Leila, GPL-3.0-or-later: a rail of three
-//! pages, cards with a lit edge, quick settings, rows of picks); how it looks and moves is PlayVice's own.
-//! All drawn here (no pictures, nothing of the game's own art); the fonts are three open ones in assets/ (SIL Open
-//! Font License: Lilita One, Berkshire Swash, Barlow).
+//! The look: a tape deck. The window is its cabinet, the Play page its metal front with the chosen build as the
+//! cassette in it, the Library the shelf with the other tapes (deck.rs draws those pictures, fx.rs what moves). Here
+//! are the colours, the fonts and the widgets.
+//! What the window has is what Leila's launcher has (github.com/tshadofr/Leila, GPL-3.0-or-later: three pages, cards
+//! with a lit edge, quick settings, rows of picks); how it looks and moves is PlayVice's own.
+//! All drawn here (no pictures, nothing of the game's own art); the fonts are open ones in assets/ (SIL Open Font
+//! License: Michroma, Covered By Your Grace, Barlow and Barlow Condensed).
 
 use eframe::egui::text::{LayoutJob, TextFormat, TextWrapping};
 use eframe::egui::{
@@ -13,22 +13,24 @@ use eframe::egui::{
 };
 use std::sync::Arc;
 
-use crate::{fx, winter};
+use crate::fx;
 
 /// A set of colours the player picks (Settings, About, LOOK; colours= of data/play.cfg).
 pub struct Set {
     pub key: &'static str,
     pub name: &'static str,
-    /// What a figure is and what can be clicked; candle light; what is on and what starts something, from its light
-    /// to its deep end; the quiet second colour.
+    /// What a figure is and what can be clicked; lamp light; what is on and what starts something, from its light to
+    /// its deep end.
     pub accent: Color32,
     pub gold: Color32,
     pub berry: Color32,
     pub ember: Color32,
-    pub pine: Color32,
-    /// The night, from the window's top to its foot, and its moon.
+    /// The cabinet, from the window's top to its foot.
     pub sky: [Color32; 3],
-    pub moon: Color32,
+    /// The deck's metal front, from its top left to its bottom right, and what is printed on it.
+    pub plate_a: Color32,
+    pub plate_b: Color32,
+    pub print: Color32,
     /// The surfaces: a panel, a field sunk into it, a card from its top left to its bottom right.
     pub panel: Color32,
     pub well: Color32,
@@ -38,64 +40,68 @@ pub struct Set {
 
 pub static PALETTES: [Set; 4] = [
     Set {
-        key: "eve",
-        name: "CHRISTMAS EVE",
-        accent: Color32::from_rgb(0xbf, 0xe6, 0xe0),
-        gold: Color32::from_rgb(0xf7, 0xc9, 0x64),
-        berry: Color32::from_rgb(0xd4, 0x2a, 0x3c),
-        ember: Color32::from_rgb(0xa8, 0x1b, 0x2e),
-        pine: Color32::from_rgb(0x2f, 0x8a, 0x5f),
-        sky: [Color32::from_rgb(0x14, 0x3a, 0x40), Color32::from_rgb(0x0c, 0x24, 0x29), Color32::from_rgb(0x07, 0x15, 0x1a)],
-        moon: Color32::from_rgb(0xfb, 0xf0, 0xcf),
-        panel: Color32::from_rgb(0x12, 0x2b, 0x30),
-        well: Color32::from_rgb(0x07, 0x17, 0x1b),
-        card_a: Color32::from_rgb(0x17, 0x36, 0x3b),
-        card_b: Color32::from_rgb(0x0b, 0x1f, 0x24),
+        key: "silver",
+        name: "SILVER FACE",
+        accent: Color32::from_rgb(0xf2, 0xd9, 0xa6),
+        gold: Color32::from_rgb(0xff, 0xb5, 0x4a),
+        berry: Color32::from_rgb(0xe2, 0x55, 0x2b),
+        ember: Color32::from_rgb(0xb8, 0x3c, 0x18),
+        sky: [Color32::from_rgb(0x2b, 0x28, 0x26), Color32::from_rgb(0x1f, 0x1d, 0x1b), Color32::from_rgb(0x15, 0x13, 0x12)],
+        plate_a: Color32::from_rgb(0xe4, 0xdc, 0xcc),
+        plate_b: Color32::from_rgb(0xb9, 0xb0, 0xa0),
+        print: Color32::from_rgb(0x2a, 0x24, 0x21),
+        panel: Color32::from_rgb(0x2d, 0x2a, 0x28),
+        well: Color32::from_rgb(0x16, 0x14, 0x13),
+        card_a: Color32::from_rgb(0x34, 0x30, 0x2d),
+        card_b: Color32::from_rgb(0x24, 0x21, 0x20),
     },
     Set {
-        key: "gingerbread",
-        name: "GINGERBREAD",
-        accent: Color32::from_rgb(0xff, 0xd9, 0xa8),
-        gold: Color32::from_rgb(0xff, 0xc4, 0x5c),
-        berry: Color32::from_rgb(0xc8, 0x36, 0x2b),
-        ember: Color32::from_rgb(0x9c, 0x24, 0x1e),
-        pine: Color32::from_rgb(0x7f, 0x9f, 0x55),
-        sky: [Color32::from_rgb(0x48, 0x29, 0x1f), Color32::from_rgb(0x2c, 0x18, 0x12), Color32::from_rgb(0x19, 0x0c, 0x08)],
-        moon: Color32::from_rgb(0xff, 0xe6, 0xb8),
-        panel: Color32::from_rgb(0x35, 0x20, 0x1a),
-        well: Color32::from_rgb(0x1a, 0x0d, 0x09),
-        card_a: Color32::from_rgb(0x43, 0x2a, 0x21),
-        card_b: Color32::from_rgb(0x24, 0x14, 0x10),
+        key: "black",
+        name: "BLACK FACE",
+        accent: Color32::from_rgb(0x9f, 0xd8, 0xd0),
+        gold: Color32::from_rgb(0xff, 0xbf, 0x5f),
+        berry: Color32::from_rgb(0x1f, 0x8f, 0x86),
+        ember: Color32::from_rgb(0x15, 0x6b, 0x65),
+        sky: [Color32::from_rgb(0x20, 0x26, 0x2a), Color32::from_rgb(0x16, 0x1a, 0x1d), Color32::from_rgb(0x0d, 0x10, 0x12)],
+        plate_a: Color32::from_rgb(0x3b, 0x40, 0x44),
+        plate_b: Color32::from_rgb(0x23, 0x27, 0x2a),
+        print: Color32::from_rgb(0xec, 0xe6, 0xd8),
+        panel: Color32::from_rgb(0x22, 0x28, 0x2c),
+        well: Color32::from_rgb(0x0e, 0x11, 0x13),
+        card_a: Color32::from_rgb(0x2a, 0x31, 0x35),
+        card_b: Color32::from_rgb(0x19, 0x1e, 0x21),
     },
     Set {
-        key: "snowfall",
-        name: "SNOWFALL",
-        accent: Color32::from_rgb(0xcf, 0xe8, 0xff),
-        gold: Color32::from_rgb(0xf3, 0xe3, 0xb0),
-        berry: Color32::from_rgb(0x32, 0x77, 0xcc),
-        ember: Color32::from_rgb(0x24, 0x59, 0xa0),
-        pine: Color32::from_rgb(0x7f, 0xb6, 0xc9),
-        sky: [Color32::from_rgb(0x21, 0x46, 0x75), Color32::from_rgb(0x15, 0x2e, 0x57), Color32::from_rgb(0x0b, 0x1a, 0x37)],
-        moon: Color32::from_rgb(0xf4, 0xf8, 0xff),
-        panel: Color32::from_rgb(0x16, 0x30, 0x5a),
-        well: Color32::from_rgb(0x0a, 0x1a, 0x36),
-        card_a: Color32::from_rgb(0x1d, 0x3c, 0x6c),
-        card_b: Color32::from_rgb(0x10, 0x26, 0x4a),
+        key: "walnut",
+        name: "WALNUT",
+        accent: Color32::from_rgb(0xff, 0xd5, 0x9a),
+        gold: Color32::from_rgb(0xff, 0xc8, 0x60),
+        berry: Color32::from_rgb(0x2f, 0x7d, 0x5b),
+        ember: Color32::from_rgb(0x20, 0x5c, 0x43),
+        sky: [Color32::from_rgb(0x4a, 0x2f, 0x1f), Color32::from_rgb(0x33, 0x20, 0x0f), Color32::from_rgb(0x21, 0x14, 0x08)],
+        plate_a: Color32::from_rgb(0xd8, 0xab, 0x74),
+        plate_b: Color32::from_rgb(0xa8, 0x77, 0x47),
+        print: Color32::from_rgb(0x2b, 0x17, 0x0a),
+        panel: Color32::from_rgb(0x3c, 0x27, 0x18),
+        well: Color32::from_rgb(0x1e, 0x12, 0x08),
+        card_a: Color32::from_rgb(0x4a, 0x31, 0x20),
+        card_b: Color32::from_rgb(0x2f, 0x1e, 0x12),
     },
     Set {
-        key: "candy",
-        name: "CANDY CANE",
-        accent: Color32::from_rgb(0xff, 0xe3, 0xe3),
-        gold: Color32::from_rgb(0xff, 0xd2, 0x7a),
-        berry: Color32::from_rgb(0x1f, 0x8a, 0x5b),
-        ember: Color32::from_rgb(0x14, 0x66, 0x43),
-        pine: Color32::from_rgb(0xe8, 0x50, 0x5f),
-        sky: [Color32::from_rgb(0x7a, 0x1a, 0x2b), Color32::from_rgb(0x52, 0x0f, 0x1d), Color32::from_rgb(0x30, 0x08, 0x12)],
-        moon: Color32::from_rgb(0xff, 0xf0, 0xdc),
-        panel: Color32::from_rgb(0x5a, 0x12, 0x20),
-        well: Color32::from_rgb(0x2c, 0x07, 0x10),
-        card_a: Color32::from_rgb(0x6c, 0x1a, 0x2a),
-        card_b: Color32::from_rgb(0x3f, 0x0b, 0x17),
+        key: "harbour",
+        name: "HARBOUR",
+        accent: Color32::from_rgb(0xbf, 0xe3, 0xf2),
+        gold: Color32::from_rgb(0xff, 0xd1, 0x66),
+        berry: Color32::from_rgb(0xd8, 0x47, 0x2f),
+        ember: Color32::from_rgb(0xa9, 0x32, 0x20),
+        sky: [Color32::from_rgb(0x1d, 0x41, 0x52), Color32::from_rgb(0x13, 0x30, 0x3e), Color32::from_rgb(0x0b, 0x1f, 0x29)],
+        plate_a: Color32::from_rgb(0xec, 0xe5, 0xd5),
+        plate_b: Color32::from_rgb(0xc5, 0xbd, 0xa9),
+        print: Color32::from_rgb(0x17, 0x30, 0x3b),
+        panel: Color32::from_rgb(0x18, 0x38, 0x46),
+        well: Color32::from_rgb(0x0a, 0x1c, 0x25),
+        card_a: Color32::from_rgb(0x1f, 0x45, 0x55),
+        card_b: Color32::from_rgb(0x12, 0x2d, 0x39),
     },
 ];
 static PALETTE: std::sync::atomic::AtomicUsize = std::sync::atomic::AtomicUsize::new(0);
@@ -123,9 +129,6 @@ pub fn berry() -> Color32 {
 pub fn ember() -> Color32 {
     set().ember
 }
-pub fn pine() -> Color32 {
-    set().pine
-}
 
 pub const INK: Color32 = Color32::from_rgb(0xfb, 0xf3, 0xe4);
 pub const MUTED: Color32 = Color32::from_rgb(0xcf, 0xd3, 0xcb);
@@ -144,8 +147,8 @@ pub const AMD: Color32 = Color32::from_rgb(0xff, 0x7a, 0x6e);
 /// A hairline between surfaces.
 pub const LINE: Color32 = Color32::from_rgba_premultiplied(30, 29, 27, 30);
 
-/// The surfaces, from the window's ground up. The ground itself is drawn (winter::backdrop), so the rail's side and
-/// the bar at the bottom let a little of it through.
+/// The surfaces, from the window's ground up. The ground itself is drawn (deck::backdrop), so the bars at the top and
+/// the bottom let a little of it through.
 pub fn base() -> Color32 {
     set().sky[1]
 }
@@ -185,7 +188,7 @@ pub fn mix(a: Color32, b: Color32, t: f32) -> Color32 {
     Color32::from_rgba_premultiplied(f(a.r(), b.r()), f(a.g(), b.g()), f(a.b(), b.b()), f(a.a(), b.a()))
 }
 
-/// A fixed pseudo-random number in [0, 1) for each i: the same village and snow every time.
+/// A fixed pseudo-random number in [0, 1) for each i: the same brushed metal every time.
 pub fn hash(i: u32) -> f32 {
     let mut x = i.wrapping_mul(0x9E37_79B9) ^ 0x85EB_CA6B;
     x ^= x >> 15;
@@ -196,13 +199,21 @@ pub fn hash(i: u32) -> f32 {
     (x & 0x00FF_FFFF) as f32 / 16_777_216.0
 }
 
-/// Buttons, labels and figures. Lilita One is wide, so it is set a little smaller than asked.
+/// Buttons, labels and figures.
 pub fn display(size: f32) -> FontId {
-    FontId::new(size * 0.86, FontFamily::Name("display".into()))
+    FontId::new(size, FontFamily::Name("display".into()))
 }
 /// The large titles.
 pub fn script(size: f32) -> FontId {
-    FontId::new(size, FontFamily::Name("script".into()))
+    FontId::new(size, FontFamily::Name("display".into()))
+}
+/// PlayVice's name.
+pub fn brand(size: f32) -> FontId {
+    FontId::new(size, FontFamily::Name("brand".into()))
+}
+/// What is written on a cassette by hand.
+pub fn hand(size: f32) -> FontId {
+    FontId::new(size, FontFamily::Name("hand".into()))
 }
 pub fn body(size: f32) -> FontId {
     FontId::new(size, FontFamily::Proportional)
@@ -215,8 +226,9 @@ pub fn strong(size: f32) -> FontId {
 pub fn setup(ctx: &egui::Context) {
     let mut fonts = egui::FontDefinitions::default();
     for (name, bytes) in [
-        ("lilita", &include_bytes!("../assets/LilitaOne-Regular.ttf")[..]),
-        ("berkshire", &include_bytes!("../assets/BerkshireSwash-Regular.ttf")[..]),
+        ("michroma", &include_bytes!("../assets/Michroma-Regular.ttf")[..]),
+        ("grace", &include_bytes!("../assets/CoveredByYourGrace.ttf")[..]),
+        ("barlow-condensed", &include_bytes!("../assets/BarlowCondensed-SemiBold.ttf")[..]),
         ("barlow", &include_bytes!("../assets/Barlow-Medium.ttf")[..]),
         ("barlow-semibold", &include_bytes!("../assets/Barlow-SemiBold.ttf")[..]),
     ] {
@@ -226,8 +238,9 @@ pub fn setup(ctx: &egui::Context) {
     let fallback = fonts.families.get(&FontFamily::Proportional).cloned().unwrap_or_default();
     let with = |first: &str| std::iter::once(first.to_string()).chain(fallback.iter().cloned()).collect::<Vec<_>>();
     fonts.families.insert(FontFamily::Proportional, with("barlow"));
-    fonts.families.insert(FontFamily::Name("display".into()), with("lilita"));
-    fonts.families.insert(FontFamily::Name("script".into()), with("berkshire"));
+    fonts.families.insert(FontFamily::Name("display".into()), with("barlow-condensed"));
+    fonts.families.insert(FontFamily::Name("brand".into()), with("michroma"));
+    fonts.families.insert(FontFamily::Name("hand".into()), with("grace"));
     fonts.families.insert(FontFamily::Name("strong".into()), with("barlow-semibold"));
     ctx.set_fonts(fonts);
     ctx.set_theme(egui::Theme::Dark);
@@ -342,18 +355,6 @@ pub fn spaced(p: &Painter, text: &str, size: f32, color: Color32) -> Arc<egui::G
     p.layout_job(LayoutJob::single_section(text.to_string(), format))
 }
 
-/// The Play page's large line: as large as fits `max_width`, from `size` down to 26, then cut.
-pub fn title(p: &Painter, left_bottom: Pos2, text: &str, size: f32, max_width: f32) -> Rect {
-    let wide = p.layout_no_wrap(text.to_string(), script(size), INK).size().x;
-    let size = if wide > max_width { (size * max_width / wide).floor().max(26.0) } else { size };
-    let g = elided(p, text, script(size), INK, max_width);
-    let pos = left_bottom - vec2(0.0, g.size().y);
-    p.galley(pos + vec2(0.0, 2.0), elided(p, text, script(size), rgba(0, 0, 0, 130), max_width), Color32::BLACK);
-    let r = Rect::from_min_size(pos, g.size());
-    p.galley(pos, g, INK);
-    r
-}
-
 /// Chips from left to right, starting at `left_top`: as many as fit.
 pub fn chips(p: &Painter, left_top: Pos2, items: &[(String, Color32)]) {
     let mut x = left_top.x;
@@ -406,12 +407,15 @@ pub fn caption(ui: &mut egui::Ui, text: &str) {
     ui.label(egui::RichText::new(text).font(display(16.0)).color(MUTED));
 }
 
-/// Pills from right to left, ending at `right_top`.
-pub fn pills(p: &Painter, right_top: Pos2, items: &[(String, Color32)]) {
+/// Pills from right to left, ending at `right_top`: as many as fit before `least`.
+pub fn pills(p: &Painter, right_top: Pos2, least: f32, items: &[(String, Color32)]) {
     let mut x = right_top.x;
     for (t, c) in items.iter().rev() {
-        let g = p.layout_no_wrap(t.clone(), display(16.0), *c);
+        let g = p.layout_no_wrap(t.clone(), display(14.5), *c);
         let w = g.size().x + 24.0;
+        if x - w < least {
+            continue;
+        }
         let r = Rect::from_min_size(pos2(x - w, right_top.y), vec2(w, 28.0));
         p.rect_filled(r, CornerRadius::same(14), with_alpha(well(), 215));
         p.rect_stroke(r, CornerRadius::same(14), Stroke::new(1.0, c.gamma_multiply(0.75)), StrokeKind::Inside);
@@ -420,113 +424,57 @@ pub fn pills(p: &Painter, right_top: Pos2, items: &[(String, Color32)]) {
     }
 }
 
-pub enum Icon {
-    Play,
-    Stop,
-}
-
-/// The big button: a pill with the stripes of a candy cane, faint, and snow on it. It grows under the pointer, gives
-/// under a press, a band of light crosses it, and a click leaves a ring on it.
-pub fn big_button(
+/// A key of the deck: a block that stands out of the metal, and goes in when it is pressed. `down`: it is in and stays
+/// in (what runs, what is chosen), with its lamp on.
+#[allow(clippy::too_many_arguments)]
+pub fn key(
     ui: &mut egui::Ui,
-    size: Vec2,
-    label: &str,
-    icon: Icon,
+    rect: Rect,
+    salt: &str,
+    text: &str,
+    icon: Option<Sign>,
+    face: Color32,
+    down: bool,
     enabled: bool,
-    left: Color32,
-    right: Color32,
 ) -> egui::Response {
-    let (rect, resp) = ui.allocate_exact_size(size, if enabled { Sense::click() } else { Sense::hover() });
+    let resp = ui.interact(rect, ui.scope_id().with(("key", salt)), if enabled { Sense::click() } else { Sense::hover() });
+    let hover = ui.ctx().animate_bool_with_time(resp.id.with("hover"), enabled && resp.hovered(), 0.12);
+    let held = down || (enabled && resp.is_pointer_button_down_on());
+    let press = ui.ctx().animate_bool_with_time(resp.id.with("press"), held, 0.07);
     let p = ui.painter();
-    let f = fx::get(ui.ctx());
-    let hover = ui.ctx().animate_bool_with_time(resp.id.with("hover"), enabled && resp.hovered(), 0.14);
-    let press = ui.ctx().animate_bool_with_time(resp.id.with("press"), enabled && resp.is_pointer_button_down_on(), 0.07);
-    let (a, b) =
-        if enabled { (left, right) } else { (mix(set().panel, Color32::WHITE, 0.10), mix(set().panel, Color32::WHITE, 0.14)) };
-    let r = fx::scaled(rect, 1.0 + 0.03 * hover - 0.05 * press);
+    // the slot it stands in, then the block: its foot shows as long as it is out
+    p.rect_filled(rect.expand(3.0), CornerRadius::same(9), rgba(0, 0, 0, 150));
+    let out = 6.0 * (1.0 - press);
+    let face = if enabled || down { face } else { mix(face, set().plate_b, 0.55) };
+    let foot = mix(face, Color32::BLACK, 0.45);
+    p.rect_filled(Rect::from_min_max(rect.min + vec2(0.0, 4.0), rect.max), CornerRadius::same(7), foot);
+    let top = Rect::from_min_max(rect.min + vec2(0.0, 6.0 - out), rect.max - vec2(0.0, out));
+    fx::fill(p, top, 7.0, mix(face, Color32::WHITE, 0.14 + 0.10 * hover), mix(face, Color32::BLACK, 0.10 + 0.10 * press));
+    p.hline(top.x_range().shrink(6.0), top.top() + 1.0, Stroke::new(1.0, rgba(255, 255, 255, 90)));
+    let light = (face.r() as u32 * 3 + face.g() as u32 * 6 + face.b() as u32) / 10 > 140;
+    let ink = if light { Color32::from_rgb(0x24, 0x1f, 0x1c) } else { ON_ACCENT };
+    let ink = if enabled || down { ink } else { with_alpha(ink, 120) };
+    let big = (top.height() * 0.46).clamp(15.0, 27.0);
+    let g = p.layout_no_wrap(text.to_string(), display(big), ink);
+    let iw = if icon.is_some() { big * 0.72 } else { 0.0 };
+    let air = if icon.is_some() && !text.is_empty() { 11.0 } else { 0.0 };
+    let x0 = top.center().x - (iw + air + g.size().x) * 0.5;
+    if let Some(s) = icon {
+        sign(p, s, pos2(x0 + iw * 0.5, top.center().y), iw, ink);
+    }
+    p.galley(pos2(x0 + iw + air, top.center().y - g.size().y * 0.5), g, ink);
+    if down {
+        let lamp = pos2(top.right() - 10.0, top.top() + 10.0);
+        fx::light(p, lamp, 13.0, with_alpha(gold(), 150));
+        p.circle_filled(lamp, 3.0, mix(gold(), Color32::WHITE, 0.4));
+    }
     if enabled {
-        let breath = if f.moving { fx::pulse(f.t, 3.2) } else { 0.5 };
-        for (e, al) in [(12.0f32, 10.0f32), (7.0, 20.0), (3.5, 40.0)] {
-            let e = e * (0.55 + 0.2 * breath + 0.4 * hover);
-            p.rect_stroke(
-                r.expand(e),
-                CornerRadius::same((r.height() * 0.5 + e) as u8),
-                Stroke::new(3.0, with_alpha(a, (al * (0.7 + 0.6 * hover)) as u8)),
-                StrokeKind::Outside,
-            );
-        }
-    }
-    gradient_rrect(p, r, r.height() * 0.5, a, b);
-    if enabled {
-        let slide = if f.moving { (f.t * 5.0 * hover as f64).rem_euclid(26.0) as f32 } else { 0.0 };
-        candy(p, r, rgba(255, 255, 255, (20.0 + 16.0 * hover) as u8), slide);
-    }
-    if enabled && hover > 0.0 && f.moving {
-        fx::sweep(p, r.shrink2(vec2(r.height() * 0.3, 0.0)), (f.t * 0.8).fract() as f32, 58);
-        ui.ctx().request_repaint();
-    }
-    let fg = if enabled { ON_ACCENT } else { rgba(255, 255, 255, 120) };
-    let g = p.layout_no_wrap(label.to_string(), display((rect.height() * 0.5).clamp(22.0, 36.0)), fg);
-    let iw = (rect.height() * 0.31).clamp(14.0, 22.0);
-    let x0 = r.center().x - (iw + 12.0 + g.size().x) * 0.5;
-    let c = pos2(x0 + iw * 0.5, r.center().y);
-    match icon {
-        Icon::Play => {
-            let s = iw * 0.5;
-            p.add(Shape::convex_polygon(
-                vec![c + vec2(-s * 0.75, -s), c + vec2(s, 0.0), c + vec2(-s * 0.75, s)],
-                fg,
-                Stroke::NONE,
-            ));
-        }
-        Icon::Stop => {
-            p.rect_filled(Rect::from_center_size(c, vec2(iw * 0.8, iw * 0.8)), CornerRadius::same(3), fg);
-        }
-    }
-    p.galley(pos2(x0 + iw + 12.0, r.center().y - g.size().y * 0.5), g, fg);
-    winter::snow_cap(p, r.shrink2(vec2(r.height() * 0.22, 0.0)).translate(vec2(0.0, 1.0)), 8.0, 3);
-    if enabled {
-        fx::ripple(ui, &resp, r, r.height() * 0.5, Color32::WHITE);
+        fx::ripple(ui, &resp, top, 7.0, Color32::WHITE);
     }
     resp.on_hover_cursor(if enabled { egui::CursorIcon::PointingHand } else { egui::CursorIcon::Default })
 }
 
-/// Slanted stripes over a pill, cut to its shape.
-fn candy(p: &Painter, r: Rect, col: Color32, slide: f32) {
-    let shape: Vec<Pos2> = fx::outline(r, r.height() * 0.5).into_iter().map(|(q, _)| q).collect();
-    let mut x = r.left() - r.height() - 26.0 + slide;
-    while x < r.right() {
-        let mut cut = vec![
-            pos2(x, r.bottom()),
-            pos2(x + r.height() * 0.7, r.top()),
-            pos2(x + r.height() * 0.7 + 13.0, r.top()),
-            pos2(x + 13.0, r.bottom()),
-        ];
-        // cut by each edge of the pill in turn (its points run clockwise)
-        for i in 0..shape.len() {
-            let (a, b) = (shape[i], shape[(i + 1) % shape.len()]);
-            let inside = |q: Pos2| (b.x - a.x) * (q.y - a.y) - (b.y - a.y) * (q.x - a.x);
-            let mut kept = Vec::with_capacity(cut.len() + 1);
-            for k in 0..cut.len() {
-                let (q, n) = (cut[k], cut[(k + 1) % cut.len()]);
-                let (dq, dn) = (inside(q), inside(n));
-                if dq >= 0.0 {
-                    kept.push(q);
-                }
-                if (dq >= 0.0) != (dn >= 0.0) {
-                    kept.push(q + (n - q) * (dq / (dq - dn)));
-                }
-            }
-            cut = kept;
-        }
-        if cut.len() > 2 {
-            p.add(Shape::convex_polygon(cut, col, Stroke::NONE));
-        }
-        x += 26.0;
-    }
-}
-
-/// The window's icon: the red bauble with a Play sign on a green square (icon.rs).
+/// The window's icon: a cassette with a Play sign (icon.rs).
 pub fn icon(size: u32) -> egui::IconData {
     egui::IconData { rgba: crate::icon::pixels(size), width: size, height: size }
 }
@@ -551,7 +499,7 @@ pub fn hgrad(p: &Painter, r: Rect, left: Color32, right: Color32) {
 }
 
 /// A card with a lit edge over a deep ground: the edge is brightest where the pointer is near, `lit` (0 to 1)
-/// brightens all of it (the chosen card, a card under the pointer), and with `beam` fairy lights hang round it.
+/// brightens all of it (a card under the pointer), and with `beam` it is lit all round (the chosen card).
 pub fn glow_card(ui: &egui::Ui, r: Rect, rad: f32, lit: f32, beam: bool) {
     let p = ui.painter();
     let f = fx::get(ui.ctx());
@@ -580,6 +528,7 @@ pub enum Sign {
     Chip,
     Memory,
     Disk,
+    Stop,
 }
 
 /// A sign of `size` points about `c`.
@@ -599,6 +548,9 @@ pub fn sign(p: &Painter, s: Sign, c: Pos2, size: f32, col: Color32) {
         );
     };
     match s {
+        Sign::Stop => {
+            p.rect_filled(Rect::from_center_size(c, Vec2::splat(size * 0.86)), CornerRadius::same(2), col);
+        }
         Sign::Play => {
             p.add(Shape::convex_polygon(vec![at(-0.55, -0.85), at(0.85, 0.0), at(-0.55, 0.85)], col, Stroke::NONE));
         }
@@ -686,7 +638,7 @@ pub fn sign(p: &Painter, s: Sign, c: Pos2, size: f32, col: Color32) {
     }
 }
 
-/// The pages of the rail.
+/// The three pages.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum Nav {
     Play,
@@ -694,39 +646,29 @@ pub enum Nav {
     Settings,
 }
 
-/// The rail's three pages: glass balls on one string, the chosen one lit. A ball swings under the pointer. Gives the
+/// The three pages as words in the bar at the top, a lamp under the one that is open: it slides to another. Gives the
 /// page that was clicked.
-pub fn rail_nav(ui: &mut egui::Ui, chosen: Nav) -> Option<Nav> {
+pub fn tabs(ui: &mut egui::Ui, rect: Rect, chosen: Nav) -> Option<Nav> {
     let items =
         [(Nav::Play, Sign::Play, "PLAY"), (Nav::Library, Sign::Grid, "LIBRARY"), (Nav::Settings, Sign::Sliders, "SETTINGS")];
-    let each = vec2(72.0, 92.0);
-    let (rect, _) = ui.allocate_exact_size(vec2(each.x, each.y * 3.0), Sense::hover());
+    let each = rect.width() / items.len() as f32;
     let p = ui.painter().clone();
-    let f = fx::get(ui.ctx());
+    let at = items.iter().position(|(n, _, _)| *n == chosen).unwrap_or(0) as f32;
+    let x = ui.ctx().animate_value_with_time(ui.scope_id().with("tab-lamp"), at, 0.18);
+    let lamp = Rect::from_min_size(pos2(rect.left() + each * x + 16.0, rect.bottom() - 3.0), vec2(each - 32.0, 3.0));
+    fx::light(&p.with_clip_rect(rect), lamp.center(), each * 0.5, with_alpha(berry(), 70));
+    p.rect_filled(lamp, CornerRadius::same(2), berry());
     let mut clicked = None;
     for (i, (nav, s, label)) in items.iter().enumerate() {
-        let r = Rect::from_min_size(pos2(rect.left(), rect.top() + each.y * i as f32), each);
-        let resp = ui.interact(r, ui.scope_id().with(("rail", i)), Sense::click());
-        let hover = ui.ctx().animate_bool_with_time(resp.id.with("hover"), resp.hovered(), 0.16);
+        let r = Rect::from_min_size(pos2(rect.left() + each * i as f32, rect.top()), vec2(each, rect.height()));
+        let resp = ui.interact(r, ui.scope_id().with(("tab", i)), Sense::click());
+        let hover = ui.ctx().animate_bool_with_time(resp.id.with("hover"), resp.hovered(), 0.14);
         let on = *nav == chosen;
-        let lit = ui.ctx().animate_bool_with_time(resp.id.with("lit"), on, 0.2);
-        let swing = if f.moving {
-            0.16 * hover * (f.t * 5.0).sin() as f32 + 0.02 * (f.t * 0.8 + i as f64 * 1.3).sin() as f32
-        } else {
-            0.0
-        };
-        let hook = pos2(r.center().x, r.top() - 3.0);
-        let c = hook + vec2(swing.sin(), swing.cos()) * 43.0;
-        let rad = 23.0 + 1.5 * hover;
-        p.line_segment([hook, c - vec2(0.0, rad * 1.2)], Stroke::new(1.6, with_alpha(gold(), 190)));
-        fx::light(&p, c, 50.0, with_alpha(berry(), (110.0 * lit) as u8));
-        let glass = mix(mix(set().panel, Color32::WHITE, 0.13 + 0.08 * hover), berry(), lit);
-        winter::ball(&p, c, rad, glass);
-        winter::cap(&p, c, rad);
-        let col = mix(mix(MUTED, Color32::WHITE, hover), Color32::WHITE, lit);
-        sign(&p, *s, c, 16.0, col);
-        let g = p.layout_no_wrap(label.to_string(), display(13.0), col);
-        p.galley(pos2(r.center().x - g.size().x * 0.5, r.bottom() - 23.0), g, col);
+        let col = if on { Color32::WHITE } else { mix(MUTED, Color32::WHITE, hover) };
+        let g = p.layout_no_wrap(label.to_string(), display(18.0), col);
+        let x0 = r.center().x - (g.size().x + 22.0) * 0.5;
+        sign(&p, *s, pos2(x0 + 6.0, r.center().y), 13.0, if on { mix(berry(), Color32::WHITE, 0.35) } else { col });
+        p.galley(pos2(x0 + 22.0, r.center().y - g.size().y * 0.5), g, col);
         if resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked() && !on {
             clicked = Some(*nav);
         }
@@ -840,7 +782,7 @@ pub fn btn(ui: &mut egui::Ui, text: &str, size: Vec2, kind: Kind, enabled: bool)
     resp.on_hover_cursor(if enabled { egui::CursorIcon::PointingHand } else { egui::CursorIcon::Default })
 }
 
-/// A switch with a snowball for a knob; true when it was clicked.
+/// A switch; true when it was clicked.
 pub fn toggle(ui: &mut egui::Ui, on: bool, enabled: bool) -> bool {
     let (rect, resp) = ui.allocate_exact_size(vec2(50.0, 28.0), if enabled { Sense::click() } else { Sense::hover() });
     let k = ui.ctx().animate_bool_with_time(resp.id.with("on"), on, 0.16);
@@ -864,11 +806,11 @@ pub fn toggle(ui: &mut egui::Ui, on: bool, enabled: bool) -> bool {
         StrokeKind::Inside,
     );
     let c = pos2(rect.left() + 14.0 + (rect.width() - 28.0) * k, rect.center().y);
-    let ball = if enabled { Color32::from_rgb(0xf6, 0xfa, 0xfc) } else { FAINT };
-    p.circle_filled(c + vec2(0.0, 1.0), 10.0 + hover, mix(ball, Color32::from_rgb(0x7d, 0x9d, 0xb4), 0.6));
-    p.circle_filled(c - vec2(0.6, 0.6), 9.2 + hover, ball);
-    for q in [vec2(3.0, 2.0), vec2(-2.5, 4.0), vec2(1.0, -4.0)] {
-        p.circle_filled(c + q, 1.1, rgba(125, 157, 180, 90));
+    let ball = if enabled { Color32::from_rgb(0xf2, 0xec, 0xdf) } else { FAINT };
+    p.circle_filled(c + vec2(0.0, 1.0), 10.0 + hover, rgba(0, 0, 0, 90));
+    p.circle_filled(c, 9.6 + hover, ball);
+    for k in [-3.0, 0.0, 3.0] {
+        p.vline(c.x + k, c.y - 3.5..=c.y + 3.5, Stroke::new(1.0, rgba(0, 0, 0, 60)));
     }
     enabled && resp.on_hover_cursor(egui::CursorIcon::PointingHand).clicked()
 }
@@ -957,7 +899,7 @@ pub fn setting_row<R>(ui: &mut egui::Ui, title: &str, about: &str, control: impl
     out
 }
 
-/// One of the tiles under the Play page's picture: a sign, a value, what it is, and a quieter line; a click goes
+/// One of the tiles under the deck: a sign, a value, what it is, and a quieter line; a click goes
 /// to where it is set. It lifts under the pointer.
 pub fn stat(
     ui: &mut egui::Ui,
@@ -992,7 +934,7 @@ pub fn stat(
     resp.on_hover_cursor(egui::CursorIcon::PointingHand)
 }
 
-/// What the Play page's bauble stands for now.
+/// What the deck's PLAY key stands for now.
 #[derive(Clone, Copy, PartialEq, Eq, Debug)]
 pub enum CardMode {
     /// A click starts the game.
@@ -1003,33 +945,7 @@ pub enum CardMode {
     Blocked,
 }
 
-/// What stands on the bauble: a Play sign, which grows under the pointer, and while something runs a ring of fairy
-/// lights that go on one after the other.
-pub fn bauble_sign(p: &Painter, b: winter::Bauble, mode: CardMode, hover: f32, f: fx::Frame) {
-    let (c, r) = (b.centre, b.radius);
-    match mode {
-        CardMode::Play | CardMode::Blocked => {
-            let (size, seen) = if mode == CardMode::Play { (r * (0.46 + 0.10 * hover), 255) } else { (r * 0.46, 120) };
-            let at = c + vec2(r * 0.04, r * 0.03);
-            sign(p, Sign::Play, at + vec2(0.0, 2.0), size, rgba(40, 0, 6, seen / 3));
-            sign(p, Sign::Play, at, size, with_alpha(ON_ACCENT, seen));
-        }
-        CardMode::Busy => {
-            let n = 14;
-            let head = (f.t * 9.0).rem_euclid(n as f64) as f32;
-            for i in 0..n {
-                let a = i as f32 / n as f32 * std::f32::consts::TAU - std::f32::consts::FRAC_PI_2;
-                let behind = (head - i as f32).rem_euclid(n as f32) / n as f32;
-                let k = (1.0 - behind).powi(2);
-                let (at, col) = (c + vec2(a.cos(), a.sin()) * r * 0.60, winter::BULBS[i % 5]);
-                fx::light(p, at, r * 0.26, with_alpha(col, (30.0 + 170.0 * k) as u8));
-                p.circle_filled(at, r * 0.055, mix(mix(col, Color32::BLACK, 0.45), mix(col, Color32::WHITE, 0.5), k));
-            }
-        }
-    }
-}
-
-/// A small tag with a light in front that beats (the state of the Play page's picture).
+/// A small tag with a light in front that beats (the state of the deck).
 pub fn tag(p: &Painter, left_top: Pos2, text: &str, col: Color32, f: fx::Frame) -> Rect {
     let g = p.layout_no_wrap(text.to_string(), display(12.5), Color32::WHITE);
     let r = Rect::from_min_size(left_top, vec2(g.size().x + 30.0, 22.0));
@@ -1040,22 +956,6 @@ pub fn tag(p: &Painter, left_top: Pos2, text: &str, col: Color32, f: fx::Frame) 
     p.circle_filled(c, 3.0, col);
     p.galley(pos2(r.left() + 21.0, r.center().y - g.size().y * 0.5 + 1.0), g, Color32::WHITE);
     r
-}
-
-/// One of the settings that are on, in the line under the picture. Gives where it ends.
-pub fn chip(p: &Painter, left_centre: Pos2, text: &str) -> f32 {
-    let g = p.layout_no_wrap(text.to_string(), strong(12.5), INK);
-    let r = Rect::from_min_size(left_centre - vec2(0.0, 13.0), vec2(g.size().x + 22.0, 26.0));
-    p.rect_filled(r, CornerRadius::same(13), rgba(255, 255, 255, 18));
-    p.galley(r.center() - g.size() * 0.5, g, INK);
-    r.right()
-}
-
-/// The quick settings' frame: a pane over the picture.
-pub fn quick_frame(ui: &egui::Ui, r: Rect, lit: f32) {
-    let p = ui.painter();
-    p.rect_filled(r, CornerRadius::same(14), sheet());
-    fx::lit_edge(p, r, 14.0, fx::get(ui.ctx()), 0.45 + 0.4 * lit, false);
 }
 
 /// Good, a thing to know, or in the way.

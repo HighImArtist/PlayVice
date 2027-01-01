@@ -8,6 +8,7 @@
 mod cli;
 mod cnf;
 mod copies;
+mod deck;
 mod embed;
 mod fit;
 mod follow;
@@ -44,7 +45,6 @@ mod tools;
 mod touchpad;
 mod unzip;
 mod update;
-mod winter;
 
 use cli::recommend_run;
 #[cfg(test)]
@@ -342,9 +342,8 @@ struct App {
     work: Option<PathBuf>,
     /// larp's releases after the ones PlayVice has cards for (larp.rs), each shown as cards of its own.
     releases: Vec<larp::Release>,
-    /// Leila's newest release after the one PlayVice builds by itself (leila.rs): Leila's cards are kept at it.
-    leila: Option<larp::Release>,
-    vodka: Option<larp::Release>,
+    /// The newest release of each fork whose card is kept at it (leila.rs).
+    newest: leila::Newest,
     /// The installs the player already had (installs.rs), each shown as cards of its own.
     installs: Vec<installs::Install>,
     shared: Arc<Mutex<Shared>>,
@@ -353,10 +352,9 @@ struct App {
     have_at: Option<std::time::Instant>,
     /// Whether the box for a fork of one's own is open (the Library).
     adding: bool,
-    /// The page shown, the settings page's section, and whether the Play page's quick settings are open.
+    /// The page shown, and the settings page's section.
     page: theme::Nav,
     tab: usize,
-    quick_open: bool,
     /// The chosen card's own settings file (larp's settings.ini), which data folder it was read for, and when it
     /// was last looked at.
     ini: Option<larpini::File>,
@@ -381,14 +379,14 @@ struct App {
     /// The question about such a save, while it is asked, and when it came.
     pub(crate) save_offer: Option<SaveOffer>,
     pub(crate) save_at: f64,
-    /// PlayVice's picture, for the rail.
+    /// PlayVice's picture, for the bar at the top.
     brand: Option<egui::TextureHandle>,
     /// This program's file, as it was when it started (an update renames it), and where updates come from.
     exe: Option<PathBuf>,
     update_from: Option<String>,
     /// PLAY_SHOT=<file.ppm>: a picture of the window after a few frames, then quit (to look at the design).
     /// With it, PLAY_SHOT_PAGE=library|settings shows that page, PLAY_SHOT_TAB=<n> that section of the settings,
-    /// PLAY_SHOT_QUICK opens the quick settings, PLAY_SHOT_ADD the box for a fork of one's own, PLAY_SHOT_BUSY shows a
+    /// PLAY_SHOT_ADD the box for a fork of one's own, PLAY_SHOT_BUSY shows a
     /// start going on, PLAY_SHOT_SIZE=<w>x<h> sets the window's size and PLAY_SHOT_SCROLL the place in the page.
     /// PLAY_SHOT_T=<seconds> is the time the picture is taken at (2.5 unless given; 0.2 shows a page coming
     /// in), PLAY_SHOT_POINTER=<x>,<y> where the pointer is, PLAY_SHOT_CHECK opens the check of this PC.
@@ -478,14 +476,15 @@ impl App {
         // larp's releases that came after this PlayVice: what earlier starts found
         let releases = releases_shown(&root, os, gpu.vendor);
         layers.extend(larp::cards(&releases, os, gpu.vendor));
-        // Leila's cards: the version they are at and where their files are on this PC
-        let (leila, vodka) = (leila::LEILA.newest(&root), leila::VODKA.newest(&root));
-        leila::dress(&mut layers, &root, &installs, leila.as_ref());
-        leila::dress_vodka(&mut layers, &root, vodka.as_ref());
+        // the forks' cards: the version they are at and where their files are on this PC
+        let newest = leila::newest(&root);
+        leila::dress_all(&mut layers, &root, &installs, &newest);
         // no game folder yet: the one such an install was last started with
         // nothing chosen yet (a first start): an install that is already here, before a card that has to be built
         let first_own = installs.first().map(|a| a.ids().remove(0)).filter(|_| os == Os::Windows);
-        let choice = shot_card.or(last).or(first_own).unwrap_or_else(|| "cnf-130-s".to_string());
+        // (a card that is gone since the last start, such as LarpCity 1.3.0: Vodka Continued)
+        let last = last.filter(|id| layers.iter().any(|l| l.id == id));
+        let choice = shot_card.or(last).or(first_own).unwrap_or_else(|| "cnf-vodkac-s".to_string());
         let game = if game.trim().is_empty() {
             installs::game_dir_hint(&installs).map(|d| d.display().to_string()).unwrap_or(game)
         } else {
@@ -508,8 +507,7 @@ impl App {
             source,
             fork_text: String::new(),
             releases,
-            leila,
-            vodka,
+            newest,
             base,
             root_fixed,
             space: Arc::new(Mutex::new(Space::default())),
@@ -565,7 +563,6 @@ impl App {
                 _ => theme::Nav::Play,
             },
             tab: shot.as_ref().and_then(|_| std::env::var("PLAY_SHOT_TAB").ok()).and_then(|v| v.parse().ok()).unwrap_or(0),
-            quick_open: shot.is_some() && std::env::var_os("PLAY_SHOT_QUICK").is_some(),
             ini: None,
             ini_for: String::new(),
             ini_at: None,
@@ -576,7 +573,7 @@ impl App {
                 offer::Offer {
                     key: "shot".into(),
                     name: if leila { "Leila 2.2.0".into() } else { "LarpCity 1.4.0".into() },
-                    from: if leila { "Leila 2.1.0, Series S".into() } else { "LarpCity 1.3.0, Series S".into() },
+                    from: if leila { "Leila 2.1.0, Series S".into() } else { "LarpCity 1.3.1, Series S".into() },
                     fork: leila.then_some("Leila"),
                     card: String::new(),
                 }
@@ -870,8 +867,7 @@ impl App {
             installs: self.installs.clone(),
             work: self.work_dir(),
             releases: self.releases.clone(),
-            leila: self.leila.clone(),
-            vodka: self.vodka.clone(),
+            newest: self.newest.clone(),
             ask: None,
             places: self.places(),
             follow: self.follow,
@@ -1148,7 +1144,7 @@ impl eframe::App for App {
         fx::set(&ctx, frame);
         let ground = ctx.layer_painter(egui::LayerId::background());
         ground.rect_filled(ctx.content_rect(), 0.0, theme::base());
-        winter::backdrop(&ground, ctx.content_rect(), frame);
+        deck::backdrop(&ground, ctx.content_rect(), frame);
         self.refresh_live(busy);
         // mods dropped on the window, wherever it is
         let dropped: Vec<PathBuf> =
@@ -1160,6 +1156,8 @@ impl eframe::App for App {
         if self.have_at.is_none_or(|t| t.elapsed() > Duration::from_millis(400)) {
             self.have = self.layers.iter().map(|l| (l.id, self.present(l))).collect();
             self.have_at = Some(std::time::Instant::now());
+            // (a first Play may have installed it)
+            self.vc_runtime = self.vc_runtime || system::vc_runtime_present();
         }
         let found = game_folder(Path::new(self.game_text.trim())).is_some();
         let can_play = !busy && found && self.layers.iter().any(|l| l.id == self.choice && (self.has(l) || self.can_build(l)));
@@ -1177,21 +1175,18 @@ impl eframe::App for App {
         });
         ui.painter().hline(shown.response.rect.x_range(), shown.response.rect.top(), line);
 
-        let side = egui::Frame::NONE.fill(theme::side()).inner_margin(egui::Margin { left: 10, right: 10, top: 16, bottom: 12 });
+        let head = egui::Frame::NONE.fill(theme::side()).inner_margin(egui::Margin { left: 22, right: 22, top: 0, bottom: 0 });
         let shown =
-            egui::Panel::left("rail").frame(side).exact_size(92.0).resizable(false).show_separator_line(false).show(ui, |ui| {
-                self.rail(ui);
+            egui::Panel::top("head").frame(head).exact_size(58.0).resizable(false).show_separator_line(false).show(ui, |ui| {
+                self.head(ui);
             });
-        ui.painter().vline(shown.response.rect.right(), shown.response.rect.y_range(), line);
+        ui.painter().hline(shown.response.rect.x_range(), shown.response.rect.bottom(), line);
 
         egui::CentralPanel::default().frame(egui::Frame::NONE).show(ui, |ui| match self.page {
             theme::Nav::Play => self.play_page(ui, busy, found, can_play),
             theme::Nav::Library => self.library_page(ui, busy, found),
             theme::Nav::Settings => self.settings_page(ui, busy, found),
         });
-        // the fairy lights hang from the window's top, before what scrolls past
-        let top = ctx.content_rect();
-        winter::garland(ui.painter(), top.left() - 20.0, top.right() + 20.0, top.top() - 1.0, frame.t);
         if self.checking {
             self.check_dialog(&ctx, found);
         }

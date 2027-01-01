@@ -17,12 +17,14 @@ use std::time::SystemTime;
 
 use crate::saves::{self, Mark};
 
-/// Whose engine a build is: LarpCity's, Leila's or Vodka's. Saves go between them, pipelines do not.
+/// Whose engine a build is: LarpCity's or a fork's. Saves go between them, pipelines do not.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Line {
     Larp,
     Leila,
     Vodka,
+    VodkaC,
+    Suspect,
 }
 
 impl Line {
@@ -30,6 +32,10 @@ impl Line {
     pub fn of(id: &str) -> Line {
         if id.starts_with("leila") || id.starts_with("own-leila") {
             Line::Leila
+        } else if id.starts_with("cnf-vodkac") {
+            Line::VodkaC
+        } else if id.starts_with("cnf-suspect") {
+            Line::Suspect
         } else if id.starts_with("cnf-vodka") {
             Line::Vodka
         } else {

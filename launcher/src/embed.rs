@@ -18,8 +18,8 @@ const FILES: &[(&str, &[u8])] = &[
     ("launcher/forks.txt", include_bytes!("../forks.txt")),
     ("launcher/PACKAGE-README.txt", include_bytes!("../PACKAGE-README.txt")),
     ("launcher/assets/OFL-barlow.txt", include_bytes!("../assets/OFL-barlow.txt")),
-    ("launcher/assets/OFL-lilitaone.txt", include_bytes!("../assets/OFL-lilitaone.txt")),
-    ("launcher/assets/OFL-berkshireswash.txt", include_bytes!("../assets/OFL-berkshireswash.txt")),
+    ("launcher/assets/OFL-michroma.txt", include_bytes!("../assets/OFL-michroma.txt")),
+    ("launcher/assets/OFL-coveredbyyourgrace.txt", include_bytes!("../assets/OFL-coveredbyyourgrace.txt")),
 ];
 
 /// Writes the scripts to `root/scripts` (only the files that differ from the program's) and gives that folder: it
