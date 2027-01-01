@@ -107,7 +107,7 @@ pub fn of(id: &str) -> Option<&'static Info> {
             build: &[
                 "PengVIn 0.3.3 (source of 31 Dec 2026, on Radicle): a Linux program of its own, not a larp fork and without Proton. It is built on your PC from its source, unchanged.",
                 "Play opens its own window. The first time it sets up its graphics driver and upscalers there, which needs the network and compilers. Its settings, mods and saves are in that window, not in PlayVice's Settings.",
-                "Everything it writes is in data/pengvin. Saves of the other builds do not come over.",
+                "Everything it writes is in data/pengvin. Saves of the other builds do not come over. It runs outside PlayVice's closed sandbox, because its own setup needs the network and your compilers.",
             ],
             performance: &["Not tried here: it needs a Radeon card."],
             needs: &[

@@ -30,7 +30,8 @@ impl App {
         let id = self.choice.as_str();
         let layer = self.layers.iter().find(|l| l.id == id)?;
         let offer = if let Some(fork) = leila::line(id) {
-            // only when its engine is here already: a first build takes the newest release anyway
+            // only when its engine is here already: a first build takes the newest release anyway, and a first download
+            // the one PlayVice knows
             let newest = leila::follows(&self.newest, id).map(|(_, r)| r);
             let r = newest.filter(|r| self.present(layer) && fork.due(&self.root, r))?;
             offer::Offer {

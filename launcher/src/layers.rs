@@ -843,8 +843,8 @@ fn build_step_with(ctx: &Ctx, id: &str, shell: PathBuf) -> Option<Step> {
         ]);
     }
     // A fork's card is kept at its newest release: its part is told its commit, name and tag (without them it takes
-    // the release sources.txt names)
-    if let Some((fork, r)) = ctx.follows(id) {
+    // the release sources.txt names, as it does for a ready-made program the player did not say yes to)
+    if let Some((fork, r)) = ctx.follows(id).filter(|(fork, r)| fork.takes(&ctx.root, r)) {
         let up = fork.key.to_uppercase();
         env.extend([
             kv(&format!("PLAY_{up}_COMMIT"), r.commit.as_str()),
@@ -2183,7 +2183,7 @@ mod tests {
             }
             assert_eq!(crate::run::shared_data(&format!("{card}-x")), Some(folder));
         }
-        // a release that came after: the part is told the tag its makers gave it
+        // a release that came after: after a yes, and only then, the part is told the tag its makers gave it
         let mut c = ctx(Os::Windows);
         c.newest = vec![(
             "vodkac",
@@ -2193,6 +2193,10 @@ mod tests {
                 version: crate::larp::Version::new(1, 1, 6, None),
             },
         )];
+        c.root = root.clone();
+        let unasked = build_step_with(&c, "cnf-vodkac-s", "x".into()).unwrap();
+        assert!(!unasked.env.iter().any(|(n, _)| n.starts_with("PLAY_VODKAC_")));
+        crate::offer::choose(&c.root, "vodkac v1.1.6", true);
         let st = build_step_with(&c, "cnf-vodkac-s", "x".into()).unwrap();
         let value = |k: &str| st.env.iter().find(|(n, _)| n == k).map(|(_, v)| v.as_str());
         assert_eq!(

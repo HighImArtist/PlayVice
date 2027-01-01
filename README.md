@@ -59,8 +59,9 @@ too). On Linux `install.sh` checks the tools.
 
 - **You can see where it comes from.** LarpCity, Leila and PengVIn are compiled on your PC from the exact commit
   [`launcher/sources.txt`](launcher/sources.txt) names. Vodka Continued, VIctory Suspect and WingVIn are the files
-  their makers publish, unchanged, and PlayVice only uses them when their SHA-256 is the one in that list. So are the
-  files nobody can build (NVIDIA's DLSS, AMD's FSR, Microsoft's runtime).
+  their makers publish, unchanged, and PlayVice only uses them when their SHA-256 is the one in that list. A later
+  release comes only after your yes, and is checked against its makers' own list of checksums. The files nobody
+  can build (NVIDIA's DLSS, AMD's FSR, Microsoft's runtime) come from their makers, with a pinned SHA-256 too.
 - **New releases, your choice.** Every start looks for new releases of LarpCity, Leila, Vodka Continued and VIctory
   Suspect. A release candidate
   gets a card of its own. For a new stable release, Play asks first, tells you what can go wrong, and you pick
@@ -90,7 +91,7 @@ too). On Linux `install.sh` checks the tools.
 - **It updates itself.** A start looks at the branch `playvice-updates` of this repository, checks the new
   program's SHA-256 and swaps it in.
 - **A sandbox on Linux.** With bubblewrap installed, what you start runs without network and without your home
-  folder. Windows has no such box.
+  folder. PengVIn is the exception: its own setup needs the network, so it runs outside it. Windows has no such box.
 - **Your own fork.** Paste the address of a fork of the layer in the Library and it gets a card.
 
 ## What has been tried, and what has not

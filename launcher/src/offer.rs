@@ -62,9 +62,10 @@ pub fn choose(root: &Path, key: &str, yes: bool) {
 
 /// What can go wrong, said before the player answers: a few words and the sentence behind them.
 pub fn risks(fork: Option<&str>) -> Vec<(&'static str, String)> {
+    let ready = fork.is_some_and(|name| crate::leila::LINES.iter().any(|l| l.name == name && l.ready));
     let mut v = vec![
         ("It may run worse", "A new release can run slower, look wrong or crash on your PC, also when the one you have runs well. Nobody tried it on your PC.".to_string()),
-        ("A long build first", "It is built from its source before it starts. That takes a while (an hour or more on a slow PC) and needs several GB of free disk.".to_string()),
+        if ready { ("Nobody checked it for you", "It is the program its makers publish, and PlayVice only sees that it is the file on their own list. The release you have was looked at before PlayVice offered it; this one was not.".to_string()) } else { ("A long build first", "It is built from its source before it starts. That takes a while (an hour or more on a slow PC) and needs several GB of free disk.".to_string()) },
         ("Stutter at first", "The game makes its pipelines again on the first runs.".to_string()),
     ];
     match fork {

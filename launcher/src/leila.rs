@@ -194,6 +194,13 @@ impl Line {
         self.due(root, r) && crate::offer::choice(root, &self.offer_key(r)) == Some(true)
     }
 
+    /// Whether a build or a download may take this release. One that is built from its source: always, as its card says.
+    /// A program its makers publish ready-made: only after the player's yes, for its checksum is its makers' word
+    /// alone; without it PlayVice takes the release sources.txt names, with the checksum kept there.
+    pub fn takes(&self, root: &Path, r: &Release) -> bool {
+        !self.ready || crate::offer::choice(root, &self.offer_key(r)) == Some(true)
+    }
+
     /// Notes that a release's build was started, so that one that fails is not started at every Play.
     pub fn tried(&self, root: &Path, r: &Release) {
         let _ = std::fs::create_dir_all(root.join("data")).and_then(|_| std::fs::write(self.tried_file(root), &r.commit));
@@ -214,8 +221,8 @@ impl Line {
                 .and_then(|n| n.strip_prefix(self.name).map(|v| v.trim().to_string()))
                 .filter(|v| !v.is_empty())
                 .unwrap_or_else(|| self.base.text()),
-            (false, _, Some(r)) => r.version.text(),
-            (false, _, None) => self.base.text(),
+            (false, _, Some(r)) if self.takes(root, r) => r.version.text(),
+            (false, _, _) => self.base.text(),
         }
     }
 
@@ -379,6 +386,11 @@ mod tests {
         )
         .unwrap();
         let r = release("v1.1.6", "b");
+        // a later program is not taken without a yes, not on a first Play either
+        assert!(!VODKAC.takes(&root, &r) && LEILA.takes(&root, &r));
+        std::fs::rename(&layer, root.join("away")).unwrap();
+        assert_eq!(VODKAC.version(&root, Some(&r)), "1.1.5");
+        std::fs::rename(root.join("away"), &layer).unwrap();
         assert!(VODKAC.remember(&root, std::slice::from_ref(&r)));
         assert_eq!(VODKAC.newest(&root), Some(r.clone()));
         // Leila's list is another file
@@ -389,7 +401,7 @@ mod tests {
         );
         assert!(!VODKAC.wanted(&root, &r));
         crate::offer::choose(&root, &VODKAC.offer_key(&r), true);
-        assert!(VODKAC.wanted(&root, &r));
+        assert!(VODKAC.wanted(&root, &r) && VODKAC.takes(&root, &r));
         let mut cards: Vec<crate::layers::Layer> =
             crate::layers::LAYERS.iter().filter(|l| l.id.starts_with("cnf-vodkac")).cloned().collect();
         dress_rest(&mut cards, &root, &vec![("vodkac", r.clone())]);

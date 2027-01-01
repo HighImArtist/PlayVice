@@ -345,6 +345,8 @@ ready_layer() {
     new="$OUT/layers/$key.new"
     rm -rf -- "$new" && mkdir -p "$new/bin"
     unzip -qo "$zip" -d "$new/bin" || die "$key: could not unpack $zip"
+    # (a link in it could point what is written beside it somewhere else)
+    [ -z "$(find "$new/bin" -type l -print -quit)" ] || die "$key: there are links in $zip, which a release has no need for"
     [ -s "$new/bin/$exe" ] || die "$key: no $exe in $zip"
     # what the makers' launcher fetches beside the program, where the package has none of its own
     sl=; d3d12=

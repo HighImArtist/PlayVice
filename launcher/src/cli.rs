@@ -88,7 +88,7 @@ pub(super) fn build_now(id: &str) -> Result<(), String> {
     // the build needs no game folder
     let ctx = app.ctx(PathBuf::new());
     // the forks' cards follow their releases: one after the engine that is here is built too
-    let due = ctx.follows(id).filter(|(fork, r)| fork.due(&ctx.root, r));
+    let due = ctx.follows(id).filter(|(fork, r)| fork.due(&ctx.root, r) && fork.takes(&ctx.root, r));
     if app.present(layer) && due.is_none() {
         println!("{} is in the package already.", layer.label);
         return Ok(());
