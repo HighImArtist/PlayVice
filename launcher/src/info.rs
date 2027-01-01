@@ -9,52 +9,35 @@ pub struct Info {
 
 pub fn of(id: &str) -> Option<&'static Info> {
     Some(match id {
-        "cnf-rc-s" | "cnf-rc-x" => &Info {
+        "cnf-larpcity-s" | "cnf-larpcity-x" => &Info {
             build: &[
-                "larp v1.3.1-linux-rc.4 (LarpCity, 10 Dec 2026), its build for Linux under Proton, unchanged: the files of its official package (git.larpcity.xyz/larpcity/larp/releases), checked against the checksums the release lists. Not built here.",
-                "Among what is new against v1.3.0 (the release candidates' notes): fixes for blocky tiled sun shadows and, on NVIDIA cards, for black flickering objects; FSR frame generation takes over when DLSS frame generation is refused; a faster first load; new experimental rows in F10 (vignette, film grain, lens flares, field of view, HDR), an experimental weather fix that is off by default, and \"Recommend settings for my PC\".",
-                "Everything it writes is its own, in data/cnf-rc. Its first Play copies the saves, settings and shader caches of the 1.3.0 card into it, once; from then on the two do not meet.",
-                "The first start translates every shader again, once, and rebuilds the pipelines whose shaders changed (larp: 711 of 1,110 on NVIDIA cards, 6 on others). Later starts are quick.",
-                "Each start's output is kept in data/cnf-rc/logs/play-<card>-<time>.log: the file its makers ask for in reports (their play.log).",
+                "LarpCity 1.4.3 (31 Dec 2026, git.larpcity.xyz/larpcity/larp): larp itself, which the other forks come from. It is the package its makers publish for your card, unchanged, downloaded from them and checked against its SHA-256. Nothing is compiled.",
+                "PlayVice starts the program itself, without its launcher window, so the quick settings, the settings page, mods, saves and Uninstall work for it. DLSS, FidelityFX, XeSS and SDL3 come with the package.",
+                "Everything it writes is its own, in data/cnf-larpcity. Its first Play copies the saves and settings of an older LarpCity in PlayVice, once; otherwise a build without a save starts with the furthest save on this PC.",
+                "The first start translates every shader, once; that takes a while. The card follows its releases: Play asks once whether you want a new one.",
             ],
             performance: &[
-                "Played for many hours on Linux under Proton with an NVIDIA card (December 2026): it runs smoothly there.",
+                "Not played with PlayVice yet. The release before it, 1.3.1, was played for many hours on Linux under Proton with an NVIDIA card.",
             ],
             needs: &[
-                "Linux with Proton Experimental or GE-Proton 11-16 or newer.",
-                "A download, not built by the installers: the cards show only in a package that has layers/cnf-rc.",
-                "Series S: for cards with 6 to 12 GB of video memory; Series X: 16 GB or more.",
-            ],
-        },
-        "cnf-131-s" | "cnf-131-x" => &Info {
-            build: &[
-                "larp v1.3.1 release candidate 4 (LarpCity, 10 Dec 2026) for Windows, unchanged: built on your PC from larp's source at the commit its tag for your card names (v1.3.1-rc.4 for NVIDIA, v1.3.1-amd-rc.4 for AMD), with its replacement shaders. DLSS and FidelityFX come from NVIDIA and AMD. A release candidate is a test build.",
-                "Among what is new against v1.3.0 (the release candidates' notes): fixes for blocky tiled sun shadows and, on NVIDIA cards, for black flickering objects; FSR frame generation takes over when DLSS frame generation is refused; a faster first load; new experimental rows in F10.",
-                "Everything it writes is its own, in data\\cnf-131. A build without a save starts with the furthest save on this PC. Settings, Saves brings saves over again later.",
-                "The first start translates every shader again, once; larp says 10 to 30 minutes. Later starts are quick.",
-                "larp's README asks NVIDIA owners, once, in an administrator PowerShell in layers\\cnf-131\\bin: .\\larp.exe nv-profile --mb 2048.",
-            ],
-            performance: &["Not played here: this card is built and run on Windows only."],
-            needs: &[
-                "Windows 10 or 11.",
-                "Built from source on its first Play (a whole build of larp: it takes a while and needs Git, Rust and Visual Studio's C++ Build Tools, which PlayVice offers to install).",
+                "Windows 10 or 11, or Linux with Proton Experimental or GE-Proton 11-16 or newer.",
+                "A processor with AVX2. On Windows its makers have a package each for NVIDIA, AMD and Intel Arc cards, and PlayVice takes the one for yours.",
                 "Series S: for cards with 6 to 12 GB of video memory; Series X: 16 GB or more.",
             ],
         },
         "leila-s" | "leila-x" => &Info {
             build: &[
-                "Leila 2.1.0 (\"Leila Winter\", tshadofr, 10 Dec 2026): its engine, built on your PC the way Leila's own build script makes it. The source is larp at the commit Leila names (v1.3.0 and 26 commits of larp's Windows line), renamed, with Leila's 41 patches: its pipeline and shader-cache work, its F1 and F4 menus, its fixes for AMD cards, a DLSS model for each quality mode.",
-                "Leila's own launcher window is not built. PlayVice starts the engine as it starts a LarpCity card, so the quick settings, the settings page, saves and Uninstall work for it.",
-                "It is larp's Windows line: larp's own work for Linux under Proton (its v1.3.0 Linux release and the 1.3.1 release candidates) is not in it. Here it runs under Proton as a Windows program.",
+                "Leila 2.5.1 (tshadofr, 31 Dec 2026, github.com/tshadofr/Leila): larp renamed, with Leila's own patches. Her maker publishes one program, the launcher with the engine inside. PlayVice downloads it, checks it against its SHA-256 and takes the engine out, unchanged. Nothing is compiled.",
+                "Leila's own launcher window is not used. PlayVice starts the engine as it starts a LarpCity card, so the quick settings, the settings page, saves and Uninstall work for it. What only her launcher sets, such as its tuning for each card and its XeSS and MFG-Unlocker downloads, is not in here.",
                 "Everything it writes is its own, in data/leila. Saves of another card come over in Settings, Saves.",
-                "The first start translates every shader, once; that takes a while. Each start's output is kept in data/leila/logs/play-<card>-<time>.log.",
+                "The first start translates every shader, once; that takes a while. The card follows its releases: Play asks once whether you want a new one.",
             ],
             performance: &[
-                "Played on Linux under Proton with an NVIDIA card (11 Dec 2026): it starts and plays there. A first session makes its pipelines while you play.",
+                "Leila 2.1.0 was played on Linux under Proton with an NVIDIA card (11 Dec 2026). 2.5.1 was not played with PlayVice yet.",
             ],
             needs: &[
-                "Windows 10 or 11, or Linux with Proton Experimental or GE-Proton 11-16 or newer.",
-                "Built from source on its first Play (a whole build of larp: it takes a while and needs git, python3, clang and Rust).",
+                "Windows 10 or 11, or Linux with Proton Experimental or GE-Proton 11-16 or newer. Her maker makes it for Windows.",
+                "About 300 MB to download, and NVIDIA's Streamline kit once (276 MB).",
                 "Series S: for cards with 6 to 12 GB of video memory; Series X: 16 GB or more.",
             ],
         },
@@ -64,7 +47,7 @@ pub fn of(id: &str) -> Option<&'static Info> {
                 "PlayVice starts the program itself, without its launcher window, so the quick settings, the settings page, mods, saves and Uninstall work for it. NVIDIA's Streamline and DLSS, AMD's FidelityFX and, on Windows, SDL3 for PlayStation controllers are put beside it. Its launcher also offers MFG-Unlocker, XeSS and a second renderer, Native: those are not started here.",
                 "Everything it writes is its own, in data/cnf-vodkac. A build without a save starts with the furthest save on this PC, so a Vodka save comes along by itself.",
                 "The first start translates every shader, once; that takes a while. The card follows its releases: Play asks once whether you want a new one.",
-                "Its makers name two official places, GTA Hub and CodeFloe. Any other site with its name is a fake; one of them spreads a password stealer.",
+                "Its official place is GTA Hub (git.gtahub.st). Any other site with its name is a fake; one of them spreads a password stealer.",
             ],
             performance: &[
                 "Its makers, on an RTX 4070 SUPER at 1440p with DLSS Quality and without frame generation: 42 frames a second on average over their test routes.",
@@ -118,15 +101,18 @@ pub fn of(id: &str) -> Option<&'static Info> {
         },
         "cnf-vodka-s" | "cnf-vodka-x" => &Info {
             build: &[
-                "Vodka, a fork of larp for Windows and NVIDIA cards, as it was built on your PC. Its makers stopped and its source is offline, so PlayVice cannot build it again: this card shows only where it is already, and has no Uninstall.",
-                "Vodka Continued goes on from it. Its card takes your newest save along on its first start; this one stays as it is.",
-                "Everything it writes is its own, in data/cnf-vodka.",
+                "Vodka 0.9.0 (22 Dec 2026), the last one of its own makers: a fork of larp for Windows and NVIDIA cards, unchanged. Its first address is offline, but its source is in Vodka Continued's repository. It is built on your PC from that source, at the exact commit of the release, the way its own release script builds it.",
+                "Vodka Continued goes on from it, and has a card of its own. This one stays at 0.9.0.",
+                "PlayVice starts the program itself, without Vodka's launcher window, so the quick settings, the settings page, mods, saves and Uninstall work for it. NVIDIA's Streamline and DLSS, AMD's FidelityFX and, on Windows, SDL3 for PlayStation controllers are put beside it. MFG-Unlocker and XeSS are not.",
+                "Everything it writes is its own, in data/cnf-vodka. A build without a save starts with the furthest save on this PC.",
             ],
             performance: &[
-                "On Linux under Proton with an RTX 5060 Ti (12 Dec 2026, version 0.6.3): about 34 frames a second in the city without frame generation.",
+                "Played on Linux under Proton with an RTX 5060 Ti. Version 0.6.3 gave about 34 frames a second in the city there without frame generation (12 Dec 2026).",
+                "Not tried on Windows with PlayVice.",
             ],
             needs: &[
                 "An NVIDIA GeForce RTX card and a processor with AVX2.",
+                "Built from source on its first Play. That takes an hour or more, about 25 GB of free disk, and Git, Rust and, on Windows, Visual Studio's C++ Build Tools, which PlayVice offers to install there. Want to play right away? Vodka Continued only has to be downloaded.",
                 "Series S: for cards with 6 to 12 GB of video memory; Series X: 16 GB or more.",
             ],
         },

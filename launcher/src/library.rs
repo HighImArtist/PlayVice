@@ -95,24 +95,22 @@ impl App {
         }
     }
 
-    /// The window's start, beside its work: larp's repository is asked for its releases. One that came after the
-    /// cards PlayVice has is kept in data/larp-releases.txt and gets a card (the window puts it in the Library).
+    /// The window's start, beside its work: each fork's repository is asked for its releases. One after the engine that is
+    /// here is offered at the card's next Play.
     pub(super) fn start_release_check(&self) {
         if self.shot.is_some() {
             return;
         }
-        let (root, os, card, shared) = (self.root.clone(), self.os, self.gpu.vendor, self.shared.clone());
-        let before: Vec<String> = self.releases.iter().map(|r| r.tag.clone()).collect();
-        let forks_before = self.newest.clone();
+        let (root, shared, before) = (self.root.clone(), self.shared.clone(), self.newest.clone());
         std::thread::spawn(move || {
-            let flavor = larp::Flavor::of(os, card);
-            let found = larp::check(flavor, &larp::load(&root, flavor));
-            let forks_found: Vec<_> = leila::LINES.iter().map(|fork| fork.check()).collect();
+            let found: Vec<_> = std::thread::scope(|t| {
+                let asked: Vec<_> = leila::LINES.iter().map(|fork| t.spawn(|| fork.check(&root))).collect();
+                asked.into_iter().map(|a| a.join().unwrap_or_else(|_| Err("the look stopped".into()))).collect()
+            });
             let mut s = shared.lock().unwrap();
-            // the forks: a release after the engine that is here is offered at the card's next Play
-            for (fork, found) in leila::LINES.iter().zip(forks_found) {
+            for (fork, found) in leila::LINES.iter().zip(found) {
                 let name = fork.name;
-                let before = forks_before.iter().find(|(key, _)| *key == fork.key).map(|(_, r)| r.tag.as_str());
+                let before = before.iter().find(|(key, _)| *key == fork.key).map(|(_, r)| r.tag.as_str());
                 let said = match found {
                     Err(e) => format!("The last look failed: {e}."),
                     Ok(found) => {
@@ -140,37 +138,6 @@ impl App {
                 s.fork_notes.retain(|(key, _)| *key != fork.key);
                 s.fork_notes.push((fork.key, said));
             }
-            match found {
-                Err(e) => s.release_note = Some(format!("The last look failed: {e}.")),
-                Ok(found) => {
-                    larp::remember(&root, flavor, &found);
-                    let now = releases_shown(&root, os, card);
-                    match now.first() {
-                        Some(r) if !before.contains(&r.tag) => {
-                            s.release_note = Some(format!(
-                                "Found at this start: LarpCity {} ({}). It has a card in the Library.",
-                                r.version.text(),
-                                r.tag
-                            ));
-                            s.release_found = true;
-                            if !s.busy && !s.status.starts_with("New from ") {
-                                s.status = format!(
-                                    "New from larp: LarpCity {}. It is in your Library and builds on its first Play.",
-                                    r.version.text()
-                                );
-                            }
-                        }
-                        Some(r) => {
-                            s.release_note = Some(format!(
-                                "Looked at this start: LarpCity {} ({}) is the newest, and it has a card.",
-                                r.version.text(),
-                                r.tag
-                            ))
-                        }
-                        None => s.release_note = Some("Looked at this start: nothing newer than the cards PlayVice has.".into()),
-                    }
-                }
-            }
         });
     }
 
@@ -190,7 +157,7 @@ impl App {
         if leila::is(l.id) {
             return leila::bin(&self.root, &self.installs).is_some();
         }
-        self.root.join("layers").join(l.file_on(self.os, self.gpu.vendor)).is_file()
+        self.root.join("layers").join(l.file).is_file()
     }
 
     /// The same for the window, from the list kept in `have`.
@@ -218,8 +185,6 @@ impl App {
         (self.layers, self.forks) = layers::all(&self.root, self.source.as_deref());
         self.installs = installs::all(&self.root, self.os, self.shot.is_some());
         self.layers.extend(installs::cards(&self.installs));
-        self.releases = releases_shown(&self.root, self.os, self.gpu.vendor);
-        self.layers.extend(larp::cards(&self.releases, self.os, self.gpu.vendor));
         self.newest = leila::newest(&self.root);
         leila::dress_all(&mut self.layers, &self.root, &self.installs, &self.newest);
         self.have_at = None;

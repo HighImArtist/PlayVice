@@ -1,33 +1,31 @@
-# build-all.ps1: builds PlayVice and LarpCity into one package folder, on Windows. You bring only your own copy of the
+# build-all.ps1: puts PlayVice and the programs of its cards into one package folder, on Windows. You bring only your own copy of the
 # game (the folder with game_scarlett_master.exe); PlayVice asks for it on its first start.
 #
 #   build-all.cmd [package folder]                      everything; default folder: PlayVice\ beside this repository
 #   build-all.cmd -Only NAME[,NAME] [package folder]    only these parts, the rest is left as it is
 #       NAME: launcher (PlayVice itself), nvidia, and the cards, only when named, never in a full build:
-#             cnf-vodkac (Vodka Continued), cnf-suspect (Suspect Classic) and wingvin (WingVIn, for AMD cards), which
-#             are their makers' own programs, downloaded and checked: no Git, Rust or compiler is needed for them;
-#             cnf-131 (larp v1.3.1 release candidate 4) and leila, which are built from their source
+#             cnf-vodkac (Vodka Continued), cnf-larpcity (LarpCity), cnf-suspect (Suspect Classic), leila and wingvin
+#             (WingVIn, for AMD cards), which are their makers' own programs, downloaded and checked: no Git, Rust or
+#             compiler is needed for them; cnf-vodka (Vodka), which is built from its source
 #   -NoAsk     never ask anything: when a tool is missing it stops and says so (PlayVice starts it this way)
 #   JOBS=6     (environment) parallel compile jobs; without it the compiler takes every thread. PlayVice passes the
 #              number of its THIS PC box.
-#   PLAY_CARD  (environment) amd or nvidia: which of LarpCity's builds to make; without it the card is looked up.
+#   PLAY_CARD  (environment) amd, arc or nvidia: which of LarpCity's packages to take; without it the card is looked up.
 #              PlayVice passes the card it found.
 #   (or: powershell -ExecutionPolicy Bypass -File build-all.ps1 ...)
 #
 # install.cmd in the repository's folder runs "-Only launcher,nvidia" of this into %USERPROFILE%\Games\PlayVice and
-# adds the shortcuts: PlayVice itself, no card. A card that is not in the package is built the first time you press
-# Play on it: PlayVice runs "-Only <part>" of this script for LarpCity's cards, and build-fork.ps1 for a fork of your
-# own.
+# adds the shortcuts: PlayVice itself, no card. A card comes the first time you press Play on it: PlayVice runs
+# "-Only <part>" of this script for its own cards, and build-fork.ps1 for a fork of your own.
 #
-# - LarpCity is compiled from its source at the exact commit in sources.txt (the build for this PC's card, AMD or
-#   NVIDIA, with its replacement shaders). Nothing in its source is changed.
-# - What cannot be built comes from its maker, each file checked against the SHA-256 in sources.txt: NVIDIA's Streamline
-#   and DLSS, AMD's FidelityFX and Microsoft's Direct3D 12 runtime.
-# A full first run downloads about 1 GB and compiles PlayVice and LarpCity: count on half an hour or more. Later runs
-# reuse what they can (sources, downloads and build output in PLAY_WORK, default %LOCALAPPDATA%\play-build; about 20 GB).
+# - Most cards are the programs their makers publish, unchanged, checked against the SHA-256 in sources.txt. Vodka is
+#   compiled from its source at the exact commit there. Nothing in its source is changed.
+# - What goes beside them comes from its maker, each file checked the same way: NVIDIA's Streamline and DLSS, AMD's
+#   FidelityFX, Microsoft's Direct3D 12 runtime.
+# Sources, downloads and build output stay in PLAY_WORK (default %LOCALAPPDATA%\play-build) for the next run.
 # A package folder that already exists keeps its data\ (saves, caches, settings); its programs are replaced.
 #
-# Needs Git, Rust (rustup) and Visual Studio's C++ Build Tools, and for the part leila Python 3; it offers to install
+# PlayVice itself and a card that is built need Git, Rust (rustup) and Visual Studio's C++ Build Tools; it offers to install
 # what is missing with winget.
 param(
     [Parameter(Position = 0)][string]$Out,
@@ -45,16 +43,17 @@ if (-not $OnWindows -and -not $env:PLAY_PS_TEST) { Die 'this is the Windows scri
 if (-not $Out) { $Out = Join-Path (Split-Path -Parent $Repo) 'PlayVice' }
 $Out = [IO.Path]::GetFullPath($Out)
 $Work = if ($env:PLAY_WORK) { $env:PLAY_WORK } else { Join-Path $env:LOCALAPPDATA 'play-build' }
-$Parts = 'launcher', 'nvidia', 'cnf-131', 'larp-release', 'leila', 'cnf-vodkac', 'cnf-suspect', 'wingvin'
+$Parts = 'launcher', 'nvidia', 'cnf-vodkac', 'cnf-vodka', 'cnf-larpcity', 'cnf-suspect', 'leila', 'wingvin'
 # the parts that only download and check what makers publish
-$Ready = 'nvidia', 'cnf-vodkac', 'cnf-suspect', 'wingvin'
+$Ready = 'nvidia', 'cnf-vodkac', 'cnf-larpcity', 'cnf-suspect', 'leila', 'wingvin'
 # "-Only a,b" arrives as one word when the script is started with -File
 $Only = @($Only | ForEach-Object { "$_" -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
 foreach ($o in $Only) { if ($Parts -cnotcontains $o) { Die "no part named $o (there are: $($Parts -join ', '))" } }
 # Want NAME: is this part asked for (all of them without -Only)
 function Want($n) { (-not $Only.Count) -or ($Only -ccontains $n) }
-# cnf-131 (larp v1.3.1 release candidate 4, built from its source): only when named, never in a full build
-$V131 = $Only -ccontains 'cnf-131'
+# the sources are public: nobody is asked for an account
+$env:GIT_TERMINAL_PROMPT = '0'
+$env:GCM_INTERACTIVE = 'never'
 $env:CARGO_FEATURE_PURE = '1'   # blake3 in Rust instead of assembly (the same program either way)
 $Jobs = @()
 if ($env:JOBS -match '^[0-9]+$') { $Jobs = @('-j', "$($env:JOBS)") }
@@ -66,17 +65,10 @@ $Sources = @{}
 foreach ($line in [IO.File]::ReadAllLines((Join-Path $Here 'sources.txt'))) {
     if ($line -match '^([^#=\s][^=]*)=(.*)$') { $Sources[$Matches[1]] = $Matches[2] }
 }
-# the part larp-release: its source is larp's repository at the commit the environment names (see below)
-$Sources['larp-release.git'] = 'https://git.larpcity.xyz/larpcity/larp https://github.com/larpcity/larp'
-$Sources['larp-release.commit'] = "$($env:PLAY_LARP_COMMIT)"
-$Sources['larp-release.package'] = 'larp'
-# the part leila: a release of Leila that came after sources.txt, when the environment names its commit
-if ($env:PLAY_LEILA_COMMIT) { $Sources['leila-repo.commit'] = "$($env:PLAY_LEILA_COMMIT)" }
-# the parts cnf-vodkac and cnf-suspect: a release that came after sources.txt, when the environment names it (its
-# commit, for the build record)
-foreach ($k in 'vodkac', 'suspect') {
-    $c = [Environment]::GetEnvironmentVariable("PLAY_$($k.ToUpperInvariant())_COMMIT")
-    if ($c -match '^[0-9a-f]{40}$') { $Sources["cnf-$k.commit"] = $c }
+# a release that came after sources.txt: the environment names it (its commit, for the build record)
+foreach ($k in 'cnf-vodkac', 'cnf-larpcity', 'cnf-suspect', 'leila') {
+    $c = [Environment]::GetEnvironmentVariable("PLAY_$(($k -replace '^cnf-', '').ToUpperInvariant())_COMMIT")
+    if ($c -match '^[0-9a-f]{40}$') { $Sources["$k.commit"] = $c }
 }
 function Src($k) { $Sources[$k] }
 if ($Out -in @([IO.Path]::GetPathRoot($Out), $env:USERPROFILE, $Repo, $Here)) { Die "not a package folder: $Out" }
@@ -130,8 +122,8 @@ function Unzip-Entry($zip, $pattern, $dest) {
         [IO.Compression.ZipFileExtensions]::ExtractToFile($e, $dest, $true)
     } finally { $z.Dispose() }
 }
-# ---------------------------------------------------------------- LarpCity, from its source
-# (its old folder is replaced only after its build: a build that fails leaves what was there)
+# ---------------------------------------------------------------- what goes beside a program
+# (a card's old folder is replaced only at the end: a run that fails leaves what was there)
 # Fsr DIR: AMD's three FidelityFX DLLs and their licence into DIR, from AMD's SDK, each checked
 function Fsr($dir) {
     $base = Src 'fsr.base'
@@ -163,13 +155,14 @@ function Swap($new, $old) {
     Move-Item $new $old
 }
 
-# Card: amd or nvidia, the build of LarpCity for this PC's card (nvidia's is also the one for any other card)
+# Card: amd, arc or nvidia, the package of LarpCity for this PC's card (nvidia's is also the one for any other card)
 function Card {
-    if ($env:PLAY_CARD -eq 'amd' -or $env:PLAY_CARD -eq 'nvidia') { return $env:PLAY_CARD }
+    if ($env:PLAY_CARD -in 'amd', 'arc', 'nvidia') { return $env:PLAY_CARD }
     $names = ''
     try { $names = (@(Get-CimInstance Win32_VideoController | ForEach-Object { "$($_.Name)" }) -join ' | ') } catch { }
     if ($names -match 'NVIDIA|GeForce') { return 'nvidia' }
     if ($names -match 'AMD|Radeon') { return 'amd' }
+    if ($names -match 'Intel.*\bArc\b') { return 'arc' }
     'nvidia'
 }
 # Larp KEY: LarpCity from the source of KEY (sources.txt), built as larp says for Windows (cargo build --release -p larp,
@@ -219,49 +212,51 @@ function Larp($key) {
     $dir
 }
 
-# Cnf-Layer KEY FOLDER NAME CARD: larp from the source of KEY (sources.txt) as layers\FOLDER, the build for CARD
-# cards, with what its own package carries beside the program
-function Cnf-Layer($key, $folder, $name, $card) {
-    Say "$name (from its source: the Windows build for $card cards, and its shaders)"
-    $dir = Larp $key
-    $new = P $Out 'layers' "$folder.new"
+# Streamline DIR: NVIDIA's Streamline for DLSS frame generation into DIR, each file checked
+function Streamline($dir) {
+    $sl = Get-Release 'streamline'
+    New-Item -ItemType Directory -Force $dir | Out-Null
+    foreach ($f in 'sl.interposer.dll', 'sl.common.dll', 'sl.dlss_g.dll', 'sl.reflex.dll', 'sl.pcl.dll', 'nvngx_dlssg.dll') {
+        Unzip-Entry $sl ("^bin/x64/" + [regex]::Escape($f) + '$') (Join-Path $dir $f)
+        if ((Sum (Join-Path $dir $f)) -ne (Src "streamline.$f.sha256")) { Die "$f is not the file sources.txt names (SHA-256)" }
+    }
+    foreach ($f in 'license.txt', '3rd-party-licenses.md') { Unzip-Entry $sl ('^' + [regex]::Escape($f) + '$') (Join-Path $dir $f) }
+}
+# Vodka (layers\cnf-vodka): only when named. A fork of larp for Windows and NVIDIA cards (github.com/skuza-oss/vodka,
+# GPL-3.0-or-later; that address is offline, Vodka Continued's repository has its source), built from its source at the
+# commit sources.txt names, the way its own scripts\build-release.ps1 builds its program: larp's recipe, the program
+# named vodka.exe. Nothing in its source is changed. Its launcher window and its installer are not built, and what
+# its launcher offers to download is not fetched, except what a LarpCity package carries beside the program and SDL3.
+if ($Only -ccontains 'cnf-vodka') {
+    $name = "Vodka $(Src 'vodka.version')"
+    Say "$name (from its source: the Windows program and its shaders)"
+    $dir = Larp 'vodka'
+    $new = P $Out 'layers' 'cnf-vodka.new'
     if (Test-Path $new) { Remove-Item -Recurse -Force $new }
     $bin = Join-Path $new 'bin'
     New-Item -ItemType Directory -Force (Join-Path $bin 'dlss'), (Join-Path $bin 'D3D12') | Out-Null
-    # each of LarpCity's builds has its own set of replacement shaders: PlayVice names this folder to the program
-    Copy-Item -Recurse (P $dir 'target' 'shader-replace') (Join-Path $bin "shader-replace-$card")
-    Get-ChildItem (Join-Path $bin "shader-replace-$card") -Recurse -Filter '*.part' | Remove-Item -Force
-    # NVIDIA's DLSS from its Streamline kit, AMD's FidelityFX from AMD, Microsoft's Direct3D 12 runtime from its
-    # package: the files LarpCity's own package carries
+    # its replacement shaders, where the program takes them by itself
+    Copy-Item -Recurse (P $dir 'target' 'shader-replace') (Join-Path $bin 'shader-replace')
+    Get-ChildItem (Join-Path $bin 'shader-replace') -Recurse -Filter '*.part' | Remove-Item -Force
     $sl = Get-Release 'streamline'
     foreach ($f in 'nvngx_dlss.dll', 'nvngx_dlssd.dll', 'nvngx_dlssg.dll') { Unzip-Entry $sl ("bin/x64/" + [regex]::Escape($f) + '$') (P $bin 'dlss' $f) }
     Fsr (Join-Path $bin 'fsr')
     $d3d12 = Get-Release 'd3d12'
     foreach ($f in 'D3D12Core.dll', 'd3d12SDKLayers.dll') { Unzip-Entry $d3d12 ("^build/native/bin/x64/" + [regex]::Escape($f) + '$') (P $bin 'D3D12' $f) }
-    Copy-Item (P $dir 'docs' 'controls.example.ini') $new
-    Record $new "$name ($card)" $key @(
-        "$name, the Windows build for $card cards, built as larp says: cargo build --release -p larp.",
-        "bin\shader-replace-${card}: larp's replacement shaders, compiled from the same source by dxc.",
-        "bin\dlss is NVIDIA's (its Streamline kit), bin\fsr AMD's, bin\D3D12 Microsoft's Direct3D 12 runtime: see sources.txt."
+    # SDL3.dll, for PlayStation controllers: the release Vodka's own scripts\get-runtimes.ps1 names
+    Unzip-Entry (Get-Release 'sdl3') '^SDL3\.dll$' (Join-Path $bin 'SDL3.dll')
+    if ((Sum (Join-Path $bin 'SDL3.dll')) -ne (Src 'sdl3.dll.sha256')) { Die 'cnf-vodka: SDL3.dll is not the file sources.txt names (SHA-256)' }
+    # NVIDIA's Streamline, which Vodka's DLSS frame generation goes through
+    Streamline (Join-Path $bin 'streamline')
+    Record $new $name 'vodka' @(
+        "$name (github.com/skuza-oss/vodka), a fork of larp for Windows and NVIDIA cards, built as its own scripts\build-release.ps1 builds its program: cargo build --release -p larp, fat link-time optimisation, one codegen unit.",
+        "bin\shader-replace: its replacement shaders, compiled from the same source by dxc.",
+        "bin\dlss and bin\streamline are NVIDIA's (its Streamline kit; DLSS frame generation goes through bin\streamline), bin\fsr AMD's, bin\D3D12 Microsoft's Direct3D 12 runtime, bin\SDL3.dll libsdl.org's: see sources.txt.",
+        "Not in here: Vodka's launcher, and what that launcher downloads besides (MFG-Unlocker, XeSS)."
     )
     # the program PlayVice looks for goes in last
-    $exe = 'larp.exe'
-    if ($card -eq 'amd') { $exe = 'larp-amd.exe' }
-    Copy-Item (P $dir 'target' $Target 'release' 'larp.exe') (Join-Path $bin $exe)
-    Swap $new (P $Out 'layers' $folder)
-}
-# larp v1.3.1 release candidate 4 (layers\cnf-131): only when named
-if ($V131) { $card = Card; Cnf-Layer "cnf-131-$card" 'cnf-131' 'LarpCity v1.3.1 RC4' $card }
-# A release of larp that came after this script was written (the part larp-release, only when named; PlayVice finds
-# such releases and starts this): larp at the commit PLAY_LARP_COMMIT (the one of this PC's card), as
-# layers\PLAY_LARP_FOLDER, built the way v1.3.1 RC4 is. A release that needs another recipe stops here.
-if ($Only -ccontains 'larp-release') {
-    if ("$($env:PLAY_LARP_COMMIT)" -notmatch '^[0-9a-f]{40}$') { Die 'larp-release: PLAY_LARP_COMMIT has to name a commit (40 hex digits)' }
-    if ("$($env:PLAY_LARP_FOLDER)" -notmatch '^cnf-[a-z0-9-]{1,40}$') { Die 'larp-release: PLAY_LARP_FOLDER has to name the card''s folder (cnf-...)' }
-    $name = 'LarpCity (a newer release)'
-    if ($env:PLAY_LARP_NAME) { $name = "$($env:PLAY_LARP_NAME)" }
-    $card = Card
-    Cnf-Layer 'larp-release' "$($env:PLAY_LARP_FOLDER)" $name $card
+    Copy-Item (P $dir 'target' $Target 'release' 'vodka.exe') (Join-Path $bin 'vodka.exe')
+    Swap $new (P $Out 'layers' 'cnf-vodka')
 }
 
 # ---------------------------------------------------------------- what makers publish
@@ -278,18 +273,19 @@ function Fork-Name($key, $name) {
     if ($given -match ('^' + [regex]::Escape($name) + ' [0-9A-Za-z. ]{1,30}$')) { return $given }
     "$name $(Src "$key.version")"
 }
-# Released KEY: the file a fork's makers published for a release, in PLAY_WORK\dl; gives its path. The release
-# sources.txt names is checked against the SHA-256 there. One that came after is checked against the list of checksums
-# its makers publish with it (SHA256SUMS.txt): that shows a broken download, and trusts the makers' own page for the rest.
-function Released($key) {
-    $base = Src "$key.release"; $tag = Tag-Of $key; $name = Src "$key.asset"; $sum = Src "$key.sha256"
+# Released KEY VARIANT: the file a fork's makers published for a release, in PLAY_WORK\dl; gives its path. VARIANT: whose
+# package of it (KEY.VARIANT.asset), or nothing. The release sources.txt names is checked against the SHA-256 there. One
+# that came after is checked against the checksum its makers' page has for it (SHA256SUMS.txt, or GitHub's own): that
+# shows a broken download, and trusts that page for the rest.
+function Released($key, $variant) {
+    $of = $key
+    if ($variant) { $of = "$key.$variant" }
+    $base = Src "$key.release"; $tag = Tag-Of $key; $name = Src "$of.asset"; $sum = Src "$of.sha256"
     $dl = P $Work 'dl' "$key-$tag"
     New-Item -ItemType Directory -Force $dl | Out-Null
     if ($tag -cne (Src "$key.tag")) {
-        $list = Join-Path $dl 'SHA256SUMS.txt'
-        Invoke-WebRequest -UseBasicParsing -Uri "$base/$tag/SHA256SUMS.txt" -OutFile $list
-        $hit = @([IO.File]::ReadAllLines($list) | ForEach-Object { if ($_ -match ('^([0-9a-f]{64}) +\*?(' + (Src "$key.match") + ')\s*$')) { , @($Matches[1], $Matches[2]) } }) | Select-Object -First 1
-        if (-not $hit) { Die "${key}: $tag has no file this script knows" }
+        $hit = @(Sums $base $tag $dl | ForEach-Object { if ($_ -match ('^([0-9a-f]{64}) +\*?(' + (Src "$of.match") + ')\s*$')) { , @($Matches[1], $Matches[2]) } }) | Select-Object -First 1
+        if (-not $hit) { Die "${key}: no checksum this script knows at $base/$tag" }
         $sum = $hit[0]; $name = $hit[1]
     }
     $file = Join-Path $dl $name
@@ -300,6 +296,27 @@ function Released($key) {
     Move-Item -Force "$file.part" $file
     $file
 }
+# Sums BASE TAG DIR: the checksums of a release's files, "SHA256  NAME" a line
+function Sums($base, $tag, $dir) {
+    $list = Join-Path $dir 'SHA256SUMS.txt'
+    try {
+        Invoke-WebRequest -UseBasicParsing -Uri "$base/$tag/SHA256SUMS.txt" -OutFile $list
+        return [IO.File]::ReadAllLines($list)
+    } catch { }
+    # GitHub counts one for each file itself
+    if ($base -notmatch '^https://github\.com/(.+)/releases/download$') { return }
+    try { $r = Invoke-RestMethod -UseBasicParsing -Uri "https://api.github.com/repos/$($Matches[1])/releases/tags/$tag" } catch { return }
+    foreach ($a in $r.assets) { "$($a.digest -replace '^sha256:', '')  $($a.name)" }
+}
+# Take-Leila PROGRAM DIR: the engine inside Leila's one program, into DIR, by PlayVice itself: the one that started this
+# script, else the package's
+function Take-Leila($program, $dir) {
+    $exe = @($env:PLAY_EXE, (Join-Path $Out 'PlayVice.exe')) | Where-Object { $_ -and (Test-Path $_) } | Select-Object -First 1
+    if (-not $exe) { Die "no PlayVice.exe in ${Out}: build the part launcher first" }
+    # (a program with a window of its own: waited for by name)
+    $p = Start-Process -FilePath $exe -ArgumentList '--unpack-leila', "`"$program`"", "`"$dir`"" -Wait -PassThru
+    if ($p.ExitCode) { Die "could not take the engine out of ${program}: this Leila is packed another way than PlayVice knows" }
+}
 # Vc-Runtime: Microsoft's Visual C++ runtime, which these programs need and a new Windows does not have. When it is
 # missing, Microsoft's own installer is fetched, its signature checked, and started: Windows asks for permission.
 function Vc-Runtime {
@@ -307,7 +324,7 @@ function Vc-Runtime {
     $sys = Join-Path $env:SystemRoot 'System32'
     $lacks = { @('vcruntime140.dll', 'vcruntime140_1.dll', 'msvcp140.dll' | Where-Object { -not (Test-Path (Join-Path $sys $_)) }).Count }
     if (-not (& $lacks)) { return }
-    Say "Microsoft's Visual C++ runtime"
+    Say "Microsoft's Visual C++ runtime: when Windows asks, or a shield flashes in the taskbar, click it and choose Yes"
     $url = 'https://aka.ms/vs/17/release/vc_redist.x64.exe'
     $exe = P $Work 'dl' 'vc_redist.x64.exe'
     Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $exe
@@ -316,40 +333,43 @@ function Vc-Runtime {
     try { Start-Process -FilePath $exe -ArgumentList '/install', '/passive', '/norestart' -Wait } catch { }
     if (& $lacks) { Die "Microsoft's Visual C++ runtime is missing. Install it from $url, then press Play again." }
 }
-# Ready-Layer KEY NAME EXE LINES: a fork's own published program as layers\KEY, unpacked into bin. Nothing is compiled
-# and nothing in it is changed.
-function Ready-Layer($key, $name, $exe, [string[]]$lines) {
+# Ready-Layer KEY NAME EXE LINES VARIANT: a fork's own published program as layers\KEY, unpacked into bin (from the folder
+# KEY.inside of its package). Nothing is compiled and nothing in it is changed.
+function Ready-Layer($key, $name, $exe, [string[]]$lines, $variant) {
     Say "$name (its makers' own program, checked)"
-    Vc-Runtime
-    $zip = Released $key
+    # (larp's packages have what they use, Microsoft's runtime too)
+    $larp = $key -eq 'cnf-larpcity'
+    if (-not $larp) { Vc-Runtime }
+    $pack = Released $key $variant
     $new = P $Out 'layers' "$key.new"
     if (Test-Path $new) { Remove-Item -Recurse -Force $new }
     $bin = Join-Path $new 'bin'
     New-Item -ItemType Directory -Force $bin | Out-Null
-    [IO.Compression.ZipFile]::ExtractToDirectory($zip, $bin)
-    if (-not (Test-Path (Join-Path $bin $exe))) { Die "${key}: no $exe in $zip" }
+    if ($pack -like '*.zip') { [IO.Compression.ZipFile]::ExtractToDirectory($pack, $bin) } else { Take-Leila $pack $bin }
+    $in = Src "$key.inside"
+    if ($in -and (Test-Path (Join-Path $bin $in))) {
+        $whole = Join-Path $new 'package'
+        Move-Item $bin $whole
+        Move-Item (Join-Path $whole $in) $bin
+        $top = Split-Path -Parent (Join-Path $whole $in)
+        foreach ($f in 'LICENSE.txt', 'THIRD-PARTY.txt', 'BUILD.txt') { if (Test-Path (Join-Path $top $f)) { Copy-Item (Join-Path $top $f) (Join-Path $new "MAKERS-$f") } }
+        Remove-Item -Recurse -Force $whole
+    }
+    if (-not (Test-Path (Join-Path $bin $exe))) { Die "${key}: no $exe in $pack" }
     # what the makers' launcher fetches beside the program, where the package has none of its own
     if (-not (Test-Path (P $bin 'dlss' 'nvngx_dlss.dll'))) {
         $sl = Get-Release 'streamline'
         New-Item -ItemType Directory -Force (Join-Path $bin 'dlss') | Out-Null
         foreach ($f in 'nvngx_dlss.dll', 'nvngx_dlssd.dll', 'nvngx_dlssg.dll') { Unzip-Entry $sl ("bin/x64/" + [regex]::Escape($f) + '$') (P $bin 'dlss' $f) }
     }
-    if (-not (Test-Path (P $bin 'streamline' 'sl.interposer.dll'))) {
-        $sl = Get-Release 'streamline'
-        New-Item -ItemType Directory -Force (Join-Path $bin 'streamline') | Out-Null
-        foreach ($f in 'sl.interposer.dll', 'sl.common.dll', 'sl.dlss_g.dll', 'sl.reflex.dll', 'sl.pcl.dll', 'nvngx_dlssg.dll') {
-            Unzip-Entry $sl ("^bin/x64/" + [regex]::Escape($f) + '$') (P $bin 'streamline' $f)
-            if ((Sum (P $bin 'streamline' $f)) -ne (Src "streamline.$f.sha256")) { Die "${key}: $f is not the file sources.txt names (SHA-256)" }
-        }
-        foreach ($f in 'license.txt', '3rd-party-licenses.md') { Unzip-Entry $sl ('^' + [regex]::Escape($f) + '$') (P $bin 'streamline' $f) }
-    }
-    if (-not (Test-Path (P $bin 'fsr' 'amd_fidelityfx_loader_dx12.dll'))) { Fsr (Join-Path $bin 'fsr') }
+    if (-not $larp -and -not (Test-Path (P $bin 'streamline' 'sl.interposer.dll'))) { Streamline (Join-Path $bin 'streamline') }
+    if (-not (Test-Path (P $bin 'fsr' 'amd_fidelityfx_loader_dx12.dll')) -and -not (Test-Path (Join-Path $bin 'amd'))) { Fsr (Join-Path $bin 'fsr') }
     if (-not (Test-Path (P $bin 'D3D12' 'D3D12Core.dll'))) {
         New-Item -ItemType Directory -Force (Join-Path $bin 'D3D12') | Out-Null
         Unzip-Entry (Get-Release 'd3d12') '^build/native/bin/x64/D3D12Core\.dll$' (P $bin 'D3D12' 'D3D12Core.dll')
     }
     # SDL3.dll, for PlayStation controllers: the release Vodka's own scripts\get-runtimes.ps1 names
-    if (-not (Test-Path (Join-Path $bin 'SDL3.dll'))) {
+    if (-not $larp -and -not (Test-Path (Join-Path $bin 'SDL3.dll'))) {
         Unzip-Entry (Get-Release 'sdl3') '^SDL3\.dll$' (Join-Path $bin 'SDL3.dll')
         if ((Sum (Join-Path $bin 'SDL3.dll')) -ne (Src 'sdl3.dll.sha256')) { Die "${key}: SDL3.dll is not the file sources.txt names (SHA-256)" }
     }
@@ -376,6 +396,27 @@ if ($Only -ccontains 'cnf-suspect') {
         "$name (github.com/DKSus17/Suspect): the engine Suspect Classic its makers published, unchanged.",
         "Release $(Tag-Of 'cnf-suspect'). It needs a processor with AVX2. Its source is the folder engine at the address above.",
         "Not in here: its launcher, and its second engine, Suspect Native."
+    )
+}
+# LarpCity (layers\cnf-larpcity): only when named. larp itself (GPL-3.0-or-later): its makers' package for this PC's card.
+if ($Only -ccontains 'cnf-larpcity') {
+    $name = Fork-Name 'cnf-larpcity' 'LarpCity'
+    $card = Card
+    Ready-Layer 'cnf-larpcity' $name 'larp.exe' @(
+        "$name (git.larpcity.xyz/larpcity/larp): the program its makers published for $card cards, unchanged.",
+        "Release $(Tag-Of 'cnf-larpcity'). It needs a processor with AVX2. Its source is at the address and commit above.",
+        "Everything in bin is from that package. Not in here: its launcher and its scripts."
+    ) $card
+}
+# Leila (layers\leila): only when named. Her engine, larp renamed with Leila's patches (GPL-3.0-or-later), out of the one
+# program her maker publishes.
+if ($Only -ccontains 'leila') {
+    $name = Fork-Name 'leila' 'Leila'
+    Ready-Layer 'leila' $name 'leila.exe' @(
+        "$name (github.com/tshadofr/Leila): the engine inside the program her maker published, unchanged.",
+        "Release $(Tag-Of 'leila'). Its source is at the address and commit above.",
+        "bin\amd (AMD's FidelityFX), bin\D3D12 (Microsoft's) and bin\SDL3.dll come out of that program too. bin\dlss and",
+        "bin\streamline are NVIDIA's (its Streamline kit): see sources.txt. Not in here: Leila's own launcher window."
     )
 }
 # WingVIn (layers\wingvin and data\wingvin): only when named. PengVIn for Windows, by makers of its own, for AMD cards.
@@ -407,55 +448,8 @@ if ($Only -ccontains 'wingvin') {
     Swap $new (P $Out 'layers' 'wingvin')
 }
 
-# ---------------------------------------------------------------- Leila
-# Leila's engine as layers\leila (the part leila, only when named; PlayVice starts it for Leila's cards): Leila's
-# repository at the commit sources.txt names, or at PLAY_LEILA_COMMIT for a release that came later, built by
-# Leila's own engine\build.ps1. That script takes larp at the commit Leila names, renames it (Python), applies
-# Leila's patches, builds it and fetches SDL3.dll and AMD's FidelityFX files, each checked. What it makes is what
-# Leila's own package carries as its engine: PlayVice starts it without Leila's launcher window.
-$Leila = $Only -ccontains 'leila'
-if ($Leila) {
-    if ($env:PLAY_LEILA_COMMIT -and "$($env:PLAY_LEILA_COMMIT)" -notmatch '^[0-9a-f]{40}$') { Die 'leila: PLAY_LEILA_COMMIT has to name a commit (40 hex digits)' }
-    $name = 'Leila 2.1.0'
-    if ("$($env:PLAY_LEILA_NAME)" -match '^Leila [0-9A-Za-z. ]{1,30}$') { $name = "$($env:PLAY_LEILA_NAME)" }
-    Say "$name (larp at Leila's base commit, renamed, with Leila's patches; built from that source by Leila's own script)"
-    Need-Python (-not $NoAsk)
-    $repo = Fetch 'leila-repo'
-    $script = P $repo 'engine' 'build.ps1'
-    if (-not (Test-Path $script)) { Die 'Leila: this release has no engine\build.ps1: it is made another way now' }
-    $new = P $Out 'layers' 'leila.new'
-    if (Test-Path $new) { Remove-Item -Recurse -Force $new }
-    $bin = Join-Path $new 'bin'
-    New-Item -ItemType Directory -Force $new | Out-Null
-    # the script's own work folder, beside the sources (PlayVice's UNINSTALL takes the folders named leila-...)
-    $lwork = P $Work 'src' 'leila-work'
-    $pure = $env:CARGO_FEATURE_PURE
-    $env:CARGO_FEATURE_PURE = $null
-    if ($env:JOBS -match '^[0-9]+$') { $env:CARGO_BUILD_JOBS = "$($env:JOBS)" }
-    try {
-        # in a PowerShell of its own: the script stops at its first error, and what git and cargo write as error
-        # text must not count as one
-        $ps = (Get-Process -Id $PID).Path
-        Run $ps @('-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-File', $script, '-Work', $lwork, '-Out', $bin)
-        if ($LASTEXITCODE) { Die "Leila's engine\build.ps1 stopped (see above): $name is not built" }
-    } finally { $env:CARGO_FEATURE_PURE = $pure; $env:CARGO_BUILD_JOBS = $null }
-    if (-not (Test-Path (Join-Path $bin 'leila.exe'))) { Die 'Leila: the build made no leila.exe' }
-    if (-not @(Get-ChildItem (Join-Path $bin 'shader-replace') -Filter '*.dxil' -ErrorAction SilentlyContinue).Count) { Die 'Leila: the build compiled no replacement shaders' }
-    Copy-Item (P $repo 'LICENSE') (Join-Path $lic 'Leila-GPL-3.0.txt') -Force
-    if (Test-Path (P $bin 'amd' 'LICENSE.md')) { Copy-Item (P $bin 'amd' 'LICENSE.md') (Join-Path $lic 'AMD-FidelityFX.txt') -Force }
-    Record $new $name 'leila-repo' @(
-        "${name}: its engine, built by Leila's own engine\build.ps1 from larp ($(Src 'leila-base.git')) at the commit Leila's",
-        "engine\BASE names, renamed by Leila's engine\rename.py, with the patches of Leila's engine\patches.",
-        "bin\shader-replace: the replacement shaders, compiled from the same source. bin\amd is AMD's FidelityFX,",
-        "bin\SDL3.dll from libsdl.org's release, both fetched and checked by that script. Leila's own launcher window",
-        "(launcher\ of its source) is not built: PlayVice starts the engine as it starts a LarpCity card."
-    )
-    Swap $new (P $Out 'layers' 'leila')
-}
-
 # ---------------------------------------------------------------- NVIDIA's files
-# (also with Leila when they are not there yet: Leila's engine takes DLSS and Streamline from this folder)
-if ((Want 'nvidia') -or ($Leila -and -not (Test-Path (P $Out 'nvidia' 'nvngx_dlss.dll')))) {
+if (Want 'nvidia') {
     Say 'NVIDIA Streamline and DLSS'
     $sl = Get-Release 'streamline'
     $nv = P $Out 'nvidia'

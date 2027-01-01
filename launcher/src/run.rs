@@ -413,16 +413,12 @@ pub fn runs_in(unit: &str, names: &[&str]) -> Option<Vec<bool>> {
     any.then_some(there)
 }
 
-/// Layers that share a data folder (the release candidate's two consoles keep one save; so do v1.3.0's two).
+/// Layers that share a data folder: a build's two consoles keep one save.
 pub fn shared_data(layer: &str) -> Option<&str> {
     match layer {
-        // the release candidate's own
-        "cnf-rc-s" | "cnf-rc-x" => Some("cnf-rc"),
-        // the release candidate built on Windows
-        "cnf-131-s" | "cnf-131-x" => Some("cnf-131"),
         // Leila's two consoles
         "leila-s" | "leila-x" => Some("leila"),
-        // a release of larp found after this PlayVice was made (larp.rs): its two consoles
+        // LarpCity's and the forks' two consoles
         _ if layer.starts_with("cnf-") => layer.strip_suffix("-s").or_else(|| layer.strip_suffix("-x")),
         _ => None,
     }

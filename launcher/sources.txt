@@ -1,23 +1,33 @@
 # Where everything in a PlayVice package comes from. build-all.sh and build-all.ps1 read this file: key=value, one a line.
-# PlayVice's cards are LarpCity's, built from its source: git addresses (larp's own site first, then its GitHub
-# repository; the first that has the commit is used), the exact commit and the Cargo package of the
-# program. (The other forks PlayVice had, its list of more, and the card for larp v1.2.4 were taken out on 9 Dec 2026.)
+# Most cards are their makers' own programs, downloaded and checked against the SHA-256 here; Vodka and PengVIn are built
+# from their source, at the exact commit here.
 
-# LarpCity v1.3.1 release candidate 4 for Windows (10 Dec 2026), built from its source on Windows by the part
-# "cnf-131" of build-all.ps1: the commits its tags v1.3.1-rc.4 (NVIDIA) and v1.3.1-amd-rc.4 (AMD) name. (Its Linux /
-# Proton build, tag v1.3.1-linux-rc.4, is the downloaded card cnf-rc.)
-cnf-131-nvidia.git=https://git.larpcity.xyz/larpcity/larp https://github.com/larpcity/larp
-cnf-131-nvidia.commit=68ab8ca4225e43c7211ad1c96bd2a43694b760ef
-cnf-131-nvidia.package=larp
-cnf-131-amd.git=https://git.larpcity.xyz/larpcity/larp https://github.com/larpcity/larp
-cnf-131-amd.commit=2554c234e05ef6e748407c03727e47ebd8eebe6f
-cnf-131-amd.package=larp
+# LarpCity 1.4.3 (31 Dec 2026): larp itself. Its makers publish a package for each maker's cards on Windows and one for
+# Linux; the part "cnf-larpcity" of build-all.sh and build-all.ps1 takes the one for this PC. Its program is in Larp/bin.
+cnf-larpcity.git=https://git.larpcity.xyz/larpcity/larp
+cnf-larpcity.commit=64c1b7decf1714ea38e218eb5403bf66fe5b07bf
+cnf-larpcity.version=1.4.3
+cnf-larpcity.release=https://git.larpcity.xyz/larpcity/larp/releases/download
+cnf-larpcity.tag=v1.4.3
+cnf-larpcity.inside=Larp/bin
+cnf-larpcity.linux.asset=larp-v1.4.3-linux-linux-FULL.zip
+cnf-larpcity.linux.sha256=95f1661e33ef9e28e39548f9999bdb1b1c460b89f6c161aa972eb58539d0dd7f
+cnf-larpcity.linux.match=larp-v[0-9.]+-linux-linux-FULL\.zip
+cnf-larpcity.nvidia.asset=larp-v1.4.3-windows-FULL.zip
+cnf-larpcity.nvidia.sha256=5f25841c2ee7157ade78838db8741aab6c07954503a9ec75fa5817767f234d1c
+cnf-larpcity.nvidia.match=larp-v[0-9.]+-windows-FULL\.zip
+cnf-larpcity.amd.asset=larp-v1.4.3-amd-windows-amd-FULL.zip
+cnf-larpcity.amd.sha256=66133a759af1abe69da4b5b7cb38b388f19f12753ad8ef81b8a315ac4dc69987
+cnf-larpcity.amd.match=larp-v[0-9.]+-amd-windows-amd-FULL\.zip
+cnf-larpcity.arc.asset=larp-v1.4.3-arc-windows-arc-FULL.zip
+cnf-larpcity.arc.sha256=9165b2c8be62f08b1c73cafcb9700cee72e2124839cd15fbc9a8502f31d73a63
+cnf-larpcity.arc.match=larp-v[0-9.]+-arc-windows-arc-FULL\.zip
 
-# Vodka Continued 1.1.5 (30 Dec 2026): Vodka, a fork of larp, kept going by others after its maker stopped. Its two
-# addresses are the only ones its makers name (GTA Hub and CodeFloe); every other site that offers it is a fake. The
+# Vodka Continued 1.1.5 (30 Dec 2026): Vodka, a fork of larp, kept going by others after its maker stopped. Its
+# official address is this one on GTA Hub (its second, on CodeFloe, is offline); other sites that offer it are fakes. The
 # part "cnf-vodkac" of build-all.sh and build-all.ps1 takes the Windows program its makers publish with the release,
 # checked against the SHA-256 here; commit is the source it was built from (GPL-3.0-or-later).
-cnf-vodkac.git=https://git.gtahub.st/ClemEsBot1/vodka-continued https://codefloe.com/ClemEsBot1/vodka-continued
+cnf-vodkac.git=https://git.gtahub.st/ClemEsBot1/vodka-continued
 cnf-vodkac.commit=c978c8851fe659db5a63454476f54d959ac47920
 cnf-vodkac.version=1.1.5
 cnf-vodkac.release=https://git.gtahub.st/ClemEsBot1/vodka-continued/releases/download
@@ -26,6 +36,23 @@ cnf-vodkac.asset=vodka-continued-win64.zip
 cnf-vodkac.sha256=4326affaeb2796c209f64518490b2c024860bda5dbb43def6421dcdac7e570be
 # its name in the list of checksums of a later release
 cnf-vodkac.match=vodka-continued-win64\.zip
+
+# Vodka 0.9.0 (22 Dec 2026), the last of its own makers: a fork of larp for Windows and NVIDIA cards (GPL-3.0-or-later),
+# built from its source by the part "cnf-vodka". Its first address (github.com/skuza-oss/vodka) is offline; Vodka
+# Continued's repository has its history, with this commit under the tag v0.9.0. Its program is vodka.exe (package larp).
+vodka.git=https://git.gtahub.st/ClemEsBot1/vodka-continued
+vodka.commit=e71f45ab581e2a6e4562e3dd4413ee72a29add5b
+vodka.version=0.9.0
+vodka.bin=vodka
+# as its own scripts/build-release.ps1 sets it (build-all.ps1; build-all.sh builds every larp so)
+vodka.rustflags=-C target-cpu=x86-64-v3
+# its copy of libopus names Microsoft's intsafe.h as Intsafe.h (Linux only: file names count capitals there)
+vodka.case=Intsafe.h
+# its libopus build gives the SSE4.1 files no flag when the target is Microsoft's (cl needs none); clang-cl does.
+# The program needs a processor with AVX2 anyway.
+vodka.cl=-msse4.1
+# one codegen unit, as that script builds the published program (its Cargo.toml has the fat link-time optimisation)
+vodka.units=1
 
 # VIctory Suspect 3.3.1 (called Suspect since 3.0.0; 1 Jan 2027): its engine Suspect Classic, a fork of larp by way of
 # larp-more-better, for NVIDIA cards. That release carries Classic 3.2.1. The part "cnf-suspect" takes the package its
@@ -56,15 +83,17 @@ pengvin.git=https://iris.radicle.network/z2K8fticzSEZb5PF9YDFk2GHY3V3b.git https
 pengvin.commit=e1b8efeffa02154986cac5d945c3082b4cb82fde
 pengvin.version=0.3.3
 
-# Leila 2.1.0 ("Leila Winter", 10 Dec 2026), its engine: larp at the commit Leila's engine/BASE names (leila-base),
-# renamed by Leila's engine/rename.py, with the patches of Leila's engine/patches. Built on Linux by the part
-# "leila" of build-all.sh. Leila's own launcher window is not built.
-leila-repo.git=https://github.com/tshadofr/Leila
-leila-repo.commit=7eff88ea619c6e0ae5ec457a8369a65152a2b578
-leila-base.git=https://git.larpcity.xyz/larpcity/larp https://github.com/larpcity/larp
-leila-base.commit=26f9a8e2b399cefb8937544d9692dfecd45c3feb
-# SDL3.dll beside Leila's engine and (on Windows) Vodka's program, from libsdl.org's release, as Leila's own build and Vodka's
-# scripts/get-runtimes.ps1 fetch it
+# Leila 2.5.1 (31 Dec 2026): larp renamed, with Leila's patches. Her maker publishes one program, her launcher with the
+# engine inside; the part "leila" takes the engine out of it with PlayVice itself (src/unpack.rs).
+leila.git=https://github.com/tshadofr/Leila
+leila.commit=40706032099246ed9d285a10e82ce6a1f580f9b5
+leila.version=2.5.1
+leila.release=https://github.com/tshadofr/Leila/releases/download
+leila.tag=v2.5.1
+leila.asset=leila.exe
+leila.sha256=8b74f65478c5736c68fa74582ec27cc696f47e0fabe95763dcc835ac1a411bb8
+leila.match=leila\.exe
+# SDL3.dll beside Vodka's program on Windows, from libsdl.org's release, as Vodka's scripts/get-runtimes.ps1 fetches it
 sdl3.url=https://github.com/libsdl-org/SDL/releases/download/release-3.4.20/SDL3-3.4.20-win32-x64.zip
 sdl3.sha256=368bed8b24e44ad9ea372990814f2343fcfb9e468abb7f8f4a3bc146c7304752
 sdl3.dll.sha256=66844f10251cc1c10619ed5d8e4e3224f564900ee6d69ba87d63de782addae40
@@ -76,7 +105,7 @@ fsr.loader.sha256=e2191d3c0828be45eb8affd4e3ec0378f2293adc345b772a7170edcf3b021e
 fsr.framegeneration.sha256=e6843252f58b0341a0d80f6a20bc0d840643ee95bc48c22cac08745344577bb6
 fsr.upscaler.sha256=aad4fccccb29084a655f9a4f9f613bd22c8c03fb4a0f8840148cc6543b4ccace
 fsr.license.sha256=32357259b965d6a8001e9e508ba60eda6034027c5923a7d226ffbaff813c2bfb
-# Microsoft's DirectX Shader Compiler v1.8.2502 for Linux: compiles LarpCity's replacement shaders. It is the version
+# Microsoft's DirectX Shader Compiler v1.8.2502 for Linux: compiles Vodka's replacement shaders. It is the version
 # LarpCity's v1.2.0 release was compiled with: its output is the same code as the release's shaders, with another name stamp
 # of the compiler in it. (Windows has dxc in its SDK, which Visual Studio's Build Tools install.)
 dxc.url=https://github.com/microsoft/DirectXShaderCompiler/releases/download/v1.8.2502/linux_dxc_2025_02_20.x86_64.tar.gz

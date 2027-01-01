@@ -81,26 +81,6 @@ function Need-Tools([bool]$Ask) {
     if (-not (Vc-Tools)) { Die "Visual Studio's C++ Build Tools are still not found: finish their install (a restart can be needed), then run this again." }
 }
 
-# Python 3 under the name Leila's own build script calls it by (python). Windows has a stand-in of that name that
-# only points at the Store: it prints no version.
-function Have-Python {
-    if (-not (Have python)) { return $false }
-    $v = @(Read-Out 'python' @('--version')) | Select-Object -First 1
-    "$v" -match '^Python 3\.'
-}
-
-# Need-Python ASK: Python 3 as `python`. One that is installed under Python's own starter (py) only is put on this
-# window's PATH; with ASK a missing one is offered through winget (for this user, with python on PATH).
-function Need-Python([bool]$Ask) {
-    Refresh-Path
-    if ((-not (Have-Python)) -and (Have py)) {
-        $exe = @(Read-Out 'py' @('-3', '-c', 'import sys; print(sys.executable)')) | Select-Object -First 1
-        if ($exe -and (Test-Path "$exe")) { $env:Path = (Split-Path -Parent "$exe") + ';' + $env:Path }
-    }
-    if (-not (Have-Python)) { Offer $Ask 'Python 3' 'Python.Python.3.13' '/passive InstallAllUsers=0 PrependPath=1 Include_test=0' }
-    if (-not (Have-Python)) { Die 'Python 3 is still not found: open a new window and run this again.' }
-}
-
 # Toolchain DIR: the Rust the source in DIR asks for (rust-toolchain.toml or rust-toolchain; stable without), installed
 # when it is missing. Only that file is read here; no code of the source runs. Gives the toolchain's name.
 function Toolchain($dir) {

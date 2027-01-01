@@ -54,8 +54,8 @@ after every game, a card whose `saves` or `storage` changed since its last copy 
 folder, or `off`). The newest five of a card stay, and always the furthest. They count as saves on this PC: a card
 without a save takes the furthest of them at its first Play, and a card with one asks first.
 
-**Build tools** (Windows, `tools.rs`). Settings, Game, BUILD TOOLS shows Git, Rust, the C++ Build Tools and Python 3
-(only Leila needs it), and INSTALL gets the missing ones with winget: the packages and options of `win-tools.ps1`. A
+**Build tools** (Windows, `tools.rs`). Settings, Game, BUILD TOOLS shows Git, Rust and the C++ Build Tools, and
+INSTALL gets the missing ones with winget: the packages and options of `win-tools.ps1`. A
 Play that has to build and misses one asks first and goes on by itself when they are there.
 
 **NVIDIA** (Windows, `nvheap.rs`). SET starts the chosen build's own `nv-profile` as administrator: 2048 MB, or 1024 on
@@ -199,8 +199,8 @@ Windows has the same in PowerShell: `install.cmd`, `launcher\build-all.cmd` and 
 ## The cards
 
 PlayVice itself holds none of them. `build-all.sh` (Windows: `build-all.ps1`) gets each on its first Play, as
-`sources.txt` names it: the release its makers published, checked against its SHA-256 and unchanged (Vodka Continued,
-VIctory Suspect, WingVIn), or a build from its source at the commit named there (the others):
+`sources.txt` names it: the release its makers published, checked against its SHA-256 and unchanged, or a build from its
+source at the commit named there (Vodka, PengVIn):
 
 | Card | What | Source |
 |---|---|---|
@@ -208,10 +208,9 @@ VIctory Suspect, WingVIn), or a build from its source at the commit named there 
 | VIctory Suspect (Series S, Series X), NVIDIA | 3.3.1, its engine Suspect Classic 3.2.1 (`suspect-classic.exe`; its variables are `SUSPECT_...`), the same way. Its other engine, Suspect Native, is not used | `cnf-suspect.*` |
 | WingVIn, Windows, AMD RDNA 2, 3 and 4 | 0.1.22, the Windows port of PengVIn. A program with a window, settings and updates of its own; PlayVice fetches it to `data\wingvin\app`, gives it the game folder and starts it | `wingvin.*` |
 | PengVIn, Linux, AMD RDNA 2, 3 and 4 | 0.3.3, built from its source by the part `pengvin` of `build-all.sh`. A Linux program of its own: no Proton | `pengvin.*` |
-| LarpCity 1.3.1 RC4 (Series S, Series X), Windows | Windows only: larp's release candidate v1.3.1-rc.4, built from its source on a first Play by the part `cnf-131` of `build-all.ps1` (tags `v1.3.1-rc.4` for NVIDIA, `v1.3.1-amd-rc.4` for AMD). Its own data folder (`data\cnf-131`), which starts with the saves, settings and pipelines of the build before it | https://github.com/larpcity/larp/releases |
-| Leila (Series S, Series X) | Leila's engine, which is larp at the commit Leila names, renamed, with Leila's patches (2.1.0, "Leila Winter", 10 Dec 2026: v1.3.0 and 26 commits of larp's Windows line, 41 patches). Built on a first Play by the part `leila` of `build-all` and started by PlayVice as a LarpCity card is (`run <game> --execute`, its variables are `LEILA_...`), without Leila's launcher, whose window is not built. On Linux the way Leila's own `engine/build.ps1` makes it, with cargo-xwin; larp's Linux / Proton work is not in it. On Windows by that script itself; a Leila that is installed already is used where it stands. The cards follow Leila's releases. See "Leila" below. | https://github.com/tshadofr/Leila |
-| Vodka (Series S, Series X) | The old Vodka. Its makers stopped and its source is gone, so the card shows only where its program is on the PC already (`layers/cnf-vodka`), and it has no Uninstall | none |
-| LarpCity 1.3.1 RC4 (Series S, Series X) | Linux only, and only in a package that has `layers/cnf-rc`: larp's release candidate as downloaded | https://github.com/larpcity/larp/releases |
+| LarpCity (Series S, Series X) | 1.4.3, larp itself: its makers' package for this PC (Linux; on Windows NVIDIA, AMD or Intel Arc), of which `Larp/bin` becomes `layers/cnf-larpcity/bin`. Started without its launcher, with data of its own (`data/cnf-larpcity`), which begins as a copy of the newest older LarpCity's saves and settings in PlayVice. The card follows its releases | `cnf-larpcity.*` |
+| Leila (Series S, Series X) | 2.5.1, her engine out of the one program her maker publishes, started as a LarpCity card is (its variables are `LEILA_...`), without her launcher. On Windows a Leila that is installed already is used where it stands. The cards follow her releases. See "Leila" below | `leila.*` |
+| Vodka (Series S, Series X), NVIDIA | 0.9.0, the last one of its own makers, built from its source on a first Play by the part `cnf-vodka` of `build-all`, as its own release script builds it. Its first address is offline since 22 December 2026; Vodka Continued's repository has its history, with this commit under the tag `v0.9.0`. It stays at this version | `vodka.*` |
 
 The Settings page has, for every LarpCity card (under Game and Controls):
 
@@ -246,65 +245,32 @@ The Settings page has, for every LarpCity card (under Game and Controls):
   While the game runs, the touchpad's pointing device is switched off in KWin (it moved the mouse in the game) and
   switched back on after.
 
-A release candidate of larp can stand beside these as cards of its own ("LarpCity 1.3.1 RC4"): the files of
-its official Linux package in `layers/cnf-rc` (`bin/larp.exe` named `bin/larp-linux.exe`, with a `d3dcompiler_47.dll`
-beside it), unchanged and not built here. The cards show only when that folder is there. Everything it writes
-is in `data/cnf-rc`, which starts on its first Play as a copy of the saves, settings and shader caches of LarpCity 1.3.0, where that was played
-(once, with the Proton prefix's driver cache), and each start's output is in
-`data/cnf-rc/logs/play-<card>-<time>.log`, kept through a batch file as larp's own `linux/run.sh` does.
-
-The card for larp v1.3.0 was taken out on 1 January 2027; what it wrote stays in `data/cnf-130`, and its save and
-pipelines are still offered to the other cards. The experimental own builds of larp
-(v1.2.0, v1.2.4 and v1.2.6 RC1 with our changes) were taken out on 8 December 2026: side by side they played the
-same as larp's release candidate. The card for larp v1.2.4 followed on 9 December 2026, and the release candidate's
-cards went from v1.2.6 RC1 to v1.3.1 RC2 the same day.
+Until 1.5.3 every release of larp got cards of its own (`cnf-130`, `cnf-131`, `cnf-rc`, `cnf-1-3-1`). They are one card
+now, at the newest release; what they wrote stays in `data`, and their saves and pipelines are still offered to the
+other cards (`follow.rs`).
 
 Frame generation and the frame cap stay yours (F10).
 
-### New releases of larp
+### New releases
 
-`larp.rs`. At each start, beside the window's work, larp's tags and release branches are read with `git ls-remote` from both
-places larp is at: its own site, `https://git.larpcity.xyz/larpcity/larp`, where its releases come out first, and
-`https://github.com/larpcity/larp` (no download, no account). What either has counts, so one of them being away
-does not stop the look. A final release's tag counts only once one of the two lists it as a published release
-(asked with the system's `curl`): larp's makers set such a tag before the release is out. The source of a card is
-downloaded the same way: `sources.txt` names both addresses and the first that has the commit is used. larp tags a release `v1.3.0`, a candidate `v1.3.1-rc.4`, and the builds for AMD cards and
-for Linux `v1.3.1-amd-rc.4`, `v1.3.1-linux-rc.4`; any other tag is passed over. What this PC's build has after the
-cards PlayVice has itself (Windows: 1.3.1 RC4; Linux: none, or 1.3.1 RC4 in a package with `layers/cnf-rc`) is kept
-in `data/larp-releases.txt`, and the newest of them gets two cards (`cnf-1-3-2-rc-1-s`, `-x`), as does every one
-that is built already. `PlayVice --releases` does the look by itself and prints it.
+`releases.rs` and `leila.rs`. At each start, beside the window's work, the tags of each followed fork's repository are read
+with `git ls-remote`, or with the system's `curl` from the same address where there is no Git (no download, no
+account). A release is a tag `v1.4.3` (`vodka-continued-1.1.5` for Vodka Continued); a candidate (`-rc.4`) and any other
+tag is passed over. One after the release PlayVice names itself counts once its makers' site lists it as published. What
+is found is kept in `data/<fork>-releases.txt`. `PlayVice --releases` does the look by itself and prints it.
 
-A final release is taken from its own branch, not from a tag: `release/v1.3.1`, `release/amd-v1.3.1`,
-`release/linux-v1.3.1` (the look reads `refs/tags/v*` and `refs/heads/release/*`). Since v1.3.1 larp publishes one
-release for every build under the one tag `v1.3.1`, so the AMD and Linux builds have no tag of their own, and on
-the day it came out larp's own site still held an older tag of that name. The branch's head is what the packages
-are built from, so it is the commit; a tag of the same release gives way to it, and it counts once `v1.3.1` is a
-published release. In `data/larp-releases.txt` such a release is `v1.3.1-linux` or `v1.3.1-amd`. A card that was
-built from another commit than its release's (BUILD.txt) is built again at Play.
+`offer.rs`. PlayVice does not take a release without a word. When one is out that came after the engine that is here,
+Play asks first: the release's name, what can go wrong, and three answers:
 
-The card is built by the part `larp-release` of `build-all.sh` / `build-all.ps1`: larp at `PLAY_LARP_COMMIT` (the
-commit the tag names) into `layers/PLAY_LARP_FOLDER`, with the recipe of the release PlayVice was made for. It is
-started as the other LarpCity cards are, with a data folder of its own that begins as a copy of the newest older
-card's. Tried on Linux by building `v1.3.1-linux-rc.4` this way; the Windows script's part is not run here.
+- **UPDATE**: it is downloaded on this Play, checked, and takes the engine's place. A download that fails leaves the
+  engine that was there, and the game starts with it.
+- **NOT NOW**: the engine that is here starts; the next start of PlayVice asks again.
+- **SKIP THIS RELEASE**: the same, and this release is not asked about again.
 
-### A new stable release is your choice
-
-`offer.rs`. PlayVice finds new releases by itself, but it does not take a final release without a word. When a
-final release of LarpCity, Leila or Vodka is out that came after what the chosen card runs, Play asks first: the
-release's name, what can go wrong (it may run worse on this PC; a long build from source and several GB of disk;
-pipelines made again; for Leila and Vodka, no way back to the old engine), and three answers:
-
-- **UPDATE**: LarpCity's release has a card of its own, and that card is played (it builds on its first Play; the
-  card that was played stays, with its saves and caches). Leila's or Vodka's release is built and takes the
-  engine's place.
-- **NOT NOW**: the chosen card starts; the next start of PlayVice asks again.
-- **SKIP THIS RELEASE**: the chosen card starts and this release is not asked about again. LarpCity's release
-  keeps its card in the Library.
-
-The answer is a line in `data/update-choices.txt` (`larp v1.4.0 yes`); delete the line to be asked again. Release
-candidates are not asked about: a LarpCity candidate only gets a card, a Leila candidate is passed over. Tried on
-Linux: the answers' file by tests, the question as a design picture; no final release after the cards exists yet,
-so it has not come up by itself.
+The answer is a line in `data/update-choices.txt` (`leila v2.5.2 <commit> yes`); delete the line to be asked again. A tag
+its makers move to another commit is asked about again. An engine older than the release `sources.txt` names (an
+earlier PlayVice put it there) is brought up to that one at its next Play without a question: that release was checked
+before this PlayVice came out.
 
 ### Which drive it uses
 
@@ -344,8 +310,8 @@ section).
 
 ### Ready-made cards
 
-Vodka Continued, VIctory Suspect and WingVIn are programs their makers publish. The functions `released` and
-`ready_layer` of `build-all.sh` (`Released` and `Ready-Layer` in `build-all.ps1`) download the file `sources.txt` names
+LarpCity, Leila, Vodka Continued, VIctory Suspect and WingVIn are programs their makers publish. The functions `released`
+and `ready_layer` of `build-all.sh` (`Released` and `Ready-Layer` in `build-all.ps1`) download the file `sources.txt` names
 (`<part>.tag`, `.asset`), refuse it when its SHA-256 is not `<part>.sha256`, and unpack it: nothing is compiled and
 nothing in it is changed. On Windows, when Microsoft's Visual C++ runtime is not installed, Microsoft's own installer is
 downloaded, its signature checked, and started; Windows asks for permission.
@@ -353,10 +319,8 @@ downloaded, its signature checked, and started; Windows asks for permission.
 Vodka Continued and VIctory Suspect keep larp's way of starting: `<program> run <game> --execute [--console
 series-s]`, with their variables (`LARP_...` and `SUSPECT_...`), so they are LarpCity cards with another program.
 
-**Releases** (`leila.rs`, which holds every line whose card follows its releases). Each start reads the tags of their
-repositories. A later release is asked about at the card's next Play, as Leila's is: after a yes its file is downloaded
-and checked against the `SHA256SUMS.txt` of that release, and takes the old one's place when that ends well. This has
-not run with a real later release yet: there was none on 1 January 2027.
+A later release is checked against the `SHA256SUMS.txt` its makers publish with it, or else the checksum GitHub has for
+the file. That shows a broken download; for the rest it trusts that page, which is why Play asks first.
 
 ### Leila
 
@@ -366,26 +330,15 @@ variables a LarpCity card gets, named `LEILA_...`. Leila's launcher is not neede
 (resolution, DLSS or FSR, frame generation, frame cap) are not read: they are set in the game's own menu (F10).
 Until 1.0.10 a Leila install had a card that used the launcher's command (`play ...`); that card is gone.
 
-- **The engine.** `layers/leila`, built on a first Play by the part `leila` of `build-all`. On Windows that part
-  fetches Leila's repository at the release's commit and runs Leila's own `engine\build.ps1` (which needs Python 3
-  as `python`; the script offers it through winget with the other tools), so what it makes is what Leila's package
-  carries: `leila.exe`, `shader-replace`, `SDL3.dll`, `amd\`. When a Leila install is on the PC and PlayVice has
-  built none yet, that install's `engine\leila.exe` is started instead and nothing is built.
+- **The engine.** Her maker publishes one program, `leila.exe`: her launcher, with the engine and its files inside as they
+  are (`shader-replace`, `SDL3.dll`, `amd`, `D3D12`). `unpack.rs` finds the table of those files in the program's
+  read-only data and writes them out, without starting it (`PlayVice --unpack-leila <leila.exe> <folder>`, which the part
+  `leila` of `build-all` runs). NVIDIA's DLSS and Streamline are put beside it. A release that is packed another way stops
+  there, and the engine that was there stays. When a Leila install is on the PC and `layers/leila` is not there, that
+  install's `engine\leila.exe` is started instead and nothing is downloaded.
 - **Pipelines, saves, settings.** With a Leila install on the PC (Windows) the cards use its `cache` and `data`
   where they stand, so nothing is compiled or set up again, and its `nvidia` folder for DLSS. Without one:
-  `data/leila`, and PlayVice's `nvidia` folder (the part fetches it when it is missing).
-- **Releases.** Each start reads the tags of Leila's repository (`vX.Y.Z`; `git ls-remote`, no account) and keeps
-  what it finds in `data/leila-releases.txt`. A release after 2.1.0 is asked about at the card's next Play (see "A new stable release is your choice"); after a
-  yes it is built on that Play, once, at the
-  tag's commit (`PLAY_LEILA_COMMIT`, `PLAY_LEILA_NAME` for the part), and takes the place of `layers/leila` when
-  its build ends well. A build that fails leaves the engine that is there and the game starts with it; it is not
-  tried again for that release (`data/leila-update.txt`; UNINSTALL on the card and Play builds the newest again).
-  A release whose source is made another way stops that build with what it could not do. `PlayVice --releases`
-  shows what the look finds.
-
-On Linux the card and its build ran before this; the release follow-up was tried with a made-up tag. On Windows:
-the script's steps were run under PowerShell 7 on Linux with a stand-in for the compiler (fetch, Leila's script,
-its 41 patches, SDL3 and FidelityFX fetched and checked, the record); not run on a Windows PC here.
+  `data/leila`.
 
 ### A fork of your own
 
@@ -495,12 +448,8 @@ Debian 12 or newer, Arch); `playvice.exe` carries Microsoft's C runtime itself.
 ```
 PlayVice, PlayVice.exe, icon.png
 source                                    a link to this repository: PlayVice builds missing forks with its scripts
-layers/cnf/bin/                           LarpCity, built from its source: larp-linux.exe with shader-replace/
-                                          (Linux), or on Windows larp.exe with shader-replace-nvidia/, or
-                                          larp-amd.exe with shader-replace-amd/; dlss/, fsr/ and D3D12/ from
-                                          NVIDIA, AMD and Microsoft
-layers/cnf-vodkac/bin/, cnf-suspect/bin/   the makers' release of Vodka Continued and Suspect Classic
-layers/cnf-rc/                            larp's release candidate as downloaded (Linux), when it was put there
+layers/cnf-larpcity/, cnf-vodkac/, cnf-suspect/, leila/   the makers' release of each, its program in bin/
+layers/cnf-vodka/, pengvin/               Vodka and PengVIn, built from their source
 layers/<fork>/                            a fork of your own: its program, d3dcompiler_47.dll, BUILD.txt
 nvidia/                                   NVIDIA's Streamline and DLSS DLLs (sl.*.dll, nvngx_dlss*.dll)
 data/                                     made by PlayVice: saves, caches, prefixes, logs, play.cfg, own-forks.txt,
@@ -585,7 +534,7 @@ upscaler and its mode, frame generation and Reflex only while LarpCity's setting
   `--apply` has the build write those lines into its settings file. Settings, Graphics, FOR THIS PC has the same
   as SHOW and APPLY. PlayVice adds no table of its own. Tried on Linux with LarpCity 1.3.1 on a 16 GB card: it
   answered in 5 seconds and APPLY wrote the one line it named. What the table says for a 6 or 8 GB card was not
-  tried here; Vodka 0.6.3 and Leila 2.1.0 do not have the command, and the row then says so.
+  tried here; Vodka and Leila 2.1.0 do not have the command, and the row then says so.
 - `PlayVice --measure <card> [seconds]` (Linux, LarpCity-like cards): the same start, made into a measurement.
   It presses A through the game's first menu so that the save it offers loads (larp's own scripted controller
   input, `LARP_INPUT_SCRIPT`), stands still, and stops after the seconds given (200 when left out). Frame

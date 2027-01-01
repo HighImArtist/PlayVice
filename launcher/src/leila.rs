@@ -1,28 +1,23 @@
-//! Leila on its own card: its engine started by PlayVice the way a LarpCity card is, without Leila's launcher, and
-//! kept at Leila's newest release.
+//! The forks whose cards are kept at their newest release: LarpCity, Vodka Continued, VIctory Suspect and Leila. Each has one
+//! engine here, the program its makers publish, which PlayVice starts itself, without their launcher.
 //!
-//! Leila's engine is larp renamed, with Leila's patches. PlayVice builds it from Leila's source (the part leila of
-//! build-all) into layers/leila. On Windows a Leila that is already installed is used where it stands instead: its
-//! engine until PlayVice has built one, and its pipelines, saves and settings (its `cache` and `data`) always, so
-//! nothing is compiled or set up a second time.
+//! Leila's download is one program, her launcher with the engine inside: PlayVice takes the engine out (unpack.rs) into
+//! layers/leila. On Windows a Leila that is already installed is used where it stands instead: its engine until PlayVice
+//! has its own, and its pipelines, saves and settings (its `cache` and `data`) always, so nothing is set up a second time.
 //!
-//! Leila names its releases with tags as larp does (`v2.1.0`). They are read at each start. A release after the
-//! engine that is here is the player's choice (offer.rs: Play asks once and says what can go wrong); after a yes it
-//! is built on that Play, once, and takes the engine's place when its build ends well. A build that fails leaves
-//! the engine that was there, and the game starts with it.
+//! The releases are read at each start (releases.rs). One after the engine that is here is the player's choice (offer.rs:
+//! Play asks once and says what can go wrong); after a yes it is downloaded on that Play and takes the engine's place. A
+//! download that fails leaves the engine that was there, and the game starts with it. An engine older than the release
+//! PlayVice itself names (sources.txt) is brought up to that one at its next Play.
 
 use std::path::{Path, PathBuf};
 
 use crate::installs::{Install, Kind};
-use crate::larp::{Flavor, Release, Version};
+use crate::releases::{self, Release, Version};
 
 pub const REPO: &str = "https://github.com/tshadofr/Leila";
 
-/// The release the part leila builds when no newer one is known (sources.txt names its commit).
-pub const BASE: Version = Version::new(2, 1, 0, None);
-
-/// A fork whose card is kept at its newest release: Leila, Vodka Continued and VIctory Suspect. Each has one engine
-/// here, which a newer release replaces once it is in place.
+/// A fork with one engine here.
 pub struct Line {
     /// The word in its file names and in the line of an answer: "leila".
     pub key: &'static str,
@@ -38,31 +33,37 @@ pub struct Line {
     pub exe: &'static str,
     /// What the card says it is.
     pub about: &'static str,
-    /// Its makers' own program is downloaded, nothing is compiled.
-    pub ready: bool,
 }
 
+pub static LARPCITY: Line = Line {
+    key: "larpcity",
+    name: "LarpCity",
+    repos: &["https://git.larpcity.xyz/larpcity/larp"],
+    tags: "v",
+    base: Version::new(1, 4, 3, None),
+    folder: "cnf-larpcity",
+    exe: "larp.exe",
+    about: "larp itself, which the forks come from",
+};
 pub static LEILA: Line = Line {
     key: "leila",
     name: "Leila",
     repos: &[REPO],
     tags: "v",
-    base: BASE,
+    base: Version::new(2, 5, 1, None),
     folder: "leila",
     exe: "leila.exe",
     about: "larp with Leila's patches",
-    ready: false,
 };
 pub static VODKAC: Line = Line {
     key: "vodkac",
     name: "Vodka Continued",
-    repos: &["https://git.gtahub.st/ClemEsBot1/vodka-continued", "https://codefloe.com/ClemEsBot1/vodka-continued"],
+    repos: &["https://git.gtahub.st/ClemEsBot1/vodka-continued"],
     tags: "vodka-continued-",
     base: Version::new(1, 1, 5, None),
     folder: "cnf-vodkac",
     exe: "vodka-continued.exe",
     about: "Vodka, kept going by the community",
-    ready: true,
 };
 pub static SUSPECT: Line = Line {
     key: "suspect",
@@ -73,22 +74,21 @@ pub static SUSPECT: Line = Line {
     folder: "cnf-suspect",
     exe: "suspect-classic.exe",
     about: "its engine Suspect Classic, for NVIDIA cards",
-    ready: true,
 };
-/// The Vodka Vodka Continued goes on from. Its makers stopped and its source is gone: a card only for who has it.
+/// The Vodka that Vodka Continued goes on from, as its own makers left it. It gets no releases any more and is built from
+/// its source, which is in Vodka Continued's repository.
 pub static VODKA: Line = Line {
     key: "vodka",
     name: "Vodka",
     repos: &[],
     tags: "v",
-    base: Version::new(0, 6, 3, None),
+    base: Version::new(0, 9, 0, None),
     folder: "cnf-vodka",
     exe: "vodka.exe",
-    about: "the Vodka you have: its makers stopped, and Vodka Continued goes on from it",
-    ready: false,
+    about: "the last Vodka of its own makers, for NVIDIA cards, built from its source",
 };
 /// The forks whose releases are followed.
-pub static LINES: [&Line; 3] = [&VODKAC, &SUSPECT, &LEILA];
+pub static LINES: [&Line; 4] = [&VODKAC, &LARPCITY, &SUSPECT, &LEILA];
 
 /// The newest release of each followed fork after the one PlayVice takes by itself, by the fork's key.
 pub type Newest = Vec<(&'static str, Release)>;
@@ -113,30 +113,33 @@ pub fn line(id: &str) -> Option<&'static Line> {
     LINES.into_iter().find(|l| of(id).is_some_and(|o| o.key == l.key))
 }
 
-/// The fork of a card with one engine that is not LarpCity's, followed or not.
+/// The fork of a card, followed or not.
 pub fn of(id: &str) -> Option<&'static Line> {
     let folder = id.strip_suffix("-s").or_else(|| id.strip_suffix("-x"))?;
-    [&LEILA, &VODKAC, &SUSPECT, &VODKA].into_iter().find(|l| l.folder == folder)
+    [&LEILA, &LARPCITY, &VODKAC, &SUSPECT, &VODKA].into_iter().find(|l| l.folder == folder)
 }
 
 fn newest_of(known: Vec<Release>, base: Version) -> Option<Release> {
-    let last = Version::new(0, 0, 0, None).rc;
-    known.into_iter().filter(|r| r.version.rc == last && r.version > base).max_by_key(|r| r.version)
+    known.into_iter().filter(|r| r.version.is_final() && r.version > base).max_by_key(|r| r.version)
 }
 
 impl Line {
-    /// Its releases, asked of its repository. An error says why there is no answer.
-    pub fn check(&self) -> Result<Vec<Release>, String> {
-        self.repos
+    /// Its releases, asked of its repository. A newer one counts once its makers' site lists it as published (the tag comes
+    /// first); what an earlier look kept is not asked about again. An error says why there is no answer.
+    pub fn check(&self, root: &Path) -> Result<Vec<Release>, String> {
+        let known = releases::load_from(&self.file(root));
+        let (repo, mut found) = self
+            .repos
             .iter()
-            .find_map(|repo| {
-                if self.tags == "v" {
-                    crate::larp::check_at(repo, Flavor::Plain)
-                } else {
-                    crate::larp::check_tags(repo, self.tags)
-                }
-            })
-            .ok_or_else(|| format!("{}'s releases could not be read (no Git on this PC, or no network)", self.name))
+            .find_map(|repo| Some((repo, releases::check_at(repo, self.tags)?)))
+            .ok_or_else(|| format!("{}'s releases could not be read (no network, or its site is down)", self.name))?;
+        found.retain(|r| {
+            r.version <= self.base
+                || !r.version.is_final()
+                || known.iter().any(|k| k.tag == r.tag)
+                || releases::published(repo, &self.tag(r))
+        });
+        Ok(found)
     }
 
     fn file(&self, root: &Path) -> PathBuf {
@@ -150,13 +153,13 @@ impl Line {
 
     /// Keeps what a look found (data/leila-releases.txt, data/vodka-releases.txt). True when something is new.
     pub fn remember(&self, root: &Path, found: &[Release]) -> bool {
-        crate::larp::remember_in(&self.file(root), Flavor::Plain, found)
+        releases::remember_in(&self.file(root), found)
     }
 
-    /// The release the card follows: the newest one after the release PlayVice builds by itself. Release
+    /// The release the card follows: the newest one after the release PlayVice takes by itself. Release
     /// candidates are passed over.
     pub fn newest(&self, root: &Path) -> Option<Release> {
-        newest_of(crate::larp::load_from(&self.file(root), Flavor::Plain), self.base)
+        newest_of(releases::load_from(&self.file(root)), self.base)
     }
 
     fn record(&self, root: &Path, key: &str) -> Option<String> {
@@ -174,53 +177,50 @@ impl Line {
         root.join("layers").join(self.folder).join("bin").join(self.exe).is_file()
     }
 
-    fn tried_file(&self, root: &Path) -> PathBuf {
-        root.join("data").join(format!("{}-update.txt", self.key))
-    }
-
-    /// Whether a release is still to be built: it is not the engine in layers/, and its build was not tried yet.
+    /// Whether a release is not the engine in layers/ yet.
     pub fn due(&self, root: &Path, r: &Release) -> bool {
         self.built(root).as_deref() != Some(r.commit.as_str())
-            && std::fs::read_to_string(self.tried_file(root)).ok().as_deref().map(str::trim) != Some(r.commit.as_str())
     }
 
-    /// The line of the player's answer about a release (offer.rs): "leila v2.2.0".
+    /// Whether the engine in layers/ is older than the release PlayVice itself names: one an earlier PlayVice put there.
+    fn older(&self, root: &Path) -> bool {
+        let here = || releases::parse_tag(&format!("v{}", self.recorded(root)?));
+        self.own(root) && here().is_some_and(|v| v < self.base)
+    }
+
+    /// Whether the next Play brings it up to that release: a download does, a build from source is left to the player.
+    pub fn behind(&self, root: &Path) -> bool {
+        !self.repos.is_empty() && self.older(root)
+    }
+
+    /// The line of the player's answer about a release (offer.rs): its tag and its commit, so that a tag its makers move
+    /// is asked about again.
     pub fn offer_key(&self, r: &Release) -> String {
-        format!("{} {}", self.key, r.tag)
+        format!("{} {} {}", self.key, r.tag, r.commit)
     }
 
-    /// Whether a release is built on this Play: it is due and the player said yes to it (offer.rs).
+    /// Whether a release is fetched on this Play: it is due and the player said yes to it (offer.rs).
     pub fn wanted(&self, root: &Path, r: &Release) -> bool {
         self.due(root, r) && crate::offer::choice(root, &self.offer_key(r)) == Some(true)
     }
 
-    /// Whether a build or a download may take this release. One that is built from its source: always, as its card says.
-    /// A program its makers publish ready-made: only after the player's yes, for its checksum is its makers' word
-    /// alone; without it PlayVice takes the release sources.txt names, with the checksum kept there.
+    /// Whether a download may take this release: only after the player's yes, for its checksum is its makers' word alone.
+    /// Without it PlayVice takes the release sources.txt names, with the checksum kept there.
     pub fn takes(&self, root: &Path, r: &Release) -> bool {
-        !self.ready || crate::offer::choice(root, &self.offer_key(r)) == Some(true)
+        crate::offer::choice(root, &self.offer_key(r)) == Some(true)
     }
 
-    /// Notes that a release's build was started, so that one that fails is not started at every Play.
-    pub fn tried(&self, root: &Path, r: &Release) {
-        let _ = std::fs::create_dir_all(root.join("data")).and_then(|_| std::fs::write(self.tried_file(root), &r.commit));
+    /// The version the build record names ("fork: Leila 2.2.0").
+    fn recorded(&self, root: &Path) -> Option<String> {
+        self.record(root, "fork")?.strip_prefix(self.name).map(|v| v.trim().to_string()).filter(|v| !v.is_empty())
     }
 
-    /// Forgets that note: the build was stopped by the player, not by a fault.
-    pub fn untried(&self, root: &Path) {
-        let _ = std::fs::remove_file(self.tried_file(root));
-    }
-
-    /// The version on the card: the engine that is here, else the one a first Play builds.
+    /// The version on the card: the engine that is here, else the one a first Play fetches.
     pub fn version(&self, root: &Path, newest: Option<&Release>) -> String {
         match (self.own(root), self.built(root), newest) {
             // PlayVice's own build: what its record says ("fork: Leila 2.2.0")
             (true, Some(commit), Some(r)) if commit == r.commit => r.version.text(),
-            (true, _, _) => self
-                .record(root, "fork")
-                .and_then(|n| n.strip_prefix(self.name).map(|v| v.trim().to_string()))
-                .filter(|v| !v.is_empty())
-                .unwrap_or_else(|| self.base.text()),
+            (true, _, _) => self.recorded(root).unwrap_or_else(|| self.base.text()),
             (false, _, Some(r)) if self.takes(root, r) => r.version.text(),
             (false, _, _) => self.base.text(),
         }
@@ -235,6 +235,7 @@ impl Line {
                 Some(false) => format!("; {name} {} is out (you skipped it)", r.version.text()),
                 None => format!("; {name} {} is out: Play asks whether to update", r.version.text()),
             },
+            None if self.behind(root) => format!("; {name} {} comes on the next Play", self.base.text()),
             None => format!("; follows {name}'s releases"),
         }
     }
@@ -275,7 +276,7 @@ pub fn dress(layers: &mut [crate::layers::Layer], root: &Path, installs: &[Insta
         ),
         (None, true) => "larp with Leila's patches, started by PlayVice itself; its own caches, log and saves".to_string(),
         (None, false) => {
-            "larp with Leila's patches, built from its source on a first Play; its own caches, log and saves".to_string()
+            "larp with Leila's patches, downloaded from its maker on a first Play; its own caches, log and saves".to_string()
         }
     };
     let update = LEILA.update_note(root, pending);
@@ -295,6 +296,9 @@ pub fn dress_rest(layers: &mut [crate::layers::Layer], root: &Path, newest: &New
         let version = fork.version(root, r);
         let update = if line(l.id).is_some() {
             fork.update_note(root, r.filter(|r| fork.own(root) && fork.due(root, r)))
+        } else if fork.older(root) {
+            // (built from source: an hour's work nobody asked for, so not by itself)
+            format!("; for {} {}: Uninstall, then Play", fork.name, fork.base.text())
         } else {
             String::new()
         };
@@ -316,14 +320,15 @@ mod tests {
     use super::*;
 
     fn release(tag: &str, commit: &str) -> Release {
-        Release { tag: tag.into(), commit: commit.repeat(40), version: crate::larp::parse_tag(tag).unwrap().0 }
+        Release { tag: tag.into(), commit: commit.repeat(40), version: releases::parse_tag(tag).unwrap() }
     }
 
     #[test]
-    fn the_card_follows_the_newest_release_after_the_one_playvice_builds() {
-        assert_eq!(newest_of(vec![release("v1.0.0", "a"), release("v2.0.0", "b"), release("v2.1.0", "c")], BASE), None);
+    fn the_card_follows_the_newest_release_after_the_one_playvice_names() {
+        let base = Version::new(2, 1, 0, None);
+        assert_eq!(newest_of(vec![release("v1.0.0", "a"), release("v2.0.0", "b"), release("v2.1.0", "c")], base), None);
         let found = vec![release("v2.1.0", "c"), release("v2.2.0", "d"), release("v2.1.1", "e"), release("v2.3.0-rc.1", "f")];
-        assert_eq!(newest_of(found.clone(), BASE).map(|r| r.tag), Some("v2.2.0".to_string()));
+        assert_eq!(newest_of(found.clone(), base).map(|r| r.tag), Some("v2.2.0".to_string()));
         // each fork's own base counts
         assert_eq!(
             newest_of(vec![release("v1.1.5", "a"), release("v1.1.6", "b"), release("v1.2.0-rc.1", "c")], VODKAC.base)
@@ -335,33 +340,34 @@ mod tests {
         assert_eq!((key("leila-x"), key("cnf-vodkac-s"), key("cnf-suspect-x")), (Some("leila"), Some("vodkac"), Some("suspect")));
         // the old Vodka is a card of its own, and nobody's releases are followed for it
         assert_eq!((key("cnf-vodka-s"), key("cnf-1-3-1-s"), of("cnf-vodka-s").map(|l| l.key)), (None, None, Some("vodka")));
+        assert_eq!((key("cnf-larpcity-s"), key("cnf-131-s")), (Some("larpcity"), None));
     }
 
     #[test]
-    fn a_release_is_built_once_and_the_engine_here_names_the_card() {
+    fn the_engine_here_names_the_card_and_an_older_one_is_brought_up() {
         let root = std::env::temp_dir().join(format!("playvice-leila-due-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let layer = root.join("layers").join("leila");
         std::fs::create_dir_all(layer.join("bin")).unwrap();
-        let r = release("v2.2.0", "d");
-        // nothing here yet: the card names what a first Play builds
-        assert_eq!((LEILA.version(&root, None), LEILA.version(&root, Some(&r))), ("2.1.0".to_string(), "2.2.0".to_string()));
-        // the engine of 2.1.0 is here: 2.2.0 is due, until its build was tried
+        let r = release("v9.2.0", "d");
+        let record = |version: &str, commit: &str| {
+            let text = format!("fork: Leila {version}\naddress: {REPO}\ncommit: {}\n", commit.repeat(40));
+            std::fs::write(layer.join("BUILD.txt"), text).unwrap();
+        };
+        // nothing here yet: a first Play takes the release PlayVice names, and a later one only after a yes
+        let base = LEILA.base.text();
+        assert_eq!((LEILA.version(&root, None), LEILA.version(&root, Some(&r))), (base.clone(), base.clone()));
+        assert!(!LEILA.behind(&root));
+        // an engine an earlier PlayVice put there is brought up to the release this one names
         std::fs::write(layer.join("bin").join("leila.exe"), "x").unwrap();
-        std::fs::write(layer.join("BUILD.txt"), format!("fork: Leila 2.1.0\naddress: {REPO}\ncommit: {}\n", "c".repeat(40)))
-            .unwrap();
-        assert_eq!(LEILA.version(&root, Some(&r)), "2.1.0");
-        assert!(LEILA.due(&root, &r));
-        LEILA.tried(&root, &r);
-        assert!(!LEILA.due(&root, &r));
-        // stopped by the player: it is tried again
-        LEILA.untried(&root);
-        assert!(LEILA.due(&root, &r));
-        // built: nothing is due, and the card names it
-        std::fs::write(layer.join("BUILD.txt"), format!("fork: Leila 2.2.0\naddress: {REPO}\ncommit: {}\n", "d".repeat(40)))
-            .unwrap();
-        assert!(!LEILA.due(&root, &r));
-        assert_eq!(LEILA.version(&root, Some(&r)), "2.2.0");
+        record("2.1.0", "c");
+        assert!(LEILA.behind(&root) && LEILA.due(&root, &r) && LEILA.version(&root, Some(&r)) == "2.1.0");
+        assert!(LEILA.update_note(&root, None).contains(&format!("Leila {base} comes on the next Play")));
+        record(&base, "c");
+        assert!(!LEILA.behind(&root) && LEILA.due(&root, &r));
+        record("9.2.0", "d");
+        assert!(!LEILA.behind(&root) && !LEILA.due(&root, &r));
+        assert_eq!(LEILA.version(&root, Some(&r)), "9.2.0");
         // a Leila install: its engine until PlayVice has one of its own
         let install = Install { stem: "own-leila-1".into(), kind: Kind::Leila, root: root.join("Leila"), found: true };
         std::fs::create_dir_all(install.root.join("engine")).unwrap();
@@ -387,7 +393,7 @@ mod tests {
         .unwrap();
         let r = release("v1.1.6", "b");
         // a later program is not taken without a yes, not on a first Play either
-        assert!(!VODKAC.takes(&root, &r) && LEILA.takes(&root, &r));
+        assert!(!VODKAC.takes(&root, &r));
         std::fs::rename(&layer, root.join("away")).unwrap();
         assert_eq!(VODKAC.version(&root, Some(&r)), "1.1.5");
         std::fs::rename(root.join("away"), &layer).unwrap();
@@ -397,7 +403,7 @@ mod tests {
         assert_eq!(LEILA.newest(&root), None);
         assert_eq!(
             (VODKAC.version(&root, Some(&r)), VODKAC.due(&root, &r), VODKAC.offer_key(&r)),
-            ("1.1.5".to_string(), true, "vodkac v1.1.6".to_string())
+            ("1.1.5".to_string(), true, format!("vodkac v1.1.6 {}", r.commit))
         );
         assert!(!VODKAC.wanted(&root, &r));
         crate::offer::choose(&root, &VODKAC.offer_key(&r), true);

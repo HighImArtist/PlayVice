@@ -1,8 +1,8 @@
 PlayVice
 ========
 
-One launcher for the builds of the title's compatibility layer: Vodka Continued, VIctory Suspect, LarpCity and
-Leila, and for AMD cards PengVIn (Linux) and WingVIn, its Windows port. None of them is in here: PlayVice gets the
+One launcher for the builds of the title's compatibility layer: Vodka Continued, Vodka, VIctory Suspect, LarpCity
+and Leila, and for AMD cards PengVIn (Linux) and WingVIn, its Windows port. None of them is in here: PlayVice gets the
 one you pick the first time you press Play on it. No game files are in here either: you need your own copy
 of the game (the folder with game_scarlett_master.exe).
 
@@ -41,19 +41,19 @@ The window moves (Settings, About, Motion switches that off); it stands still wh
 
 Tapes that are still in their wrapper
 -------------------------------------
-"DOWNLOADS ON FIRST PLAY" (Vodka Continued, VIctory Suspect, WingVIn): Play downloads the release its makers
+"DOWNLOADS ON FIRST PLAY" (every card but Vodka 0.9.0 and PengVIn): Play downloads the release its makers
 published, checks that it is that file to the byte, and starts it. No build tools are needed. When
 Microsoft's Visual C++ runtime is not on the PC, Play installs it first with Microsoft's own installer: click
 Yes when Windows asks.
 A card that says "BUILDS ON FIRST PLAY" is one whose program is not on this PC yet. Press Play and
-PlayVice downloads larp's source and builds it on your PC, once (a whole build, so it takes a while), then
+PlayVice downloads its source and builds it on your PC, once (an hour or more), then
 starts it. The scripts that do it are inside PlayVice. The build needs Git, Rust and, on Windows, Visual
 Studio's C++ Build Tools: when one is missing on Windows, Play says which and INSTALL AND PLAY gets them with
 winget, Windows' own installer, and then builds. Click Yes when Windows asks for permission. Settings, Game,
 BUILD TOOLS shows which are there. If a build stops, do what it names and press Play again: it carries on
 where it was.
 
-Uninstall (Library) deletes a card's program and what its build left behind, so that the next Play builds
+Uninstall (Library) deletes a card's program and what its build left behind, so that the next Play gets
 it again from nothing. Your saves and settings stay.
 
 While you play
@@ -96,16 +96,12 @@ Updates
 When this PlayVice has an update address (Settings, About shows it), each start looks there for a newer
 PlayVice, fetches it and checks it; it runs from the next start. Without one it stays as it is.
 
-New releases of LarpCity
-------------------------
-Each start asks larp's own site (git.larpcity.xyz/larpcity/larp) and its GitHub repository
-(github.com/larpcity/larp) for its release tags. A release or release
-candidate that came after the cards PlayVice has gets a card of its own in the Library, marked NEW FROM
-LARP, for your card's build (NVIDIA, AMD or Linux). It is built from its source on its first Play, like the
-others, and starts with a copy of your newest saves and settings. The cards you had stay. It needs Git on
-the PC; Settings, About says what the last look found.
-Such a release is built the way the newest one PlayVice knows is built. If larp's makers change how it is
-built, that build stops and says what it could not do, and a newer PlayVice is needed for it.
+New releases
+------------
+Each start looks for new releases of LarpCity, Leila, Vodka Continued and VIctory Suspect at their own addresses. A new
+stable release is your choice: Play on its card asks once, says what can go wrong, and you pick UPDATE, NOT NOW or
+SKIP THIS RELEASE. After UPDATE it is downloaded and takes the place of the one you had. When the download fails, the one
+you have stays. Test versions are passed over. Settings, About says what the last look found.
 
 Which drive it uses
 -------------------
@@ -179,8 +175,19 @@ Vodka's makers stopped, and Vodka Continued goes on from it. PlayVice starts it 
 without its own launcher, with saves and settings of its own: your furthest save comes along, as for every
 card. It is made for Windows and NVIDIA or AMD cards; on Linux it runs under Proton. Its own launcher has a
 second, newer renderer ("Native"); PlayVice uses the one that is called Legacy there.
-Do you still have the old Vodka? Its card stays for as long as its program is on your PC. It has no Uninstall,
-because nothing can build it again.
+
+Vodka 0.9.0
+-----------
+The last Vodka of its own makers, for NVIDIA RTX cards, with saves and settings of its own. Nobody offers it as a download any
+more, so PlayVice builds it on your PC from its source, which is in Vodka Continued's repository. That takes an hour
+or more, once, about 25 GB of free disk, and on Windows Git, Rust and Visual Studio's C++ Build Tools; Play offers to
+install what is missing. It stays at 0.9.0.
+
+LarpCity
+--------
+One card for its newest release (it had a card for each before PlayVice 1.5.4). PlayVice takes the package for your graphics
+card and starts larp without its launcher. Its first Play copies the saves and settings of an older LarpCity in
+PlayVice, once; the older one's own stay where they are, in data.
 
 VIctory Suspect
 ---------------
@@ -192,22 +199,15 @@ PengVIn is for Linux, and WingVIn is its port to Windows. They open a window of 
 are in there. PlayVice gets them, gives them your game folder and starts them. WingVIn keeps its saves and
 settings beside its program (data\wingvin) and updates itself. They do not run on NVIDIA cards.
 
-A newer Vodka Continued or VIctory Suspect: PlayVice looks at every start. When one is out, Play on the card asks
-whether you want it. When getting it fails, the one you have stays.
-
 Leila
 -----
 The cards "Leila ..., Series S" and "Series X" start Leila without Leila's launcher, the way a LarpCity card
 starts. Resolution, DLSS or FSR, frame generation and the frame cap are set in the game's own menu (F10), not
 in Leila's launcher.
 - Leila is installed on this PC already (Windows): Play starts it at once, with the pipelines, saves and
-  settings it has. Nothing is built.
-- It is not: the first Play builds it from Leila's source (a while, once). On Windows that needs Git, Rust,
-  Visual Studio's C++ Build Tools and Python 3; Play offers to install what is missing.
-- A new release of Leila or LarpCity: PlayVice finds it at a start. A new stable release is your choice: Play
-  asks once, says what can go wrong, and you pick UPDATE, NOT NOW or SKIP THIS RELEASE. Leila's is then built on
-  that Play; your pipelines, saves and settings stay, and when the build fails you keep playing the Leila you had.
-  LarpCity's gets a card of its own and the card you had stays.
+  settings it has.
+- It is not: the first Play downloads Leila's program from her maker, checks it and takes the engine out of it. No build
+  tools are needed.
 
 A fork of your own: in the Library, paste its address (https://...) in ADD A FORK OF YOUR OWN and press ADD. It gets a
 card there and is built on its first Play. It has to be built like a VIctory fork. On Linux its

@@ -34,11 +34,11 @@ pub(super) fn print_plan(id: &str) -> Result<(), String> {
         println!("\n{} is not in the package yet.", layer.label);
         steps.push(layers::build_step(&ctx, id).ok_or("no repository to build it from (source= in data/play.cfg)")?);
     } else {
-        // the forks' cards follow their releases: one the player said yes to is built before the start (once)
+        // the forks' cards follow their releases: one the player said yes to is fetched before the start
         match ctx.follows(id).filter(|(fork, r)| fork.due(&ctx.root, r)) {
             Some((fork, r)) if fork.wanted(&ctx.root, r) => {
                 println!(
-                    "\n{0} {1} is out and you said yes to it: its build comes first, once (a failed one leaves the {0} that is here).",
+                    "\n{0} {1} is out and you said yes to it: its download comes first (a failed one leaves the {0} that is here).",
                     fork.name,
                     r.version.text()
                 );
@@ -87,15 +87,12 @@ pub(super) fn build_now(id: &str) -> Result<(), String> {
     let layer = app.layers.iter().find(|l| l.id == id).ok_or(format!("no fork named {id}"))?;
     // the build needs no game folder
     let ctx = app.ctx(PathBuf::new());
-    // the forks' cards follow their releases: one after the engine that is here is built too
-    let due = ctx.follows(id).filter(|(fork, r)| fork.due(&ctx.root, r) && fork.takes(&ctx.root, r));
-    if app.present(layer) && due.is_none() {
+    // the forks' cards follow their releases: one the player said yes to comes too, and the one PlayVice names
+    let due = ctx.follows(id).filter(|(fork, r)| fork.wanted(&ctx.root, r));
+    let behind = leila::of(id).is_some_and(|fork| fork.behind(&ctx.root));
+    if app.present(layer) && due.is_none() && !behind {
         println!("{} is in the package already.", layer.label);
         return Ok(());
-    }
-    if let Some((fork, r)) = due {
-        println!("{} {} is out: building it.", fork.name, r.version.text());
-        fork.tried(&ctx.root, r);
     }
     let st = layers::build_step(&ctx, id)
         .ok_or("no repository to build it from (source= in data/play.cfg, or a folder \"source\" in the package)")?;
@@ -105,9 +102,7 @@ pub(super) fn build_now(id: &str) -> Result<(), String> {
         .current_dir(&st.cwd)
         .status()
         .map_err(|e| e.to_string())?;
-    let done = status.success()
-        && app.present(layer)
-        && due.is_none_or(|(fork, r)| !fork.due(&ctx.root, r) && fork.built(&ctx.root).as_deref() == Some(r.commit.as_str()));
+    let done = status.success() && app.present(layer) && due.is_none_or(|(fork, r)| !fork.due(&ctx.root, r));
     if done { Ok(()) } else { Err(format!("the build of {} did not finish ({status})", layer.label)) }
 }
 
@@ -388,36 +383,23 @@ pub(super) fn command(args: &[String]) -> bool {
         }
         return true;
     }
-    // `PlayVice --releases`: the start's look at larp's releases, by itself and with its outcome said
-    if args.len() == 2 && args[1] == "--releases" {
-        let (root, os, card) = (root(), system::os(), system::gpu().vendor);
-        let flavor = larp::Flavor::of(os, card);
-        match larp::check(flavor, &larp::load(&root, flavor)) {
-            Ok(found) => {
-                let new = larp::remember(&root, flavor, &found);
-                println!(
-                    "{} release tags of this PC's build at {} and {} ({}).",
-                    found.len(),
-                    larp::REPOS[0],
-                    larp::REPOS[1],
-                    if new { "some of them new here" } else { "none new here" }
-                );
-                println!("PlayVice has cards up to LarpCity {}.", larp::base(os, &root).text());
-                for r in releases_shown(&root, os, card) {
-                    println!(
-                        "card: LarpCity {} ({}, commit {}), folder {}",
-                        r.version.text(),
-                        r.tag,
-                        r.commit,
-                        r.version.folder()
-                    );
-                }
+    // `PlayVice --unpack-leila <leila.exe> <folder>`: the engine inside Leila's download (unpack.rs), for the build scripts
+    if args.len() == 4 && args[1] == "--unpack-leila" {
+        match unpack::leila(Path::new(&args[2]), Path::new(&args[3])) {
+            Ok(n) => println!("Leila's engine: {n} files."),
+            Err(e) => {
+                eprintln!("{e}");
+                std::process::exit(1);
             }
-            Err(e) => eprintln!("{e}"),
         }
+        return true;
+    }
+    // `PlayVice --releases`: the start's look at the forks' releases, by itself and with its outcome said
+    if args.len() == 2 && args[1] == "--releases" {
+        let root = root();
         for fork in leila::LINES {
             let name = fork.name;
-            match fork.check() {
+            match fork.check(&root) {
                 Ok(found) => {
                     let new = fork.remember(&root, &found);
                     println!(
@@ -428,11 +410,11 @@ pub(super) fn command(args: &[String]) -> bool {
                     );
                     match fork.newest(&root) {
                         Some(r) => println!(
-                            "{name}'s card follows {name} {} ({}, commit {}); built here: {}.",
+                            "{name}'s card follows {name} {} ({}, commit {}); here: {}.",
                             r.version.text(),
                             r.tag,
                             r.commit,
-                            if fork.due(&root, &r) { "not yet" } else { "yes, or tried" }
+                            if fork.due(&root, &r) { "not yet" } else { "yes" }
                         ),
                         None => println!("{name}'s card is at {name} {}: nothing newer.", fork.base.text()),
                     }

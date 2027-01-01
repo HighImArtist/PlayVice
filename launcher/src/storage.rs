@@ -19,27 +19,34 @@ impl App {
             .then_some(usual)
     }
 
-    /// Settings, Game, STORAGE: deletes that folder (sources, downloads and build output; every build can be made
-    /// again). Beside the window's work.
-    pub(super) fn delete_old_work(&mut self) {
-        let Some(old) = self.old_work() else { return };
+    /// The programs of cards PlayVice no longer has (an older LarpCity), and what was built for them.
+    pub(super) fn leftovers(&self) -> Vec<PathBuf> {
+        layers::leftovers(&self.root, self.work_dir().as_deref(), &self.layers)
+    }
+
+    /// Settings, Game, STORAGE: deletes folders nothing uses any more: that one (sources, downloads and build output;
+    /// every build can be made again), or the leftovers. Beside the window's work.
+    pub(super) fn delete_old(&mut self, old: Vec<PathBuf>, name: String) {
+        if old.is_empty() {
+            return;
+        }
         {
             let mut s = self.shared.lock().unwrap();
             s.busy = true;
             s.stop = false;
             s.tail = false;
             s.log = None;
-            s.status = format!("Deleting {}...", old.display());
+            s.status = format!("Deleting {name}...");
         }
         let (shared, space) = (self.shared.clone(), self.space.clone());
         std::thread::spawn(move || {
-            let done = store::remove_tree(&old);
+            let done = old.iter().try_for_each(|d| store::remove_tree(d));
             *space.lock().unwrap() = Space::default();
             let mut s = shared.lock().unwrap();
             s.busy = false;
             s.status = match done {
-                Ok(()) => format!("{} is deleted.", old.display()),
-                Err(e) => format!("Not all of {} could be deleted: {e}", old.display()),
+                Ok(()) => format!("Deleted: {name}."),
+                Err(e) => format!("Not all of {name} could be deleted: {e}"),
             };
         });
     }

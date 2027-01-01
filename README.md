@@ -7,7 +7,7 @@
 
 **[Download for Windows](https://github.com/HighImArtist/PlayVice/releases/latest/download/PlayVice.exe)** · **[Download for Linux](https://github.com/HighImArtist/PlayVice/releases/latest/download/PlayVice-linux)** · [Ask a question](https://github.com/HighImArtist/PlayVice/discussions) · [Report a bug](https://github.com/HighImArtist/PlayVice/issues/new/choose)
 
-**One launcher for Vodka Continued, VIctory Suspect, [LarpCity](https://github.com/larpcity/larp),
+**One launcher for Vodka Continued, Vodka, VIctory Suspect, [LarpCity](https://git.larpcity.xyz/larpcity/larp),
 [Leila](https://github.com/tshadofr/Leila) and WingVIn, on Windows and Linux.** Pick a tape, press Play. PlayVice gets
 the layer (its makers' own release, or built from its source on your PC), keeps every version apart, follows new
 releases and updates itself.
@@ -40,8 +40,9 @@ It works with NVIDIA and AMD cards. PlayVice finds your system, your card and Pr
 | VIctory Suspect 3.3.1 (its Suspect Classic engine) | yes | no | yes | with Proton | downloads |
 | WingVIn 0.1.22, the Windows port of PengVIn | no | RX 6000, 7000, 9000 | yes | no | downloads |
 | PengVIn 0.3.3 | no | RX 6000, 7000, 9000 | no | yes | builds |
-| LarpCity | yes | yes | yes | with Proton | builds |
-| Leila 2.1.0 | yes | yes | yes | with Proton | builds |
+| Vodka 0.9.0 | RTX | no | yes | with Proton | builds (an hour or more) |
+| LarpCity 1.4.3 | yes | yes, and Intel Arc | yes | with Proton | downloads |
+| Leila 2.5.1 | yes | yes | yes | with Proton | downloads |
 
 ## First start
 
@@ -51,20 +52,20 @@ It works with NVIDIA and AMD cards. PlayVice finds your system, your card and Pr
 3. Press Play. The first time, PlayVice gets the build: it downloads the makers' release, or it downloads the source
    and builds it on your PC, which takes a while. That happens once. After that, Play starts it right away.
 
-Vodka Continued, VIctory Suspect and WingVIn need no build tools. For the others the first build on Windows needs Git, Rust and Visual Studio's C++ Build Tools (Leila also Python 3). When one is
+Only Vodka 0.9.0 (and a fork of your own) is built on your PC. On Windows that needs Git, Rust and Visual Studio's C++ Build Tools. When one is
 missing, Play says which and installs them for you with winget after your yes (Settings, Game, BUILD TOOLS shows them
 too). On Linux `install.sh` checks the tools.
 
 ## What you get
 
-- **You can see where it comes from.** LarpCity, Leila and PengVIn are compiled on your PC from the exact commit
-  [`launcher/sources.txt`](launcher/sources.txt) names. Vodka Continued, VIctory Suspect and WingVIn are the files
-  their makers publish, unchanged, and PlayVice only uses them when their SHA-256 is the one in that list. A later
-  release comes only after your yes, and is checked against its makers' own list of checksums. The files nobody
+- **You can see where it comes from.** LarpCity, Leila, Vodka Continued, VIctory Suspect and WingVIn are the files
+  their makers publish, unchanged, and PlayVice only uses them when their SHA-256 is the one in
+  [`launcher/sources.txt`](launcher/sources.txt). Vodka 0.9.0 and PengVIn are compiled on your PC from the exact
+  commit that list names. A later
+  release comes only after your yes, and is checked against the checksum its makers' page has for it. The files nobody
   can build (NVIDIA's DLSS, AMD's FSR, Microsoft's runtime) come from their makers, with a pinned SHA-256 too.
 - **New releases, your choice.** Every start looks for new releases of LarpCity, Leila, Vodka Continued and VIctory
-  Suspect. A release candidate
-  gets a card of its own. For a new stable release, Play asks first, tells you what can go wrong, and you pick
+  Suspect. For a new stable release, Play asks first, tells you what can go wrong, and you pick
   UPDATE, NOT NOW or SKIP THIS RELEASE.
 - **Versions side by side.** Each card has its own saves, settings and caches (on Linux its own Proton prefix).
   A version that breaks something cannot break another, and going back is one click.
@@ -98,15 +99,14 @@ too). On Linux `install.sh` checks the tools.
 
 Honest status, 1 January 2027:
 
-- **Linux**: works. LarpCity 1.3.0, LarpCity 1.3.1 RC4 and Leila 2.1.0 were built and played for many hours
-  through PlayVice under Proton, on one PC with an NVIDIA card. The Leila card's update path was tried there too.
-- **Windows**: `PlayVice.exe` and the LarpCity builds are used by a few players on Windows PCs (their reports,
-  not tests done here). The Leila build on Windows
-  and the start from an existing Leila install were only run on Linux under PowerShell 7 with stand-ins, not on a
-  Windows PC yet.
-- **New in 1.5.3, and hardly tried**: getting Vodka Continued, VIctory Suspect and WingVIn was run on Linux (the
-  Windows script under PowerShell 7). Nobody has played them through PlayVice yet, and WingVIn and PengVIn need an AMD
-  card, which was not there to test with.
+- **Linux**: works. Vodka 0.9.0 and earlier versions of LarpCity and Leila were played for many hours through PlayVice
+  under Proton, on one PC with an NVIDIA card.
+- **Windows**: `PlayVice.exe` is used by a few players on Windows PCs (their reports, not tests done here), and in a
+  Windows 11 virtual machine it opened, downloaded Vodka Continued and started it.
+- **New in 1.5.4, and hardly tried**: LarpCity 1.4.3 and Leila 2.5.1 as downloads, and Vodka 0.9.0 for everybody. The
+  scripts that get them were run on Linux (the Windows script under PowerShell 7). Nobody has played these
+  through PlayVice on Windows yet.
+- WingVIn and PengVIn need an AMD card, which was not there to test with.
 - New in 1.3.1 and not tried on a real Windows PC yet: installing the build tools from the window and the NVIDIA
   button. The installer was run under Wine with stand-ins for winget and Visual Studio.
 - The question about a new stable release has not come up by itself yet: no release newer than the cards exists.
@@ -143,9 +143,9 @@ Windows PC where a step fails. Run `cargo xtask install-hooks` once, so the poli
 
 ## Credits
 
-- [LarpCity](https://github.com/larpcity/larp) and [Leila](https://github.com/tshadofr/Leila) by tshadofr are the
-  layers PlayVice builds and starts. They are their makers' work; what the window offers follows Leila's own launcher.
-- Vodka Continued, VIctory Suspect, PengVIn and WingVIn are their makers' work too. `launcher/sources.txt` has the
+- [LarpCity](https://git.larpcity.xyz/larpcity/larp) and [Leila](https://github.com/tshadofr/Leila) by tshadofr are
+  layers PlayVice gets and starts. They are their makers' work; what the window offers follows Leila's own launcher.
+- Vodka, Vodka Continued, VIctory Suspect, PengVIn and WingVIn are their makers' work too. `launcher/sources.txt` has the
   address each one comes from. WingVIn has its own window and updates itself; PlayVice only fetches and starts it.
 - PlayVice began inside a fork of [VIctory-NVIDIA](https://github.com/trustno1-coder/VIctory-NVIDIA).
 - [egui](https://github.com/emilk/egui) draws the window. Michroma, Covered By Your Grace and Barlow are the fonts.

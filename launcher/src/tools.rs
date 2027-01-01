@@ -1,5 +1,4 @@
-//! What a build needs on Windows, and how PlayVice gets it: Git, Rust and Visual Studio's C++ Build Tools, and for
-//! Leila Python 3. The window shows which are there and installs the missing ones with winget, Windows' own package
+//! What a build needs on Windows, and how PlayVice gets it: Git, Rust and Visual Studio's C++ Build Tools. The window shows which are there and installs the missing ones with winget, Windows' own package
 //! installer, with the same packages and options as win-tools.ps1. Nothing is installed without a click on INSTALL.
 //! On Linux the build scripts check their tools themselves: there is nothing to show here.
 
@@ -70,27 +69,14 @@ pub static CPP: Tool = Tool {
     page: "https://aka.ms/vs/17/release/vs_BuildTools.exe",
     there: system::has_cpp,
 };
-pub static PYTHON: Tool = Tool {
-    name: "Python 3",
-    about: "Only for building Leila.",
-    id: "Python.Python.3.13",
-    extra: Some("/passive InstallAllUsers=0 PrependPath=1 Include_test=0"),
-    page: "https://www.python.org/downloads/windows/",
-    there: system::python,
-};
-
-/// The tools a build needs: Leila's own build script also runs Python.
-pub fn needed(leila: bool) -> Vec<&'static Tool> {
-    let mut v = vec![&GIT, &RUST, &CPP];
-    if leila {
-        v.push(&PYTHON);
-    }
-    v
+/// The tools a build needs.
+pub fn needed() -> Vec<&'static Tool> {
+    vec![&GIT, &RUST, &CPP]
 }
 
 /// The ones that are not on this PC. What an installer added to PATH since PlayVice started counts too.
-pub fn missing(leila: bool) -> Vec<&'static Tool> {
-    let look = || needed(leila).into_iter().filter(|t| !t.there()).collect::<Vec<_>>();
+pub fn missing() -> Vec<&'static Tool> {
+    let look = || needed().into_iter().filter(|t| !t.there()).collect::<Vec<_>>();
     let first = look();
     if first.is_empty() {
         return first;
@@ -173,7 +159,7 @@ mod tests {
     #[test]
     fn the_window_installs_what_the_script_installs() {
         let script = include_str!("../win-tools.ps1");
-        for t in needed(true) {
+        for t in needed() {
             assert!(script.contains(&format!("'{}'", t.id)), "{}", t.id);
             if let Some(extra) = t.extra {
                 assert!(script.contains(&format!("'{extra}'")), "{extra}");
@@ -182,7 +168,6 @@ mod tests {
             assert_eq!((w[0], w[1], w[2]), ("install", "--id", t.id));
             assert_eq!(w.contains(&"--override"), t.extra.is_some());
         }
-        assert_eq!(needed(false).len(), 3);
     }
 
     /// The whole way on Windows, with stand-ins on PATH for winget, vswhere and PowerShell that only pretend (never on a
@@ -193,14 +178,14 @@ mod tests {
     fn stand_ins_are_installed_and_found() {
         assert_eq!(std::env::var("PLAY_STAND_INS").as_deref(), Ok("1"));
         let log = std::env::temp_dir().join("playvice-tools.log");
-        let before = missing(false);
+        let before = missing();
         assert_eq!(before.iter().map(|t| t.name).collect::<Vec<_>>(), [GIT.name, RUST.name, CPP.name]);
         let said = std::cell::RefCell::new(Vec::new());
         assert!(install(&before, &log, &|s| said.borrow_mut().push(s), &|| true).unwrap_err().contains("stopped"));
         said.borrow_mut().clear();
         install(&before, &log, &|s| said.borrow_mut().push(s), &|| false).unwrap();
         assert_eq!(said.borrow().len(), 3);
-        assert!(missing(false).is_empty() && crate::system::build_tools());
+        assert!(missing().is_empty() && crate::system::build_tools());
         println!("{}", std::fs::read_to_string(&log).unwrap());
     }
 

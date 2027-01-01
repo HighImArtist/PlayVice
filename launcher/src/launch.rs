@@ -9,7 +9,7 @@ impl App {
             return Vec::new();
         };
         let update = leila::follows(&self.newest, id).is_some_and(|(fork, r)| fork.wanted(&self.root, r));
-        if layers::ready(id) || self.present(layer) && !update { Vec::new() } else { tools::missing(leila::is(id)) }
+        if layers::ready(id) || self.present(layer) && !update { Vec::new() } else { tools::missing() }
     }
 
     /// The program of the chosen card that NVIDIA's shader heap is set for.
@@ -21,7 +21,7 @@ impl App {
         if let Some(fork) = leila::of(l.id) {
             return Some(self.root.join("layers").join(fork.folder).join("bin").join(fork.exe));
         }
-        Some(self.root.join("layers").join(l.file_on(self.os, self.gpu.vendor)))
+        Some(self.root.join("layers").join(l.file))
     }
 
     /// The new stable release the chosen card's Play asks about first: one that came after what the card runs and
@@ -29,35 +29,16 @@ impl App {
     pub(super) fn pending_offer(&self) -> Option<offer::Offer> {
         let id = self.choice.as_str();
         let layer = self.layers.iter().find(|l| l.id == id)?;
-        let offer = if let Some(fork) = leila::line(id) {
-            // only when its engine is here already: a first build takes the newest release anyway, and a first download
-            // the one PlayVice knows
-            let newest = leila::follows(&self.newest, id).map(|(_, r)| r);
-            let r = newest.filter(|r| self.present(layer) && fork.due(&self.root, r))?;
-            offer::Offer {
-                key: fork.offer_key(r),
-                name: format!("{} {}", fork.name, r.version.text()),
-                from: layer.label.to_string(),
-                fork: Some(fork.name),
-                card: id.to_string(),
-            }
-        } else if id.starts_with("cnf-") && leila::of(id).is_none() {
-            let r = self.releases.iter().filter(|r| r.version.is_final()).max_by_key(|r| r.version)?;
-            if larp::of(&self.releases, id).is_some_and(|mine| mine.version >= r.version) {
-                return None;
-            }
-            let end = if id.ends_with("-x") { "-x" } else { "-s" };
-            let card = format!("{}{end}", r.version.folder());
-            self.layers.iter().find(|l| l.id == card)?;
-            offer::Offer {
-                key: offer::larp_key(r),
-                name: format!("LarpCity {}", r.version.text()),
-                from: layer.label.to_string(),
-                fork: None,
-                card,
-            }
-        } else {
+        let (fork, r) = leila::follows(&self.newest, id)?;
+        // only when its engine is here already: a first Play takes the release PlayVice knows
+        if !(self.present(layer) && fork.due(&self.root, r)) {
             return None;
+        }
+        let offer = offer::Offer {
+            key: fork.offer_key(r),
+            name: format!("{} {}", fork.name, r.version.text()),
+            from: layer.label.to_string(),
+            fork: fork.name,
         };
         (offer::choice(&self.root, &offer.key).is_none() && !self.offer_later.contains(&offer.key)).then_some(offer)
     }

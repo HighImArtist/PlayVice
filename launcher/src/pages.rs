@@ -282,7 +282,7 @@ impl App {
                     && !self.vc_runtime
                     && layer.as_ref().is_some_and(|l| layers::ready(l.id) && !self.has(l))
                 {
-                    Some("Microsoft's Visual C++ runtime is not on this PC. Play installs it first: click Yes when Windows asks.")
+                    Some("Microsoft's Visual C++ runtime is not on this PC. Play installs it first. Windows asks for permission, sometimes only with a flashing shield in the taskbar: click it, then Yes.")
                 } else if self.os == Os::Windows && !self.vc_runtime {
                     Some("Install Microsoft's Visual C++ Redistributable (x64) first: https://aka.ms/vc14/vc_redist.x64.exe")
                 } else {
@@ -878,10 +878,8 @@ impl App {
                 }
             });
             ui.add_space(6.0);
-            let said = match o.fork {
-                Some(name) => format!("NOT NOW and SKIP start the {name} you have. NOT NOW asks again the next time PlayVice starts; SKIP does not ask for this release again."),
-                None => "NOT NOW and SKIP start the card you chose. NOT NOW asks again the next time PlayVice starts; SKIP does not ask again, and the release keeps its card in the Library.".to_string(),
-            };
+            let name = o.fork;
+            let said = format!("NOT NOW and SKIP start the {name} you have. NOT NOW asks again the next time PlayVice starts; SKIP does not ask for this release again.");
             note(ui, &said);
         });
         if let Some(a) = answer {
@@ -1129,7 +1127,7 @@ impl App {
         }
         // not for a build that came as a download: no script makes it again
         let own = crate::installs::of(&self.installs, l.id).filter(|_| crate::installs::is(l.id)).map(|a| a.found);
-        let removable = present && self.can_build(l) && !l.id.starts_with("cnf-rc") && !layers::gone(l.id);
+        let removable = present && self.can_build(l);
         if removable && button_at(ui, b2, "UNINSTALL", !busy, Kind::Plain) {
             self.confirm = Some(l.id.to_string());
         }
@@ -1410,7 +1408,7 @@ impl App {
         let moved = self.root != self.base;
         let mut to_root: Option<Option<PathBuf>> = None;
         let mut to_work: Option<Option<PathBuf>> = None;
-        let mut delete_old = false;
+        let (mut delete_old, mut delete_leftovers) = (false, false);
         group(ui, "STORAGE", |ui| {
             let about = format!(
                 "The game programs PlayVice built, your saves and settings, the caches and the logs{}. MOVE puts all of it in a folder on another drive and starts PlayVice again: nothing is lost and nothing is built again.{}",
@@ -1476,6 +1474,22 @@ impl App {
                     crate::open_folder(&old);
                 }
             }
+            let old = self.leftovers();
+            if !old.is_empty() {
+                ui.add_space(6.0);
+                let asking = self.confirm.as_deref() == Some("leftovers");
+                let names: Vec<_> = old.iter().filter_map(|d| d.file_name()).map(|n| n.to_string_lossy()).collect();
+                let about = format!(
+                    "Programs and sources of builds PlayVice no longer has: {}. Nothing uses them. Your saves and settings of those builds stay.",
+                    names.join(", ")
+                );
+                if theme::setting_row(ui, "Older builds", &about, |ui| {
+                    theme::btn(ui, if asking { "SURE?" } else { "DELETE" }, size, Kind::Danger, !busy).clicked()
+                }) {
+                    self.confirm = (!asking).then(|| "leftovers".to_string());
+                    delete_leftovers = asking;
+                }
+            }
             if change
                 && let Some(to) = rfd::FileDialog::new().set_title("The folder PlayVice downloads and builds in").pick_folder()
             {
@@ -1495,8 +1509,12 @@ impl App {
         if let Some(to) = to_root {
             self.move_store(to.as_deref());
         }
-        if delete_old {
-            self.delete_old_work();
+        if delete_old && let Some(old) = self.old_work() {
+            let name = old.display().to_string();
+            self.delete_old(vec![old], name);
+        }
+        if delete_leftovers {
+            self.delete_old(self.leftovers(), "the older builds".into());
         }
     }
 
@@ -1679,13 +1697,11 @@ impl App {
                 note(ui, "Looking which tools are on this PC...");
                 return;
             };
-            // Python is only for Leila: it has a button of its own and does not make the rest incomplete
-            let left: Vec<&'static crate::tools::Tool> =
-                list.iter().filter(|(t, there)| !there && t.name != crate::tools::PYTHON.name).map(|(t, _)| *t).collect();
+            let left: Vec<&'static crate::tools::Tool> = list.iter().filter(|(_, there)| !there).map(|(t, _)| *t).collect();
             let about = if left.is_empty() {
                 "Everything a build needs is on this PC."
             } else {
-                "PlayVice builds the cards on your PC and needs these for it. INSTALL gets the missing ones from their makers with winget, Windows' own installer. Click Yes when Windows asks for permission."
+                "Only Vodka 0.9.0 and a fork of your own are built on your PC and need these; the other cards are downloads. INSTALL gets the missing ones from their makers with winget, Windows' own installer. Click Yes when Windows asks for permission."
             };
             if theme::setting_row(ui, if left.is_empty() { "Ready to build" } else { "Install what is missing" }, about, |ui| {
                 !left.is_empty() && theme::btn(ui, "INSTALL", vec2(130.0, 32.0), Kind::Primary, !busy).clicked()
@@ -1693,17 +1709,10 @@ impl App {
                 get = Some(left.clone());
             }
             for (tool, there) in &list {
-                let python = tool.name == crate::tools::PYTHON.name;
-                if theme::setting_row(ui, tool.name, tool.about, |ui| {
-                    if python && !there {
-                        return theme::btn(ui, "INSTALL", vec2(130.0, 32.0), Kind::Plain, !busy).clicked();
-                    }
+                theme::setting_row(ui, tool.name, tool.about, |ui| {
                     let (text, tone) = if *there { ("INSTALLED", theme::SUCCESS) } else { ("MISSING", theme::WARN) };
                     ui.label(egui::RichText::new(text).font(theme::strong(13.5)).color(tone));
-                    false
-                }) {
-                    get = Some(vec![tool]);
-                }
+                });
             }
         });
         if let Some(list) = get {
@@ -2282,15 +2291,6 @@ impl App {
                 }
                 None => theme::setting_row(ui, "Updates", &from, |_| ()),
             }
-            let looked = self.shared.lock().unwrap().release_note.clone().unwrap_or_else(|| "Not looked yet.".to_string());
-            theme::setting_row(
-                ui,
-                "LarpCity releases",
-                &format!(
-                    "A start asks larp's repository for releases after the ones PlayVice has cards for, and puts a new one in the Library. A new stable release is your choice: Play asks once and says what can go wrong. {looked}"
-                ),
-                |_| (),
-            );
             for fork in crate::leila::LINES {
                 let name = fork.name;
                 let looked = self
@@ -2306,7 +2306,7 @@ impl App {
                     ui,
                     &format!("{name} releases"),
                     &format!(
-                        "A start asks {name}'s repository for a release after the one {name}'s card is at. It is your choice: Play asks once and says what can go wrong; after a yes it is built, and a build that fails keeps the {name} that is here. {looked}"
+                        "A start asks {name}'s repository for a release after the one {name}'s card is at. It is your choice: Play asks once and says what can go wrong; after a yes it is downloaded from its makers, and a download that fails keeps the {name} that is here. {looked}"
                     ),
                     |_| (),
                 );

@@ -1,15 +1,9 @@
-//! A new stable release is the player's choice. PlayVice finds the releases of LarpCity and Leila by itself (each
-//! start reads their tags), but a final release that came after what the chosen card runs is not taken without a
-//! word: Play asks once, says what can go wrong, and keeps the answer in data/update-choices.txt (a line for each
-//! release: `larp v1.4.0 yes`). "Not now" is no answer: the next start of PlayVice asks again.
-//!
-//! - LarpCity: the release has a card of its own (larp.rs). Updating is playing that card; the card that was
-//!   played stays, with its saves and caches.
-//! - Leila: there is one engine. Updating builds the release and puts it in the engine's place (leila.rs).
+//! A new stable release is the player's choice. PlayVice finds the releases of its forks by itself (each start reads their
+//! tags), but a final release that came after what the chosen card runs is not taken without a word: Play asks once,
+//! says what can go wrong, and keeps the answer in data/update-choices.txt (a line for each release:
+//! `leila v2.5.2 <commit> yes`). "Not now" is no answer: the next start of PlayVice asks again.
 
 use std::path::{Path, PathBuf};
-
-use crate::larp::Release;
 
 /// What Play asks about.
 #[derive(Clone)]
@@ -20,15 +14,8 @@ pub struct Offer {
     pub name: String,
     /// What the chosen card runs now: its label.
     pub from: String,
-    /// A fork with one engine here, which the release replaces (Leila, Vodka): its name. None for LarpCity,
-    /// whose release gets a card of its own.
-    pub fork: Option<&'static str>,
-    /// The card a yes plays: the release's own (LarpCity) or the chosen one (Leila).
-    pub card: String,
-}
-
-pub fn larp_key(r: &Release) -> String {
-    format!("larp {}", r.tag)
+    /// The fork, whose one engine here the release replaces.
+    pub fork: &'static str,
 }
 
 fn file(root: &Path) -> PathBuf {
@@ -61,21 +48,14 @@ pub fn choose(root: &Path, key: &str, yes: bool) {
 }
 
 /// What can go wrong, said before the player answers: a few words and the sentence behind them.
-pub fn risks(fork: Option<&str>) -> Vec<(&'static str, String)> {
-    let ready = fork.is_some_and(|name| crate::leila::LINES.iter().any(|l| l.name == name && l.ready));
-    let mut v = vec![
+pub fn risks(name: &str) -> Vec<(&'static str, String)> {
+    vec![
         ("It may run worse", "A new release can run slower, look wrong or crash on your PC, also when the one you have runs well. Nobody tried it on your PC.".to_string()),
-        if ready { ("Nobody checked it for you", "It is the program its makers publish, and PlayVice only sees that it is the file on their own list. The release you have was looked at before PlayVice offered it; this one was not.".to_string()) } else { ("A long build first", "It is built from its source before it starts. That takes a while (an hour or more on a slow PC) and needs several GB of free disk.".to_string()) },
+        ("Nobody checked it for you", "It is the program its makers publish, and PlayVice only sees that it is the file on their own list. The release you have was looked at before PlayVice offered it; this one was not.".to_string()),
         ("Stutter at first", "The game makes its pipelines again on the first runs.".to_string()),
-    ];
-    match fork {
-        Some(name) => {
-            v.push(("No way back from here", format!("{name} has one engine here: the new one takes its place when its build ends well, and PlayVice cannot bring the old one back. A build that fails leaves the engine you have.")));
-            v.push(("Saves stay, settings may not fit", "Your saves and settings are kept. Settings or mods made for the old release may not fit the new one.".to_string()));
-        }
-        None => v.push(("Going back is one click", "It gets a card of its own with a copy of your saves and settings. The card you play now stays as it is, in the Library.".to_string())),
-    }
-    v
+        ("No way back from here", format!("{name} has one engine here: the new one takes its place, and PlayVice cannot bring the old one back. A download that fails leaves the engine you have.")),
+        ("Saves stay, settings may not fit", "Your saves and settings are kept. Settings or mods made for the old release may not fit the new one.".to_string()),
+    ]
 }
 
 #[cfg(test)]

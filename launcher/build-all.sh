@@ -1,28 +1,27 @@
 #!/usr/bin/env bash
-# build-all.sh: builds PlayVice and LarpCity into one package folder. You bring only your own copy of the game (the
+# build-all.sh: puts PlayVice and the programs of its cards into one package folder. You bring only your own copy of the game (the
 # folder with game_scarlett_master.exe); PlayVice asks for it on its first start.
 #
 #   launcher/build-all.sh [package folder]                 everything; default folder: PlayVice/ beside this repository
 #   launcher/build-all.sh --only NAME [--only NAME] [package folder]      only these parts, the rest is left as it is
-#       NAME: launcher (PlayVice for Linux), launcher-windows, nvidia, and the cards, which are built only when named:
-#             cnf-vodkac (Vodka Continued), cnf-suspect (Suspect Classic), pengvin (PengVIn, for AMD cards), leila
+#       NAME: launcher (PlayVice for Linux), launcher-windows, nvidia, and the cards, only when named: cnf-vodkac
+#             (Vodka Continued), cnf-vodka (Vodka), cnf-larpcity (LarpCity), cnf-suspect (Suspect Classic), leila,
+#             pengvin (PengVIn, for AMD cards)
 #
-# install.sh uses "--only launcher --only nvidia": PlayVice itself, no card. Each card is then built the first time you
-# press Play on it: PlayVice runs "--only <part>" of this script for LarpCity's cards, and build-fork.sh for a fork of
-# your own.
+# install.sh uses "--only launcher --only nvidia": PlayVice itself, no card. Each card comes the first time you press Play
+# on it: PlayVice runs "--only <part>" of this script for its own cards, and build-fork.sh for a fork of your own.
 #
-# - LarpCity is compiled from its source at the exact commit in sources.txt (its Linux / Proton build, with its
-#   replacement shaders). Nothing in its source is changed.
-# - What cannot be built comes from its maker, each file checked against the SHA-256 in sources.txt: NVIDIA's Streamline
-#   and DLSS, AMD's FidelityFX, Microsoft's d3dcompiler_47.dll, its Direct3D 12 runtime and its shader compiler dxc (a
-#   tool of LarpCity's build).
+# - Most cards are the programs their makers publish, unchanged, checked against the SHA-256 in sources.txt. Vodka and
+#   PengVIn are compiled from their source at the exact commit there. Nothing in a source is changed.
+# - What goes beside them comes from its maker, each file checked the same way: NVIDIA's Streamline and DLSS, AMD's
+#   FidelityFX, Microsoft's d3dcompiler_47.dll, its Direct3D 12 runtime and its shader compiler dxc (a tool of Vodka's
+#   build).
 # - PlayVice itself is built for Linux and Windows.
-# A full first run downloads about 1 GB and compiles PlayVice (twice) and LarpCity: count on half an hour or more. Later runs
-# reuse what they can (sources, downloads and build output in PLAY_WORK, default ~/.cache/play-build; about 25 GB).
+# Sources, downloads and build output stay in PLAY_WORK (default ~/.cache/play-build; up to 25 GB) for the next run.
 # A package folder that already exists keeps its data/ (saves, caches, settings); its programs are replaced.
 #
-# Needs: git, curl, unzip, sha256sum, python3, clang and Rust through rustup (https://rustup.rs). cargo-xwin builds
-# the Windows programs with clang and Rust's own LLVM tools. Rust's own parts (toolchains, cargo-xwin) are installed when
+# A card that is only downloaded needs curl, unzip and sha256sum. A build needs them too, and git, python3, clang and Rust
+# through rustup (https://rustup.rs): cargo-xwin builds the Windows programs with clang and Rust's own LLVM tools. Rust's own parts (toolchains, cargo-xwin) are installed when
 # missing. Settings: JOBS (parallel compile jobs, default all threads), NICE (default 10: the desktop stays usable).
 set -euo pipefail
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
@@ -38,7 +37,7 @@ while [ $# -gt 0 ]; do
     esac
 done
 OUT=$(realpath -m "${OUT:-$REPO/../PlayVice}")
-PARTS="launcher launcher-windows nvidia larp-release leila cnf-vodkac cnf-suspect pengvin"
+PARTS="launcher launcher-windows nvidia cnf-vodkac cnf-vodka cnf-larpcity cnf-suspect leila pengvin"
 for o in "${ONLY[@]}"; do
     case " $PARTS " in *" $o "*) ;; *) echo "build-all: no part named $o (there are: $PARTS)" >&2; exit 2 ;; esac
 done
@@ -52,24 +51,20 @@ NICE=${NICE:-10}
 TARGET=x86_64-pc-windows-msvc
 # blake3 in Rust instead of assembly that needs Microsoft's assembler (the same program either way)
 export CARGO_FEATURE_PURE=1
+# the sources are public: nobody is asked for an account
+export GIT_TERMINAL_PROMPT=0 GIT_ASKPASS=
 
 say() { printf '\n== %s\n' "$*"; }
 die() { printf 'build-all: %s\n' "$*" >&2; exit 1; }
 need() { command -v "$1" >/dev/null 2>&1; }
 src() {
-    # the part larp-release: its source is larp's repository at the commit the environment names (see below)
+    # a release that came after sources.txt: the environment names it (its commit, for the build record)
+    local given=${1%.commit}; given="PLAY_${given#cnf-}_COMMIT"; given=${given^^}
     case "$1" in
-        larp-release.git) echo "https://git.larpcity.xyz/larpcity/larp https://github.com/larpcity/larp" ;;
-        larp-release.commit) echo "${PLAY_LARP_COMMIT:-}" ;;
-        larp-release.package) echo larp ;;
-        # the part leila: a release of Leila that came after sources.txt, when the environment names its commit
-        leila-repo.commit) if [ -n "${PLAY_LEILA_COMMIT:-}" ]; then echo "$PLAY_LEILA_COMMIT"; else sed -n "s/^$1=//p" "$HERE/sources.txt" | head -n 1; fi ;;
-        # the parts cnf-vodkac and cnf-suspect: a release that came after sources.txt, when the environment names it
-        # (its commit, for the build record)
-        cnf-vodkac.commit) if [ -n "${PLAY_VODKAC_COMMIT:-}" ]; then echo "$PLAY_VODKAC_COMMIT"; else sed -n "s/^$1=//p" "$HERE/sources.txt" | head -n 1; fi ;;
-        cnf-suspect.commit) if [ -n "${PLAY_SUSPECT_COMMIT:-}" ]; then echo "$PLAY_SUSPECT_COMMIT"; else sed -n "s/^$1=//p" "$HERE/sources.txt" | head -n 1; fi ;;
-        *) sed -n "s/^$1=//p" "$HERE/sources.txt" | head -n 1 ;;
+        cnf-vodkac.commit | cnf-larpcity.commit | cnf-suspect.commit | leila.commit)
+            [[ "${!given:-}" =~ ^[0-9a-f]{40}$ ]] && { echo "${!given}"; return; } ;;
     esac
+    sed -n "s/^$1=//p" "$HERE/sources.txt" | head -n 1
 }
 
 case "$OUT" in / | "$HOME" | "$REPO" | "$HERE") die "not a package folder: $OUT" ;; esac
@@ -86,18 +81,26 @@ for d in "${tool_path[@]}"; do if [ -d "$d" ]; then PATH="$d:$PATH"; fi; done
 need clang || for d in /usr/lib/llvm-*/bin /usr/lib64/llvm*/bin /opt/llvm*/bin; do
     [ -x "$d/clang" ] && { PATH="$PATH:$d"; break; }
 done
+# a run that only downloads what makers publish needs no compiler
+tools="git curl unzip sha256sum python3 clang" READY=
+if [ ${#ONLY[@]} -gt 0 ]; then
+    READY=1
+    for o in "${ONLY[@]}"; do case "$o" in nvidia | cnf-vodkac | cnf-larpcity | cnf-suspect | leila) ;; *) READY= ;; esac; done
+fi
+[ -z "$READY" ] || tools="curl unzip sha256sum"
 missing=()
-for t in git curl unzip sha256sum python3 clang; do need "$t" || missing+=("$t"); done
+for t in $tools; do need "$t" || missing+=("$t"); done
 if ((${#missing[@]})); then
-    hint="your system's package manager: git curl unzip python3 clang"
-    if need apt-get; then hint="sudo apt-get install git curl unzip python3 clang"
-    elif need dnf; then hint="sudo dnf install git curl unzip python3 clang"
-    elif need pacman; then hint="sudo pacman -S --needed git curl unzip python clang"
-    elif need zypper; then hint="sudo zypper install git curl unzip python3 clang"
+    tools=${tools/sha256sum/}
+    hint="your system's package manager: $tools"
+    if need apt-get; then hint="sudo apt-get install $tools"
+    elif need dnf; then hint="sudo dnf install $tools"
+    elif need pacman; then hint="sudo pacman -S --needed ${tools/python3/python}"
+    elif need zypper; then hint="sudo zypper install $tools"
     fi
     die "missing: ${missing[*]}. Install them with: $hint"
 fi
-need rustup || die "Rust is missing. Install it from https://rustup.rs (then open a new terminal), and run this again."
+[ -n "$READY" ] || need rustup || die "Rust is missing. Install it from https://rustup.rs (then open a new terminal), and run this again."
 # a Rust toolchain for a source folder, as its rust-toolchain.toml names it, with the Windows target
 toolchain() {
     local ch
@@ -148,7 +151,7 @@ get() {
 # check SHA256 FILE
 check() { echo "$1  $2" | sha256sum -c --status || die "$2 is not the file sources.txt names (SHA-256)"; }
 
-# ---------------------------------------------------------------- LarpCity, from its source
+# ---------------------------------------------------------------- what goes beside a program
 d3d="$WORK/dl/d3dcompiler_47.dll"
 D3D_DONE=
 # d3dcompiler: Microsoft's d3dcompiler_47.dll in $d3d, checked (fetched once)
@@ -269,47 +272,62 @@ beside() {
     cp "$d3d" "$bin/"
 }
 
-# cnf_layer KEY FOLDER NAME: larp from the source of KEY (sources.txt) as layers/FOLDER, with what its own package
-# carries beside the program
-cnf_layer() {
-    local key=$1 folder=$2 name=$3 dir new
+# streamline DIR: NVIDIA's Streamline for DLSS frame generation into DIR, each file checked
+streamline() {
+    local dir=$1 sl f
+    sl=$(get streamline); mkdir -p "$dir"
+    for f in sl.interposer.dll sl.common.dll sl.dlss_g.dll sl.reflex.dll sl.pcl.dll nvngx_dlssg.dll; do
+        unzip -p "$sl" "bin/x64/$f" > "$dir/$f" || die "no $f in $sl"
+        check "$(src "streamline.$f.sha256")" "$dir/$f"
+    done
+    for f in license.txt 3rd-party-licenses.md; do unzip -p "$sl" "$f" > "$dir/$f" || die "no $f in $sl"; done
+}
+
+# Vodka (layers/cnf-vodka): only when named. A fork of larp for Windows and NVIDIA cards (github.com/skuza-oss/vodka,
+# GPL-3.0-or-later; that address is offline, Vodka Continued's repository has its source), built from its source at the
+# commit sources.txt names, the way its own scripts/build-release.ps1 builds its program: larp's recipe, the program
+# named vodka.exe. Nothing in its source is changed. Its launcher window and its installer are not built, and what
+# its launcher offers to download is not fetched, except what a LarpCity package carries beside the program.
+if asked cnf-vodka; then
+    name="Vodka $(src vodka.version)"
     d3dcompiler
-    say "$name (from its source: the Linux / Proton build and its shaders)"
-    larp "$key"
-    dir="$WORK/src/$key"
-    new="$OUT/layers/$folder.new"
+    say "$name (from its source: the Windows program and its shaders)"
+    larp vodka
+    dir="$WORK/src/vodka"
+    new="$OUT/layers/cnf-vodka.new"
     rm -rf -- "$new" && mkdir -p "$new/bin"
     beside "$dir" "$new/bin"
-    cp "$dir/docs/controls.example.ini" "$new/"
-    record "$new" "$name (Linux)" "$key" <<END
-$name (LarpCity), the Linux / Proton build, from larp's source at the commit of its release.
-Built as larp's own linux/build.sh builds it (RUSTFLAGS "-C target-cpu=x86-64-v3"): the program needs a processor with AVX2.
-bin/shader-replace: larp's replacement shaders, compiled from the same source by Microsoft's dxc ($(basename "$(src dxc.url)")).
-bin/dlss is NVIDIA's (its Streamline kit), bin/fsr AMD's, bin/D3D12 and d3dcompiler_47.dll Microsoft's: see sources.txt.
-Not in here: Microsoft's Visual C++ runtime DLLs, which LarpCity's package has beside the program. Proton has its own.
+    # No SDL3.dll beside it on Linux (build-all.ps1 puts it there on Windows): with it Vodka tells SDL to leave Sony's
+    # controllers to its own reader, and a controller that is plugged in again during a game is then read by
+    # neither. Without it Vodka reads XInput beside its own reader, as a LarpCity card does here, and Wine shows
+    # the controller that came back there. Under Proton a PlayStation controller reaches Vodka's own reader anyway.
+    # NVIDIA's Streamline, which Vodka's DLSS frame generation goes through
+    streamline "$new/bin/streamline"
+    record "$new" "$name" vodka <<END
+$name (github.com/skuza-oss/vodka), a fork of larp for Windows and NVIDIA cards, from its source at the commit of its release.
+Built as its own scripts/build-release.ps1 builds its program (RUSTFLAGS "-C target-cpu=x86-64-v3", fat link-time
+optimisation, one codegen unit): it needs a processor with AVX2.
+bin/shader-replace: its replacement shaders, compiled from the same source by Microsoft's dxc ($(basename "$(src dxc.url)")).
+bin/dlss and bin/streamline are NVIDIA's (its Streamline kit; DLSS frame generation goes through bin/streamline),
+bin/fsr AMD's, bin/D3D12 and d3dcompiler_47.dll Microsoft's: see sources.txt. No SDL3.dll on Linux: controllers
+come through XInput and Vodka's own reader of PlayStation controllers, as in a LarpCity card.
+Vodka is made for Windows. Under Proton it is started the way a LarpCity card is; its makers do not support that.
+Not in here: Vodka's launcher, and what that launcher downloads besides (MFG-Unlocker, XeSS).
 END
-    cp "$dir/target/$TARGET/release/larp.exe" "$new/bin/larp-linux.exe"
-    rm -rf -- "${OUT:?}/layers/$folder" && mv "$new" "$OUT/layers/$folder"
-}
-# A release of larp that came after this script was written (the part larp-release, only when named; PlayVice finds
-# such releases and starts this): larp at the commit PLAY_LARP_COMMIT, as layers/PLAY_LARP_FOLDER, built the way
-# larp's own linux/build.sh builds it. A release that needs another recipe stops here with what could not be done.
-if asked larp-release; then
-    [[ "${PLAY_LARP_COMMIT:-}" =~ ^[0-9a-f]{40}$ ]] || die "larp-release: PLAY_LARP_COMMIT has to name a commit (40 hex digits)"
-    [[ "${PLAY_LARP_FOLDER:-}" =~ ^cnf-[a-z0-9-]{1,40}$ ]] || die "larp-release: PLAY_LARP_FOLDER has to name the card's folder (cnf-...)"
-    cnf_layer larp-release "$PLAY_LARP_FOLDER" "${PLAY_LARP_NAME:-LarpCity (a newer release)}"
+    cp "$dir/target/$TARGET/release/vodka.exe" "$new/bin/vodka.exe"
+    rm -rf -- "${OUT:?}/layers/cnf-vodka" && mv "$new" "$OUT/layers/cnf-vodka"
 fi
 
-# released KEY: the file a fork's makers published for a release, in $WORK/dl; prints its path. The release sources.txt
-# names is checked against the SHA-256 there. One that came after (TAG in the environment, see tag_of) is checked
-# against the list of checksums its makers publish with it (SHA256SUMS.txt): that shows a broken download, and trusts
-# the makers' own page for the rest.
+# ---------------------------------------------------------------- what makers publish
+# released KEY [VARIANT]: the file a fork's makers published for a release, in $WORK/dl; prints its path. VARIANT: whose
+# package of it (KEY.VARIANT.asset). The release sources.txt names is checked against the SHA-256 there. One that came
+# after (TAG in the environment, see tag_of) is checked against the checksum its makers' page has for it (SHA256SUMS.txt,
+# or GitHub's own): that shows a broken download, and trusts that page for the rest.
 released() {
-    local key=$1 tag base sums name sum file
-    base=$(src "$key.release"); tag=$(tag_of "$key"); name=$(src "$key.asset"); sum=$(src "$key.sha256")
+    local key=$1 of=$1${2:+.$2} tag base name sum file
+    base=$(src "$key.release"); tag=$(tag_of "$key"); name=$(src "$of.asset"); sum=$(src "$of.sha256")
     if [ "$tag" != "$(src "$key.tag")" ]; then
-        sums=$(curl -fsSL --retry 3 "$base/$tag/SHA256SUMS.txt") || die "$key: no list of checksums at $base/$tag"
-        read -r sum name < <(printf '%s\n' "$sums" | tr -d '\r*' | grep -E "^[0-9a-f]{64} +$(src "$key.match")\$" | head -n 1) || die "$key: $tag has no file this script knows"
+        read -r sum name < <(sums "$base" "$tag" | grep -E "^[0-9a-f]{64} +$(src "$of.match")\$" | head -n 1) || die "$key: no checksum this script knows at $base/$tag"
     fi
     mkdir -p "$WORK/dl/$key-$tag"
     file="$WORK/dl/$key-$tag/$name"
@@ -319,6 +337,16 @@ released() {
         mv "$file.part" "$file"
     fi
     printf '%s\n' "$file"
+}
+# sums BASE TAG: the checksums of a release's files, "SHA256  NAME" a line
+sums() {
+    local repo=${1#https://github.com/}
+    curl -fsSL --retry 3 "$1/$2/SHA256SUMS.txt" 2>/dev/null | tr -d '\r*' && return
+    [ "$repo" != "$1" ] || return 1
+    # GitHub counts one for each file itself
+    curl -fsSL --retry 3 "https://api.github.com/repos/${repo%/releases/download}/releases/tags/$2" | tr ',' '\n' |
+        sed -nE 's/^.*"name": *"([0-9A-Za-z._-]+)".*$/n \1/p; s/^.*"digest": *"sha256:([0-9a-f]{64})".*$/d \1/p' |
+        awk '$1 == "n" { name = $2 } $1 == "d" { print $2 "  " name }'
 }
 # tag_of KEY: the release of a fork this run takes: the one the environment names (PLAY_VODKAC_TAG), else sources.txt's
 tag_of() {
@@ -333,36 +361,41 @@ fork_name() {
     [[ "$given" =~ ^"$name"\ [0-9A-Za-z.\ ]{1,30}$ ]] || die "$key: $1 has to be $name and a version"
     echo "$given"
 }
-# ready_layer KEY NAME EXE: a fork's own published Windows program as layers/KEY, unpacked into bin. Nothing is
-# compiled and nothing in it is changed. What the build record says comes on stdin.
+# ready_layer KEY NAME EXE [VARIANT]: a fork's own published Windows program as layers/KEY, unpacked into bin (from the
+# folder KEY.inside of its package). Nothing is compiled and nothing in it is changed. What the build record says comes on
+# stdin.
 ready_layer() {
-    local key=$1 name=$2 exe=$3 zip new f sl d3d12 said
+    local key=$1 name=$2 exe=$3 pack new f sl d3d12 said in
     said=$(cat)
     for f in curl unzip; do need "$f" || die "missing: $f"; done
     d3dcompiler
     say "$name (its makers' own Windows program, checked)"
-    zip=$(released "$key")
+    pack=$(released "$key" "${4:-}")
     new="$OUT/layers/$key.new"
     rm -rf -- "$new" && mkdir -p "$new/bin"
-    unzip -qo "$zip" -d "$new/bin" || die "$key: could not unpack $zip"
+    case "$pack" in
+        *.zip) unzip -qo "$pack" -d "$new/bin" || die "$key: could not unpack $pack" ;;
+        # Leila's one program, with the engine inside
+        *) "$(playvice)" --unpack-leila "$pack" "$new/bin" || die "$key: could not take the engine out of $pack" ;;
+    esac
     # (a link in it could point what is written beside it somewhere else)
-    [ -z "$(find "$new/bin" -type l -print -quit)" ] || die "$key: there are links in $zip, which a release has no need for"
-    [ -s "$new/bin/$exe" ] || die "$key: no $exe in $zip"
+    chmod -R u+rwX -- "$new/bin" && f=$(find "$new/bin" ! -type f ! -type d -print -quit) || die "$key: could not look through $pack"
+    [ -z "$f" ] || die "$key: $pack holds more than files and folders, which a release has no need for"
+    in=$(src "$key.inside")
+    if [ -n "$in" ] && [ -d "$new/bin/$in" ]; then
+        mv "$new/bin" "$new/package" && mv "$new/package/$in" "$new/bin"
+        for f in LICENSE.txt THIRD-PARTY.txt BUILD.txt; do [ ! -f "$new/package/${in%/*}/$f" ] || cp "$new/package/${in%/*}/$f" "$new/MAKERS-$f"; done
+        rm -rf -- "${new:?}/package"
+    fi
+    [ -s "$new/bin/$exe" ] || die "$key: no $exe in $pack"
     # what the makers' launcher fetches beside the program, where the package has none of its own
-    sl=; d3d12=
     if [ ! -f "$new/bin/dlss/nvngx_dlss.dll" ]; then
         sl=$(get streamline); mkdir -p "$new/bin/dlss"
         for f in nvngx_dlss.dll nvngx_dlssd.dll nvngx_dlssg.dll; do unzip -p "$sl" "bin/x64/$f" > "$new/bin/dlss/$f" || die "no $f in $sl"; done
     fi
-    if [ ! -f "$new/bin/streamline/sl.interposer.dll" ]; then
-        sl=$(get streamline); mkdir -p "$new/bin/streamline"
-        for f in sl.interposer.dll sl.common.dll sl.dlss_g.dll sl.reflex.dll sl.pcl.dll nvngx_dlssg.dll; do
-            unzip -p "$sl" "bin/x64/$f" > "$new/bin/streamline/$f" || die "no $f in $sl"
-            check "$(src "streamline.$f.sha256")" "$new/bin/streamline/$f"
-        done
-        for f in license.txt 3rd-party-licenses.md; do unzip -p "$sl" "$f" > "$new/bin/streamline/$f" || die "no $f in $sl"; done
-    fi
-    [ -f "$new/bin/fsr/amd_fidelityfx_loader_dx12.dll" ] || fsr "$new/bin/fsr"
+    # (larp's Linux package has none: under Proton it takes DLSS's own frame generation)
+    [ -f "$new/bin/streamline/sl.interposer.dll" ] || [ "$key" = cnf-larpcity ] || streamline "$new/bin/streamline"
+    [ -f "$new/bin/fsr/amd_fidelityfx_loader_dx12.dll" ] || [ -d "$new/bin/amd" ] || fsr "$new/bin/fsr"
     if [ ! -f "$new/bin/D3D12/D3D12Core.dll" ]; then
         d3d12=$(get d3d12); mkdir -p "$new/bin/D3D12"
         unzip -p "$d3d12" build/native/bin/x64/D3D12Core.dll > "$new/bin/D3D12/D3D12Core.dll" || die "no D3D12Core.dll in $d3d12"
@@ -370,6 +403,12 @@ ready_layer() {
     cp "$d3d" "$new/bin/"
     record "$new" "$name" "$key" <<<"$said"
     rm -rf -- "${OUT:?}/layers/$key" && mv "$new" "$OUT/layers/$key"
+}
+# playvice: PlayVice's own program: the one that started this script, else the package's
+playvice() {
+    local p
+    for p in "${PLAY_EXE:-}" "$OUT/PlayVice"; do if [ -x "$p" ]; then printf '%s\n' "$p"; return; fi; done
+    die "no PlayVice in $OUT: build the part launcher first"
 }
 # Vodka Continued (layers/cnf-vodkac): only when named. Vodka, a fork of larp, kept going by others after its maker
 # stopped (GPL-3.0-or-later): the program its makers publish, of the release sources.txt names or the one in
@@ -396,6 +435,29 @@ $name (github.com/DKSus17/Suspect): the engine Suspect Classic its makers publis
 Release $(tag_of cnf-suspect). It needs a processor with AVX2. Its source is the folder engine at the address above.
 Everything in bin is from that package, d3dcompiler_47.dll (Microsoft's, see sources.txt) is not.
 Not in here: its launcher, and its second engine, Suspect Native.
+END
+fi
+
+# LarpCity (layers/cnf-larpcity): only when named. larp itself (GPL-3.0-or-later): its makers' package for Linux.
+if asked cnf-larpcity; then
+    name=$(fork_name PLAY_LARPCITY_NAME LarpCity cnf-larpcity)
+    ready_layer cnf-larpcity "$name" larp.exe linux <<END
+$name (git.larpcity.xyz/larpcity/larp): the Windows program of its makers' Linux / Proton package, unchanged.
+Release $(tag_of cnf-larpcity). It needs a processor with AVX2. Its source is at the address and commit above.
+Everything in bin is from that package, d3dcompiler_47.dll (Microsoft's, see sources.txt) is not.
+Not in here: its launcher and its scripts.
+END
+fi
+# Leila (layers/leila): only when named. Her engine, larp renamed with Leila's patches (GPL-3.0-or-later), out of the one
+# program her maker publishes.
+if asked leila; then
+    name=$(fork_name PLAY_LEILA_NAME Leila leila)
+    ready_layer leila "$name" leila.exe <<END
+$name (github.com/tshadofr/Leila): the engine inside the program her maker published, unchanged.
+Release $(tag_of leila). Its source is at the address and commit above.
+bin/amd (AMD's FidelityFX), bin/D3D12 (Microsoft's) and bin/SDL3.dll come out of that program too. bin/dlss and
+bin/streamline are NVIDIA's (its Streamline kit), d3dcompiler_47.dll Microsoft's: see sources.txt.
+Not in here: Leila's own launcher window.
 END
 fi
 
@@ -434,91 +496,6 @@ Not in here: the graphics driver and the upscalers it sets up in its own window.
 END
     cp "$dir/target/release/pengvin" "$new/bin/pengvin"
     rm -rf -- "${OUT:?}/layers/pengvin" && mv "$new" "$OUT/layers/pengvin"
-fi
-
-# ---------------------------------------------------------------- Leila
-# leila_layer: Leila's engine as layers/leila, made the way Leila's own engine/build.ps1 makes it: larp at the commit
-# Leila's engine/BASE names, as a Windows checkout has it (CRLF line ends: Leila's patches were made on that),
-# renamed by Leila's engine/rename.py, with Leila's engine/patches applied in order. Then built as larp is built here
-# (cargo-xwin, the replacement shaders by dxc) with Leila's own build line (no processor flags), and given what a
-# LarpCity package carries beside the program, plus SDL3.dll as Leila's build fetches it. Leila's launcher window is
-# not built: PlayVice starts the engine as it starts a LarpCity card.
-leila_layer() {
-    local repo="$WORK/src/leila-repo" up="$WORK/src/leila-base" plain="$WORK/src/leila-plain" dir="$WORK/src/leila-engine"
-    local base commit new tool p zip name="${PLAY_LEILA_NAME:-Leila 2.1.0}"
-    d3dcompiler
-    say "$name (larp at Leila's base commit, renamed, with Leila's patches; built from that source)"
-    fetch leila-repo
-    commit=$(src leila-repo.commit)
-    [ -f "$repo/engine/BASE" ] && [ -f "$repo/engine/rename.py" ] || die "Leila: this release has no engine/BASE and engine/rename.py: it is made another way now"
-    base=$(tr -d '[:space:]' < "$repo/engine/BASE")
-    if [ -n "${PLAY_LEILA_COMMIT:-}" ]; then
-        # a release that came after sources.txt was written: the larp commit it names itself
-        [[ "$base" =~ ^[0-9a-f]{40}$ ]] || die "Leila's engine/BASE does not name a commit"
-    else
-        [ "$base" = "$(src leila-base.commit)" ] || die "Leila's engine/BASE ($base) is not the commit sources.txt names for leila-base"
-    fi
-    if [ "$(cat "$dir/.git/playvice-source" 2>/dev/null)" != "$commit" ]; then
-        [ -d "$up/.git" ] || git init -q "$up"
-        if ! git -C "$up" cat-file -e "$base^{commit}" 2>/dev/null; then
-            local u got=
-            for u in $(src leila-base.git); do
-                git -C "$up" fetch -q --depth 1 "$u" "$base" && { got=1; break; }
-            done
-            [ -n "$got" ] || die "leila-base: commit $base is not at $(src leila-base.git)"
-        fi
-        rm -rf -- "$plain" "$dir"
-        git -C "$up" worktree prune
-        git -C "$up" -c core.autocrlf=true -c advice.detachedHead=false worktree add -q --force --detach "$plain" "$base"
-        rm -f -- "$plain/.git"
-        python3 -I "$repo/engine/rename.py" "$plain" "$dir" >&2 || die "Leila: its rename.py failed"
-        rm -rf -- "$plain"
-        git -C "$up" worktree prune
-        git -C "$dir" init -q
-        git -C "$dir" config core.autocrlf false
-        git -C "$dir" config user.name leila
-        git -C "$dir" config user.email leila@localhost
-        git -C "$dir" config commit.gpgsign false
-        git -C "$dir" add -A
-        git -C "$dir" commit -q -m base
-        for p in "$repo"/engine/patches/*.patch; do
-            git -C "$dir" am -q --keep-cr --whitespace=nowarn "$p" >&2 || { git -C "$dir" am --abort; die "Leila: its patch $(basename "$p") did not apply"; }
-        done
-        printf '%s' "$commit" > "$dir/.git/playvice-source"
-    fi
-    toolchain "$dir"
-    xwin
-    tool=$(dxc)
-    (cd "$dir" && env -u CARGO_FEATURE_PURE -u RUSTFLAGS DXC="$tool" LD_LIBRARY_PATH="$(dirname "$tool")/../lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" \
-        nice -n "$NICE" cargo xwin build --release --locked -p leila --target "$TARGET" --xwin-arch x86_64 -j "$JOBS") >&2
-    [ -s "$dir/target/$TARGET/release/leila.exe" ] || die "Leila: the build made no leila.exe"
-    ls "$dir/target/shader-replace"/*.dxil >/dev/null 2>&1 || die "Leila: the build compiled no replacement shaders"
-    new="$OUT/layers/leila.new"
-    rm -rf -- "$new" && mkdir -p "$new/bin"
-    beside "$dir" "$new/bin"
-    zip=$(get sdl3)
-    unzip -p "$zip" SDL3.dll > "$new/bin/SDL3.dll" || die "no SDL3.dll in $zip"
-    check "$(src sdl3.dll.sha256)" "$new/bin/SDL3.dll"
-    cp "$dir/LICENSE" "$new/LICENSE.txt"
-    cp "$repo/LICENSE" "$OUT/licences/Leila-GPL-3.0.txt"
-    record "$new" "$name" leila-repo <<END
-$name: its engine, made as Leila's own engine/build.ps1 makes it.
-The source is larp (https://git.larpcity.xyz/larpcity/larp) at commit $base, renamed by Leila's engine/rename.py, with the
-$(ls "$repo"/engine/patches/*.patch | wc -l) patches of Leila's engine/patches (engine source commit $(git -C "$dir" rev-parse HEAD)).
-It is larp's Windows line: larp's own Linux / Proton work is not in it. Under Proton it runs as a Windows program.
-bin/shader-replace: the replacement shaders, compiled from the same source by Microsoft's dxc ($(basename "$(src dxc.url)")).
-bin/dlss is NVIDIA's (its Streamline kit), bin/fsr AMD's, bin/D3D12 and d3dcompiler_47.dll Microsoft's, bin/SDL3.dll
-from libsdl.org's release: see sources.txt. Leila's own launcher window (launcher/ of its source) is not built.
-END
-    cp "$dir/target/$TARGET/release/leila.exe" "$new/bin/leila.exe"
-    rm -rf -- "${OUT:?}/layers/leila" && mv "$new" "$OUT/layers/leila"
-}
-# Leila (layers/leila): only when named. PLAY_LEILA_COMMIT names a release of Leila that came after sources.txt was
-# written (PlayVice finds such releases and starts this), PLAY_LEILA_NAME what to call it.
-if asked leila; then
-    [ -z "${PLAY_LEILA_COMMIT:-}" ] || [[ "$PLAY_LEILA_COMMIT" =~ ^[0-9a-f]{40}$ ]] || die "leila: PLAY_LEILA_COMMIT has to name a commit (40 hex digits)"
-    [ -z "${PLAY_LEILA_NAME:-}" ] || [[ "$PLAY_LEILA_NAME" =~ ^Leila\ [0-9A-Za-z.\ ]{1,30}$ ]] || die "leila: PLAY_LEILA_NAME has to be Leila and a version"
-    leila_layer
 fi
 
 # ---------------------------------------------------------------- NVIDIA's files
@@ -576,8 +553,6 @@ has() { [ -e "$OUT/layers/$1" ]; }
     echo "The forks and PlayVice are GPL-3.0-or-later (licences/GPL-3.0.txt): whoever has a program may ask for its source."
     echo
     echo "PlayVice             launcher/ of the PlayVice repository, commit $(git -C "$REPO" rev-parse HEAD 2>/dev/null || echo unknown)"
-    # (LarpCity built here is in the list below, from its BUILD.txt)
-    has cnf-rc/bin/larp-linux.exe && echo "LarpCity release candidate   as released (https://git.larpcity.xyz/larpcity/larp/releases): layers/cnf-rc/SOURCE.txt"
     # the forks of forks.txt and your own, as build-fork.sh built them
     for b in "$OUT"/layers/*/BUILD.txt; do
         [ -f "$b" ] && grep -q '^address:' "$b" || continue

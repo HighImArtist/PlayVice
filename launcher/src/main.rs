@@ -18,7 +18,6 @@ mod icon;
 mod info;
 mod installs;
 mod jobs;
-mod larp;
 mod larpini;
 mod launch;
 mod layers;
@@ -31,6 +30,7 @@ mod offer;
 mod pages;
 mod panels;
 mod perf;
+mod releases;
 mod run;
 mod saves;
 mod shaders;
@@ -43,6 +43,7 @@ mod theme;
 mod tools;
 #[cfg(target_os = "linux")]
 mod touchpad;
+mod unpack;
 mod unzip;
 mod update;
 
@@ -176,9 +177,6 @@ struct Shared {
     updated: Option<String>,
     /// What the start's look at the update address came to (Settings, About shows it).
     update_note: Option<String>,
-    /// What the start's look at larp's releases came to (Settings, About shows it), and whether it found one the
-    /// window does not show yet.
-    release_note: Option<String>,
     release_found: bool,
     /// The same for the forks whose card follows their releases (Leila, Vodka): the fork's key and what was said.
     fork_notes: Vec<(&'static str, String)>,
@@ -260,13 +258,6 @@ pub(crate) enum SaveAnswer {
     Always,
 }
 
-/// larp's releases that get a card on this PC: those data/larp-releases.txt knows that came after the cards
-/// PlayVice has, the newest and every one that is built.
-fn releases_shown(root: &Path, os: Os, card: Vendor) -> Vec<larp::Release> {
-    let known = larp::load(root, larp::Flavor::of(os, card));
-    larp::shown(&known, larp::base(os, root), &|folder| root.join("layers").join(folder).is_dir())
-}
-
 /// What Settings, Game, STORAGE shows of the drives (see `App::space`).
 #[derive(Clone, Default)]
 struct Space {
@@ -340,8 +331,6 @@ struct App {
     space: Arc<Mutex<Space>>,
     /// work= in data/play.cfg: the folder the player chose for downloads and builds. None: the scripts' own.
     work: Option<PathBuf>,
-    /// larp's releases after the ones PlayVice has cards for (larp.rs), each shown as cards of its own.
-    releases: Vec<larp::Release>,
     /// The newest release of each fork whose card is kept at it (leila.rs).
     newest: leila::Newest,
     /// The installs the player already had (installs.rs), each shown as cards of its own.
@@ -473,17 +462,14 @@ impl App {
         // the installs this player already had (Windows; a design picture shows them anywhere)
         let installs = installs::all(&root, os, shot.is_some());
         layers.extend(installs::cards(&installs));
-        // larp's releases that came after this PlayVice: what earlier starts found
-        let releases = releases_shown(&root, os, gpu.vendor);
-        layers.extend(larp::cards(&releases, os, gpu.vendor));
         // the forks' cards: the version they are at and where their files are on this PC
         let newest = leila::newest(&root);
         leila::dress_all(&mut layers, &root, &installs, &newest);
         // no game folder yet: the one such an install was last started with
         // nothing chosen yet (a first start): an install that is already here, before a card that has to be built
         let first_own = installs.first().map(|a| a.ids().remove(0)).filter(|_| os == Os::Windows);
-        // (a card that is gone since the last start, such as LarpCity 1.3.0: Vodka Continued)
-        let last = last.filter(|id| layers.iter().any(|l| l.id == id));
+        // (a card that is gone since the last start: LarpCity's own card for an older LarpCity, else Vodka Continued)
+        let last = last.map(|id| layers::now(&id).to_string()).filter(|id| layers.iter().any(|l| l.id == id));
         let choice = shot_card.or(last).or(first_own).unwrap_or_else(|| "cnf-vodkac-s".to_string());
         let game = if game.trim().is_empty() {
             installs::game_dir_hint(&installs).map(|d| d.display().to_string()).unwrap_or(game)
@@ -506,7 +492,6 @@ impl App {
             forks,
             source,
             fork_text: String::new(),
-            releases,
             newest,
             base,
             root_fixed,
@@ -572,10 +557,9 @@ impl App {
                 let leila = w == "leila";
                 offer::Offer {
                     key: "shot".into(),
-                    name: if leila { "Leila 2.2.0".into() } else { "LarpCity 1.4.0".into() },
-                    from: if leila { "Leila 2.1.0, Series S".into() } else { "LarpCity 1.3.1, Series S".into() },
-                    fork: leila.then_some("Leila"),
-                    card: String::new(),
+                    name: if leila { "Leila 2.5.2".into() } else { "LarpCity 1.4.4".into() },
+                    from: if leila { "Leila 2.5.1, Series S".into() } else { "LarpCity 1.4.3, Series S".into() },
+                    fork: if leila { "Leila" } else { "LarpCity" },
                 }
             }),
             offer_at: 0.0,
@@ -589,7 +573,7 @@ impl App {
                 key: "shot".into(),
                 from: "LarpCity 1.3.1 RC4".into(),
                 title: PathBuf::new(),
-                to: "Leila 2.1.0".into(),
+                to: "Leila 2.5.1".into(),
                 theirs: saves::Mark { count: 1235, slots: 2, bytes: 463_968 },
                 mine: saves::Mark { count: 845, slots: 2, bytes: 440_496 },
             }),
@@ -620,9 +604,7 @@ impl App {
             check_at: 0.0,
             free_gib,
             tools: Arc::new(Mutex::new(None)),
-            tools_offer: std::env::var_os("PLAY_SHOT")
-                .and_then(|_| std::env::var_os("PLAY_SHOT_TOOLS"))
-                .map(|_| tools::needed(false)),
+            tools_offer: std::env::var_os("PLAY_SHOT").and_then(|_| std::env::var_os("PLAY_SHOT_TOOLS")).map(|_| tools::needed()),
             tools_at: 0.0,
             // a design picture touches nobody's saves, unless it is told where
             copies: copies::place()
@@ -651,10 +633,9 @@ impl App {
     pub(crate) fn look_tools(&self) {
         let (seen, shot) = (self.tools.clone(), self.shot.is_some());
         let look = move || {
-            tools::missing(true);
+            tools::missing();
             // a design picture shows one that is missing
-            let found =
-                tools::needed(true).into_iter().map(|t| (t, t.there() && !(shot && t.name.starts_with("Visual")))).collect();
+            let found = tools::needed().into_iter().map(|t| (t, t.there() && !(shot && t.name.starts_with("Visual")))).collect();
             *seen.lock().unwrap() = Some(found);
         };
         if shot { look() } else { drop(std::thread::spawn(look)) }
@@ -866,7 +847,6 @@ impl App {
             build_jobs: Some(share.build_jobs),
             installs: self.installs.clone(),
             work: self.work_dir(),
-            releases: self.releases.clone(),
             newest: self.newest.clone(),
             ask: None,
             places: self.places(),
@@ -972,9 +952,6 @@ impl App {
         match answer {
             Some(yes) => {
                 offer::choose(&self.root, &o.key, yes);
-                if yes {
-                    self.choice = o.card.clone();
-                }
                 self.reload_layers();
             }
             None => self.offer_later.push(o.key.clone()),

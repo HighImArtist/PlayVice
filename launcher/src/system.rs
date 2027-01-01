@@ -446,20 +446,6 @@ pub fn has_cpp() -> bool {
     found.is_some_and(|o| !o.trim().is_empty())
 }
 
-/// Whether Python 3 is on this PC under the name Leila's own build script calls it by (`python`). Windows has a
-/// stand-in of that name which only points at the Store: it prints no version. Elsewhere yes: the script there
-/// checks it itself.
-pub fn python() -> bool {
-    if !cfg!(windows) {
-        return true;
-    }
-    let is_3 = |exe: PathBuf| {
-        output(Command::new(exe).arg("--version").stdin(std::process::Stdio::null()))
-            .is_some_and(|v| v.trim_start().starts_with("Python 3"))
-    };
-    is_3(PathBuf::from("python.exe")) || which("python.exe").is_some_and(is_3)
-}
-
 /// What installers added to PATH since this program started (Windows): `which` looks there too.
 static ADDED_PATH: std::sync::Mutex<Vec<PathBuf>> = std::sync::Mutex::new(Vec::new());
 

@@ -21,20 +21,6 @@ impl App {
 
     /// The chips on a fork's card: whose it is, which card maker it is made for, and what stands in its way here.
     pub(super) fn chips(&self, l: &layers::Layer, present: bool) -> Vec<(String, egui::Color32)> {
-        if larp::of(&self.releases, l.id).is_some() {
-            let mut v = vec![("NEW FROM LARP".to_string(), theme::gold()), ("ANY CARD".to_string(), theme::MUTED)];
-            v.push(if present {
-                ("BUILT".to_string(), theme::SUCCESS)
-            } else if self.buildable() {
-                (
-                    if layers::ready(l.id) { "DOWNLOADS ON FIRST PLAY" } else { "BUILDS ON FIRST PLAY" }.to_string(),
-                    theme::accent(),
-                )
-            } else {
-                ("NOT IN PACKAGE".to_string(), theme::WARN)
-            });
-            return v;
-        }
         if installs::is(l.id) {
             let mut v = vec![("YOUR INSTALL".to_string(), theme::accent()), ("USED WHERE IT STANDS".to_string(), theme::MUTED)];
             if !present {

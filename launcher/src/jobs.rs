@@ -117,17 +117,13 @@ pub(super) fn worker(ctx: &Ctx, layer: &layers::Layer, shared: &Arc<Mutex<Shared
     let folder = run::shared_data(id).unwrap_or(id);
     let own = (layers::larp_like(id) && installs::of(&ctx.installs, id).is_none()).then(|| ctx.data(folder));
     let had_save = own.as_ref().is_some_and(|o| saves::mark(&saves::title_dir(o)).is_some());
-    let file = ctx.layers().join(layer.file_on(ctx.os, ctx.gpu.vendor));
+    let file = ctx.layers().join(layer.file);
     // Leila: an engine that is here already (a Leila install's) is as good as one built here
     let file = leila::bin(&ctx.root, &ctx.installs).filter(|_| leila::is(id)).map(|b| b.join("leila.exe")).unwrap_or(file);
     if !file.is_file() && installs::is(id) {
         return Err(format!("{} is not there any more. Was the install moved or removed?", file.display()));
     }
-    // a release's card that was built from another commit than the release's is built again (on the day v1.3.1
-    // came out, larp's own site still named an older commit for that tag)
-    let stale = larp::of(&ctx.releases, id)
-        .is_some_and(|r| layers::built_commit(&ctx.layers().join(r.version.folder())).is_some_and(|c| c != r.commit));
-    if !file.is_file() || stale {
+    if !file.is_file() {
         let st = layers::build_step(ctx, id).ok_or_else(|| {
             format!("{} is not on this PC, and PlayVice could not write the scripts that build it.", layer.label)
         })?;
@@ -160,35 +156,24 @@ pub(super) fn worker(ctx: &Ctx, layer: &layers::Layer, shared: &Arc<Mutex<Shared
             Ran::Code(c) => return Err(format!("the build of {} ended with code {c:?}; see the log", layer.label)),
         }
     }
-    // The forks' cards follow their releases: one after the engine that is here, which the player said yes to, is
-    // built first, once. A build that does not end well leaves the engine that was there, and the game starts with it.
-    if let Some((fork, r)) = ctx.follows(id).filter(|(fork, r)| fork.wanted(&ctx.root, r))
+    // The forks' cards follow their releases: one after the engine that is here, which the player said yes to, is fetched
+    // first, and so is the release PlayVice names when the engine is older. A download that does not end well leaves the
+    // engine that was there, and the game starts with it; the next Play tries again.
+    let wanted = ctx.follows(id).filter(|(fork, r)| fork.wanted(&ctx.root, r)).map(|(fork, r)| (fork, r.version));
+    let behind = leila::of(id).filter(|fork| own.is_some() && fork.behind(&ctx.root)).map(|fork| (fork, fork.base));
+    if let Some((fork, version)) = wanted.or(behind)
         && let Some(st) = layers::build_step(ctx, id)
     {
-        fork.tried(&ctx.root, r);
-        let name = format!("{} {}", fork.name, r.version.text());
-        let status = if st.window {
-            format!("{name} is out: a window has opened to build it. It asks before it installs anything; answer there.")
-        } else if fork.ready {
-            format!("{name} is out: downloading it from its makers...")
-        } else {
-            format!("{name} is out: building it from its source (once; this takes a while)...")
-        };
-        shared.lock().unwrap().tail = !st.window;
+        let name = format!("{} {}", fork.name, version.text());
+        shared.lock().unwrap().tail = true;
+        let status = format!("{name} is out: downloading it from its makers...");
         let ran = mods::keep(&ctx.root, folder).and_then(|()| run_step(ctx, id, &st, shared, status));
         let _ = mods::restore(&ctx.root, folder);
         shared.lock().unwrap().tail = false;
         match ran {
-            Ok(Ran::Stopped) => {
-                fork.untried(&ctx.root);
-                return Ok("Stopped.".into());
-            }
-            Ok(Ran::Code(Some(0))) if !fork.due(&ctx.root, r) => {}
+            Ok(Ran::Stopped) => return Ok("Stopped.".into()),
+            Ok(Ran::Code(Some(0))) => {}
             _ => {
-                // a download can fail for a moment: the next Play tries again
-                if fork.ready {
-                    fork.untried(&ctx.root);
-                }
                 shared.lock().unwrap().status =
                     format!("{name} did not come (see the log): playing with the {} that is here.", fork.name)
             }

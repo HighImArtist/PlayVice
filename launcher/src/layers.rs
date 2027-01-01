@@ -45,6 +45,46 @@ pub const LAYERS: &[Layer] = &[
         windows: true,
         made_for: None,
     },
+    // Vodka 0.9.0, the last one of its own makers, which Vodka Continued goes on from. Its first address is offline; its
+    // source is in Vodka Continued's repository, and the part cnf-vodka of build-all builds it from there.
+    Layer {
+        id: "cnf-vodka-s",
+        label: "Vodka 0.9.0, Series S",
+        note: "Vodka as its own makers left it, for NVIDIA cards, built from its source on a first Play; its own caches, log and saves; for 6 to 12 GB cards",
+        file: "cnf-vodka/bin/streamline/sl.interposer.dll",
+        linux: true,
+        windows: true,
+        made_for: Some(Vendor::Nvidia),
+    },
+    Layer {
+        id: "cnf-vodka-x",
+        label: "Vodka 0.9.0, Series X",
+        note: "Vodka as its own makers left it, for NVIDIA cards, built from its source on a first Play; its own caches, log and saves; for 16 GB cards and more",
+        file: "cnf-vodka/bin/streamline/sl.interposer.dll",
+        linux: true,
+        windows: true,
+        made_for: Some(Vendor::Nvidia),
+    },
+    // LarpCity (git.larpcity.xyz/larpcity/larp): larp itself, its newest release, the same way (the part cnf-larpcity):
+    // its makers have a program for NVIDIA, for AMD and for Intel Arc cards on Windows, and one for Linux.
+    Layer {
+        id: "cnf-larpcity-s",
+        label: "LarpCity 1.4.3, Series S",
+        note: "larp itself, which the forks come from",
+        file: "cnf-larpcity/bin/larp.exe",
+        linux: true,
+        windows: true,
+        made_for: None,
+    },
+    Layer {
+        id: "cnf-larpcity-x",
+        label: "LarpCity 1.4.3, Series X",
+        note: "larp itself, which the forks come from",
+        file: "cnf-larpcity/bin/larp.exe",
+        linux: true,
+        windows: true,
+        made_for: None,
+    },
     // VIctory Suspect (github.com/DKSus17/Suspect): its engine Suspect Classic, a fork of larp for NVIDIA cards, the same
     // way (the part cnf-suspect).
     Layer {
@@ -87,86 +127,22 @@ pub const LAYERS: &[Layer] = &[
         windows: true,
         made_for: Some(Vendor::Amd),
     },
-    // larp's release candidate for Linux as its makers released it (the Linux/Proton package): a folder, caches, a log and
-    // saves of its own (data/cnf-rc), which start as a copy of v1.3.0's where there are any. Only in a package
-    // that has layers/cnf-rc.
-    Layer {
-        id: "cnf-rc-s",
-        label: "LarpCity 1.3.1 RC4, Series S",
-        note: "larp v1.3.1-linux-rc.4, LarpCity's build for Linux, as released; starts with a copy of your 1.3.0 saves and caches",
-        file: "cnf-rc/bin/larp-linux.exe",
-        linux: true,
-        windows: false,
-        made_for: None,
-    },
-    Layer {
-        id: "cnf-rc-x",
-        label: "LarpCity 1.3.1 RC4, Series X",
-        note: "larp v1.3.1-linux-rc.4, LarpCity's build for Linux, as released; starts with a copy of your 1.3.0 saves and caches",
-        file: "cnf-rc/bin/larp-linux.exe",
-        linux: true,
-        windows: false,
-        made_for: None,
-    },
-    // larp's release candidate v1.3.1-rc.4 for Windows (layers/cnf-131), built from larp's source on a first Play
-    // (the part cnf-131 of build-all.ps1): the program for the card, and a data folder of its own (data/cnf-131)
-    // that starts as a copy of the 1.3.0 card's saves and settings. Windows only: on Linux the release candidate is
-    // the downloaded card above.
-    Layer {
-        id: "cnf-131-s",
-        label: "LarpCity 1.3.1 RC4, Series S",
-        note: "release candidate: larp v1.3.1-rc.4, built from its source on a first Play; its own caches, log and saves; for 6 to 12 GB cards",
-        file: "cnf-131/bin/larp.exe",
-        linux: false,
-        windows: true,
-        made_for: None,
-    },
-    Layer {
-        id: "cnf-131-x",
-        label: "LarpCity 1.3.1 RC4, Series X",
-        note: "release candidate: larp v1.3.1-rc.4, built from its source on a first Play; its own caches, log and saves; for 16 GB cards and more",
-        file: "cnf-131/bin/larp.exe",
-        linux: false,
-        windows: true,
-        made_for: None,
-    },
-    // Leila 2.1.0 (github.com/tshadofr/Leila): its engine, which is larp's Windows line at the commit Leila names
-    // with Leila's patches, built from source on a first Play (the part leila of build-all) and started as a
-    // LarpCity card is, without Leila's launcher. On Windows a Leila that is installed already is used where it
-    // stands. What the cards say is written for this PC by leila.rs (the version they are at).
+    // Leila (github.com/tshadofr/Leila): her engine, which is larp renamed with Leila's patches, out of the program her
+    // maker publishes (the part leila; unpack.rs) and started as a LarpCity card is, without Leila's launcher. On Windows
+    // a Leila that is installed already is used where it stands.
     Layer {
         id: "leila-s",
-        label: "Leila 2.1.0, Series S",
-        note: "larp with Leila's patches, built from its source on a first Play; its own caches, log and saves; follows Leila's releases; for 6 to 12 GB cards",
+        label: "Leila 2.5.1, Series S",
+        note: "larp with Leila's patches, downloaded from its maker on a first Play; its own caches, log and saves; follows Leila's releases; for 6 to 12 GB cards",
         file: "leila/bin/leila.exe",
         linux: true,
         windows: true,
         made_for: None,
     },
-    // Vodka, which Vodka Continued goes on from: its makers stopped and its source is gone, so nothing can build it any
-    // more. Its cards show only where it is built already (`all`).
-    Layer {
-        id: "cnf-vodka-s",
-        label: "Vodka 0.6.3, Series S",
-        note: "Vodka v0.6.3, a fork of larp for NVIDIA cards, built from its source on a first Play; its own caches, log and saves; for 6 to 12 GB cards",
-        file: "cnf-vodka/bin/streamline/sl.interposer.dll",
-        linux: true,
-        windows: true,
-        made_for: Some(Vendor::Nvidia),
-    },
-    Layer {
-        id: "cnf-vodka-x",
-        label: "Vodka 0.6.3, Series X",
-        note: "Vodka v0.6.3, a fork of larp for NVIDIA cards, built from its source on a first Play; its own caches, log and saves; for 16 GB cards and more",
-        file: "cnf-vodka/bin/streamline/sl.interposer.dll",
-        linux: true,
-        windows: true,
-        made_for: Some(Vendor::Nvidia),
-    },
     Layer {
         id: "leila-x",
-        label: "Leila 2.1.0, Series X",
-        note: "larp with Leila's patches, built from its source on a first Play; its own caches, log and saves; follows Leila's releases; for 16 GB cards and more",
+        label: "Leila 2.5.1, Series X",
+        note: "larp with Leila's patches, downloaded from its maker on a first Play; its own caches, log and saves; follows Leila's releases; for 16 GB cards and more",
         file: "leila/bin/leila.exe",
         linux: true,
         windows: true,
@@ -174,27 +150,10 @@ pub const LAYERS: &[Layer] = &[
     },
 ];
 
-/// The commit a layer was built from, as its build record says (`commit:` in BUILD.txt, written by build-all).
-pub fn built_commit(dir: &Path) -> Option<String> {
-    let record = std::fs::read_to_string(dir.join("BUILD.txt")).ok()?;
-    record.lines().find_map(|l| l.strip_prefix("commit:")).map(|c| c.trim().to_string()).filter(|c| !c.is_empty())
-}
-
 /// A card whose engine is larp (LarpCity's, or Leila's, which is larp renamed): it keeps larp's settings file and saves,
 /// and PlayVice sets that file. Not Leila with its own launcher: there that launcher's choices decide a start.
 pub fn larp_like(id: &str) -> bool {
     id.starts_with("cnf-") || id.starts_with("leila-") || id.starts_with("own-larp-")
-}
-
-impl Layer {
-    /// The file in layers/ that says the layer is there, on this system and for this card. LarpCity has three
-    /// programs, each built from its own source: on Windows one for AMD cards and one for NVIDIA's and the rest.
-    pub fn file_on(&self, os: Os, card: Vendor) -> &'static str {
-        match (self.id, os) {
-            ("cnf-131-s" | "cnf-131-x", Os::Windows) if card == Vendor::Amd => "cnf-131/bin/larp-amd.exe",
-            _ => self.file,
-        }
-    }
 }
 
 /// forks.txt as it was when this program was built: shown when the repository is not on this PC.
@@ -314,16 +273,15 @@ pub fn work_for(root: &Path, usual: Option<PathBuf>, same_drive: &dyn Fn(&Path, 
     }
 }
 
-/// The folder of a card of a larp release found after this PlayVice was made (cnf-1-3-2-s: cnf-1-3-2).
-fn run_folder(id: &str) -> Option<&str> {
-    id.strip_prefix("cnf-")
-        .filter(|rest| rest.starts_with(|c: char| c.is_ascii_digit()) && rest.contains('-'))
-        .and(id.strip_suffix("-s").or_else(|| id.strip_suffix("-x")))
-}
-
-/// The old Vodka: its source is gone, so what is here is all there is.
-pub fn gone(id: &str) -> bool {
-    matches!(id, "cnf-vodka-s" | "cnf-vodka-x")
+/// The card that took the place of one PlayVice had before: every LarpCity is LarpCity's one card now.
+pub fn now(id: &str) -> &str {
+    let old =
+        id.strip_prefix("cnf-").is_some_and(|rest| rest.starts_with("rc-") || rest.starts_with(|c: char| c.is_ascii_digit()));
+    match id.rsplit_once('-') {
+        Some((_, "s")) if old => "cnf-larpcity-s",
+        Some((_, "x")) if old => "cnf-larpcity-x",
+        _ => id,
+    }
 }
 
 /// PengVIn and WingVIn: programs with a window of their own, for AMD cards only.
@@ -334,7 +292,7 @@ pub fn apart(id: &str) -> bool {
 /// A card whose program its makers publish ready-made: PlayVice downloads and checks it, and needs no Git, Rust or
 /// compiler for that.
 pub fn ready(id: &str) -> bool {
-    id == "wingvin" || crate::leila::line(id).is_some_and(|l| l.ready)
+    id == "wingvin" || crate::leila::line(id).is_some()
 }
 
 /// Why this PC cannot play a card at all; None when it can be tried.
@@ -347,11 +305,9 @@ pub fn refused(id: &str, card: Vendor) -> Option<String> {
 
 /// What an uninstall of the card `id` deletes: its program in layers/ and what its build left behind (its source
 /// and build output in the scripts' work folder), so that the next Play builds it from nothing. Saves, settings and
-/// caches (data/) are not among them. Nothing for a card no script can build again (a release candidate that came
-/// as a download), and nothing for a name that is not a card's.
+/// caches (data/) are not among them. Nothing for a name that is not a card's.
 pub fn uninstall_targets(root: &Path, work: Option<&Path>, id: &str) -> Vec<PathBuf> {
-    // (nothing can build the old Vodka again either)
-    if !valid_id(id) || id.starts_with("cnf-rc") || gone(id) {
+    if !valid_id(id) {
         return Vec::new();
     }
     let mut v = Vec::new();
@@ -359,7 +315,7 @@ pub fn uninstall_targets(root: &Path, work: Option<&Path>, id: &str) -> Vec<Path
         Some(l) => {
             let folder = l.file.split('/').next().unwrap_or(id);
             v.push(root.join("layers").join(folder));
-            // build-all's sources: one folder for each of the card's builds (cnf-131-amd, cnf-131-nvidia)
+            // build-all's sources: the folders named after the card (leila-work, leila-base)
             if let Some(src) = work.map(|w| w.join("src")) {
                 let mut found: Vec<PathBuf> = std::fs::read_dir(&src).into_iter().flatten().flatten().map(|e| e.path()).collect();
                 found.retain(|p| {
@@ -371,12 +327,6 @@ pub fn uninstall_targets(root: &Path, work: Option<&Path>, id: &str) -> Vec<Path
                 found.sort();
                 v.extend(found);
             }
-        }
-        // a release of larp found after this PlayVice was made: its folder, and the source build-all keeps for
-        // the part larp-release
-        None if run_folder(id).is_some() => {
-            v.push(root.join("layers").join(run_folder(id).unwrap_or(id)));
-            v.extend(work.map(|w| w.join("src").join("larp-release")));
         }
         None => {
             v.push(root.join("layers").join(id));
@@ -392,6 +342,25 @@ pub fn uninstall_targets(root: &Path, work: Option<&Path>, id: &str) -> Vec<Path
         }
     }
     v.retain(|p| p.is_dir());
+    v
+}
+
+/// What cards PlayVice no longer has left behind: their programs in layers/ and what was built for them in the scripts'
+/// work folder. Nothing uses it any more. What they wrote (data/, with their saves) is not among it, nor anything of a
+/// card that is there now.
+pub fn leftovers(root: &Path, work: Option<&Path>, cards: &[Layer]) -> Vec<PathBuf> {
+    const PROGRAMS: [&str; 3] = ["cnf-sniff", "victory-sandbar", "revictory"];
+    const SOURCES: [&str; 7] =
+        ["larp-release", "leila-repo", "leila-base", "leila-plain", "leila-engine", "leila-work", "cnf-linux"];
+    let old = |name: &str| now(&format!("{name}-s")) != format!("{name}-s") || PROGRAMS.contains(&name);
+    let used = |name: &str| cards.iter().any(|l| l.id == name || l.file.split('/').next() == Some(name));
+    let inside = |dir: PathBuf, sources: bool| {
+        let entries = std::fs::read_dir(dir).into_iter().flatten().flatten().filter(|e| e.path().is_dir());
+        entries.filter(move |e| e.file_name().to_str().is_some_and(|n| !used(n) && (old(n) || sources && SOURCES.contains(&n))))
+    };
+    let mut v: Vec<PathBuf> = inside(root.join("layers"), false).map(|e| e.path()).collect();
+    v.extend(work.into_iter().flat_map(|w| inside(w.join("src"), true)).map(|e| e.path()));
+    v.sort();
     v
 }
 
@@ -419,12 +388,7 @@ pub fn all(root: &Path, source: Option<&Path>) -> (Vec<Layer>, Vec<Fork>) {
     if let Ok(own) = std::fs::read_to_string(own_list(root)) {
         parse_forks(&own, true, &mut found);
     }
-    // a release candidate is a download: its cards are there only with its folder
-    let mut layers: Vec<Layer> = LAYERS
-        .iter()
-        .filter(|l| !(l.id.starts_with("cnf-rc") || gone(l.id)) || root.join("layers").join(l.file).is_file())
-        .cloned()
-        .collect();
+    let mut layers = LAYERS.to_vec();
     let mut forks = Vec::new();
     for (l, f) in found {
         layers.push(l);
@@ -547,8 +511,6 @@ pub struct Ctx {
     /// work= in data/play.cfg: where the build scripts download sources and build (their PLAY_WORK). None: their
     /// own place (see work_dir).
     pub work: Option<PathBuf>,
-    /// larp's releases after the ones PlayVice has cards for (larp.rs): each a card built from its source.
-    pub releases: Vec<crate::larp::Release>,
     /// The newest release of each fork whose card follows its releases (leila.rs).
     pub newest: crate::leila::Newest,
     /// A question to a LarpCity build in the place of a start (main.rs, recommend_run): the words that take the
@@ -563,7 +525,7 @@ pub struct Ctx {
 impl Ctx {
     /// The fork whose releases a card follows and the newest release known of it, when there is one after the
     /// release PlayVice builds by itself.
-    pub fn follows(&self, id: &str) -> Option<(&'static crate::leila::Line, &crate::larp::Release)> {
+    pub fn follows(&self, id: &str) -> Option<(&'static crate::leila::Line, &crate::releases::Release)> {
         crate::leila::follows(&self.newest, id)
     }
 
@@ -794,25 +756,13 @@ fn build_step_with(ctx: &Ctx, id: &str, shell: PathBuf) -> Option<Step> {
     if builtin.is_some_and(|l| if ctx.linux() { !l.linux } else { !l.windows }) {
         return None;
     }
-    // no script builds a release candidate: it comes with its folder. Nor the old Vodka: its source is gone
-    if id.starts_with("cnf-rc") || gone(id) {
-        return None;
-    }
-    // build-all names a layer by its folder in layers/ (cnf-131-s and cnf-131-x: cnf-131). A release of larp found
-    // after this PlayVice was made is its part larp-release, told which commit, folder and name
-    let fresh = crate::larp::of(&ctx.releases, id);
-    let part = if fresh.is_some() {
-        Some("larp-release".to_string())
-    } else {
-        builtin.map(|l| l.file.split('/').next().unwrap_or(id).to_string())
-    };
+    // build-all names a layer by its folder in layers/ (leila-s and leila-x: leila)
+    let part = builtin.map(|l| l.file.split('/').next().unwrap_or(id).to_string());
     let own = kv("OWN_LIST", own_list(&ctx.root).display().to_string());
     // Windows without Git, Rust or the C++ Build Tools (a PC that has PlayVice.exe and nothing else): the script
     // may ask to install them, in a window of its own
-    // (Leila's own build script also needs Python)
-    let leila = crate::leila::is(id);
     // (a program that is only downloaded needs none of them)
-    let ask = !ctx.linux() && !ready(id) && (!crate::system::build_tools() || (leila && !crate::system::python()));
+    let ask = !ctx.linux() && !ready(id) && !crate::system::build_tools();
     let (script, before, args, mut env) = if ctx.linux() {
         let (script, args) = match part {
             Some(part) => ("build-all.sh", vec!["--only".to_string(), part, root]),
@@ -827,20 +777,22 @@ fn build_step_with(ctx: &Ctx, id: &str, shell: PathBuf) -> Option<Step> {
         if ask {
             args.retain(|a| a != "-NoAsk");
         }
-        // LarpCity has a program for AMD cards and one for the rest: the script builds the one for this PC's card
-        let card = kv("PLAY_CARD", if ctx.gpu.vendor == Vendor::Amd { "amd" } else { "nvidia" });
+        // LarpCity has a program for each maker's cards: the script takes the one for this PC's
+        let card = match ctx.gpu.vendor {
+            Vendor::Amd => "amd",
+            Vendor::Other if ctx.gpu.name.contains("Arc") => "arc",
+            _ => "nvidia",
+        };
+        let card = kv("PLAY_CARD", card);
         (script, powershell_words(ask), args, vec![own, card])
     };
     let script = launcher.join(script);
     if !script.is_file() {
         return None;
     }
-    if let Some(r) = fresh {
-        env.extend([
-            kv("PLAY_LARP_COMMIT", r.commit.as_str()),
-            kv("PLAY_LARP_FOLDER", r.version.folder()),
-            kv("PLAY_LARP_NAME", format!("LarpCity v{}", r.version.text())),
-        ]);
+    // the part leila has this program take Leila's engine out of her download (unpack.rs)
+    if let Some(exe) = std::env::current_exe().ok().filter(|p| p.is_file()) {
+        env.push(kv("PLAY_EXE", crate::system::plain(&exe).display().to_string()));
     }
     // A fork's card is kept at its newest release: its part is told its commit, name and tag (without them it takes
     // the release sources.txt names, as it does for a ready-made program the player did not say yes to)
@@ -905,10 +857,6 @@ pub fn plan(ctx: &Ctx, id: &str) -> Result<Vec<Step>, String> {
             return Err("An install of your own is started on Windows only.".into());
         }
     }
-    // A release of larp found after this PlayVice was made: a LarpCity card like the others, in a folder named
-    // after its number, that starts as a copy of the newest older card's saves and settings.
-    let fresh = crate::larp::of(&ctx.releases, id);
-    let fresh_folder = fresh.map(|r| r.version.folder());
     let layers = ctx.layers();
     let data = ctx.data(id);
     if own.is_none() {
@@ -921,76 +869,49 @@ pub fn plan(ctx: &Ctx, id: &str) -> Result<Vec<Step>, String> {
         return apart_plan(ctx, id, &data);
     }
     let game = ctx.win(&ctx.game_exe());
-    if !(own.is_some() || fresh.is_some() || is_larp_card(id)) {
+    if !(own.is_some() || crate::leila::of(id).is_some()) {
         return fork_plan(ctx, id, &data, game);
     }
-    // cnf-rc-*: larp's release candidate for Linux as downloaded (layers/cnf-rc), with everything it writes in
-    // data/cnf-rc (Linux only).
-    // Started as larp's own start does it: on Windows bin\launch.ps1 (series-s.cmd / series-x.cmd with
-    // options.ini as shipped), on Linux linux/run.sh. Its build for the system and card: the Linux/Proton build,
-    // the AMD build (AMD cards on Windows) or the Windows NVIDIA build.
+    // cnf-larpcity-*, cnf-vodkac-*, cnf-suspect-*: LarpCity, Vodka Continued and Suspect Classic as their makers publish
+    // them (layers/<folder>), with everything they write in data/<folder>. Started as larp's own start does it: on Windows
+    // bin\launch.ps1 (series-s.cmd / series-x.cmd with options.ini as shipped), on Linux linux/run.sh. Suspect's
+    // variables are named SUSPECT_... where larp's are LARP_....
+    // cnf-vodka-*: the Vodka before Vodka Continued, built from its source, the same way.
     // leila-*: Leila's engine (layers/leila), which is larp renamed: the same start, its variables named
-    // LEILA_... where larp's are LARP_..., with everything it writes in data/leila. On Windows with a Leila
-    // that is installed already: that install's cache and data instead, and its engine until layers/leila is
-    // built. Leila's launcher is not started; what it would choose is set in the game's own menu.
-    // cnf-131-*: larp's release candidate for Windows built from its source (layers/cnf-131), with everything it
-    // writes in data/cnf-131 (Windows only).
-    // cnf-vodkac-*, cnf-suspect-*: Vodka Continued and Suspect Classic, forks of larp, as their makers publish them
-    // (layers/<folder>): the same start, Suspect's variables named SUSPECT_..., with everything they write in
-    // data/<folder>. cnf-vodka-*: the Vodka before it. They start empty; a save comes over as for any build
-    // (follow.rs).
+    // LEILA_..., with everything it writes in data/leila. On Windows with a Leila that is installed already: that
+    // install's cache and data instead, and its engine until layers/leila is there. Leila's launcher is not
+    // started; what it would choose is set in the game's own menu.
+    // A save comes over to any of them (follow.rs).
     // own-larp-*: LarpCity as its makers pack it, in a folder of the player's (Windows only): its own bin, and
     // its own cache and data beside bin, as its 3-Play-...bat files set them. Nothing is copied into it and
     // none of our defaults are passed: it starts with what it has.
-    let v131 = id.starts_with("cnf-131");
     let leila = id.starts_with("leila");
-    let fork = if own.is_none() && fresh.is_none() { crate::leila::of(id) } else { None };
+    let fork = if own.is_none() { crate::leila::of(id) } else { None };
     let kind = Kind::of(id);
     let series_s = id.ends_with("-s");
-    let folder = if let Some(f) = &fresh_folder {
-        f.as_str()
-    } else if let Some(l) = fork {
-        l.folder
-    } else if v131 {
-        "cnf-131"
-    } else {
-        "cnf-rc"
-    };
+    let folder = fork.map(|l| l.folder).unwrap_or(id);
     let pre = kind.pre();
     let leila_bin = if leila { crate::leila::bin(&ctx.root, &ctx.installs) } else { None };
     let bin = own.map(|a| a.root.join("bin")).or(leila_bin).unwrap_or_else(|| layers.join(folder).join("bin"));
     let shared = own.or(home).map(|a| a.root.clone()).unwrap_or_else(|| ctx.data(folder));
-    // Where a release's saves and settings come from, once, with the Proton prefix that goes with them: the build
-    // before it. A fork starts empty.
+    // Where LarpCity's saves and settings come from, once, with the Proton prefix that goes with them: the newest of the
+    // cards an earlier PlayVice had for it. A fork starts empty.
     let console_end = if series_s { "s" } else { "x" };
-    let older: Vec<String> = if fresh.is_some() {
-        // the releases found before this one, the newest first, then the cards PlayVice always has (1.3.0's folder
-        // is what a PlayVice before 1.5.3 left)
-        let mut found: Vec<&crate::larp::Release> =
-            ctx.releases.iter().filter(|o| fresh.is_none_or(|r| o.version < r.version)).collect();
-        found.sort_by(|a, b| b.version.cmp(&a.version));
-        found
-            .iter()
-            .map(|o| o.version.folder())
-            .chain([if ctx.linux() { "cnf-rc" } else { "cnf-131" }.to_string(), "cnf-130".to_string()])
-            .collect()
-    } else if fork.is_some() || own.is_some() {
-        vec![]
-    } else {
-        vec!["cnf-130".to_string()]
+    let older = match fork {
+        Some(l) if l.key == crate::leila::LARPCITY.key => crate::releases::older_larpcity(&ctx.root),
+        _ => vec![],
     };
-    let from: Vec<(PathBuf, PathBuf)> = older.iter().map(|l| (ctx.data(l), ctx.data(&format!("{l}-{console_end}")))).collect();
-    let first = from.iter().map(|(d, _)| d).find(|d| d.join("data").is_dir());
-    let exe = if let Some(l) = fork {
-        bin.join(l.exe)
-    } else if ctx.linux() {
-        bin.join("larp-linux.exe")
-    } else if ctx.gpu.vendor == Vendor::Amd && (own.is_none() || bin.join("larp-amd.exe").is_file()) {
-        bin.join("larp-amd.exe")
-    } else if let Some(a) = own {
-        a.exe()
-    } else {
-        bin.join("larp.exe")
+    let from: Vec<(PathBuf, PathBuf)> = older
+        .iter()
+        .map(|l| (ctx.data(l), ctx.data(&format!("{l}-{console_end}"))))
+        .filter(|(d, _)| d.join("data").is_dir())
+        .collect();
+    let first = from.first().map(|(d, _)| d);
+    let exe = match (fork, own) {
+        (Some(l), _) => bin.join(l.exe),
+        (_, Some(_)) if ctx.gpu.vendor == Vendor::Amd && bin.join("larp-amd.exe").is_file() => bin.join("larp-amd.exe"),
+        (_, Some(a)) => a.exe(),
+        _ => bin.join("larp.exe"),
     };
     let mut env = vec![
         kv(&var(pre, "CACHE_DIR"), ctx.win(&shared.join("cache"))),
@@ -998,19 +919,19 @@ pub fn plan(ctx: &Ctx, id: &str) -> Result<Vec<Step>, String> {
     ];
     // Our defaults for what LarpCity's own menu (F10) also sets: passed only while its settings file has no value
     // for the key, because larp lets the environment win over the file.
-    // (before the release candidate's first start: the settings it is about to get a copy of)
+    // (before LarpCity's first start: the settings it is about to get a copy of)
     let saved = match first {
         Some(from) if !shared.join("data").is_dir() => cnf_saved(&from.join("data")),
         _ => cnf_saved(&shared.join("data")),
     };
-    // Windows: the release candidate's saves and settings come over here, once (Linux has a step for it below,
-    // which copies the caches too). The 1.3.0 card's own are only read.
+    // Windows: its saves and settings come over here, once (Linux has a step for it below, which copies the caches too).
+    // The older card's own are only read.
     if !ctx.linux()
         && !shared.join("data").exists()
         && let Some(from) = first
     {
         seed_data(&from.join("data"), &shared)
-            .map_err(|e| format!("the saves of the 1.3.0 card could not be copied for this card: {e}"))?;
+            .map_err(|e| format!("the saves of the older LarpCity could not be copied for this card: {e}"))?;
     }
     // They go into that file before the start (`write_defaults`), where the layer's menu can change them. As
     // variables only while there is no file yet (a build's very first start: larp writes it then), because
@@ -1041,18 +962,13 @@ pub fn plan(ctx: &Ctx, id: &str) -> Result<Vec<Step>, String> {
         windows_env(ctx, &bin, own, home, kind, &mut env, &mut args);
     }
     let console = if series_s { "Series S" } else { "Series X" };
-    let label = if let Some(r) = fresh {
-        format!("LarpCity {} ({console})", r.version.text())
-    } else if own.is_some() {
-        format!("LarpCity, your install ({console})")
-    } else if let Some(l) = fork {
-        format!("{} {} ({console})", l.name, l.version(&ctx.root, ctx.follows(id).map(|(_, r)| r)))
-    } else {
-        format!("LarpCity 1.3.1 RC4 ({console})")
+    let label = match fork {
+        Some(l) => format!("{} {} ({console})", l.name, l.version(&ctx.root, ctx.follows(id).map(|(_, r)| r))),
+        None => format!("LarpCity, your install ({console})"),
     };
     add_options(ctx, id, &bin, kind, &mut env);
     let mut steps = Vec::new();
-    if ctx.linux() && !from.is_empty() {
+    if ctx.linux() && first.is_some() {
         steps.push(seed_step(ctx, &shared, &data, &from));
     }
     let args = match ctx.ask.as_deref() {
@@ -1089,11 +1005,6 @@ pub fn plan(ctx: &Ctx, id: &str) -> Result<Vec<Step>, String> {
     Ok(steps)
 }
 
-/// The cards that are LarpCity or one of its forks as PlayVice knows them.
-fn is_larp_card(id: &str) -> bool {
-    matches!(id, "cnf-rc-s" | "cnf-rc-x" | "cnf-131-s" | "cnf-131-x") || crate::leila::of(id).is_some()
-}
-
 /// Whose engine a start is of: where its variables and words differ from larp's.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Kind {
@@ -1126,8 +1037,8 @@ impl Kind {
     fn vodka(self) -> bool {
         matches!(self, Kind::Vodka | Kind::VodkaC)
     }
-    /// The forks whose makers publish them ready-made. They size their own reading and memory from the PC.
-    fn ready(self) -> bool {
+    /// The forks that size their own reading and memory from the PC.
+    fn sizes(self) -> bool {
         matches!(self, Kind::VodkaC | Kind::Suspect)
     }
 }
@@ -1171,7 +1082,7 @@ fn linux_env(ctx: &Ctx, bin: &Path, kind: Kind, env: &mut Vec<(String, String)>,
     if kind != Kind::Suspect {
         env.push(kv(&var(pre, "SHADER_REPLACE"), ctx.win(&bin.join("shader-replace"))));
     }
-    if !kind.ready() {
+    if !kind.sizes() {
         env.extend([
             // no LARP_PRELOAD_THREADS: since v1.1.8 run.sh leaves it to larp's own RAM-aware cap
             kv(&var(pre, "DSTORAGE_WORKERS"), (cpus * 2 / 3).clamp(4, 16).to_string()),
@@ -1180,9 +1091,11 @@ fn linux_env(ctx: &Ctx, bin: &Path, kind: Kind, env: &mut Vec<(String, String)>,
         ]);
     }
     // Vodka and Suspect do not look for AMD's files beside their program by themselves (their launchers name the folder)
-    if (kind.vodka() || kind == Kind::Suspect) && bin.join("fsr").is_dir() {
-        env.push(kv(&var(pre, "FSR_PATH"), ctx.win(&bin.join("fsr"))));
+    // (Leila's are in `amd`)
+    if let Some(fsr) = ["amd", "fsr"].map(|d| bin.join(d)).into_iter().find(|d| d.is_dir()) {
+        env.push(kv(&var(pre, "FSR_PATH"), ctx.win(&fsr)));
     }
+    streamline(ctx, bin, kind, env);
     match ctx.gpu.vendor {
         Vendor::Nvidia => {
             env.extend([
@@ -1204,8 +1117,8 @@ fn linux_env(ctx: &Ctx, bin: &Path, kind: Kind, env: &mut Vec<(String, String)>,
                     defaults.add(env, "upscaler_mode", &var(pre, "UPSCALER_SCALE"), "balanced");
                 }
                 defaults.add(env, "reflex", &var(pre, "REFLEX"), "boost");
-                // (Vodka's and Suspect's DLSS frame generation goes through Streamline, beside their program)
-                if if kind.vodka() || kind == Kind::Suspect {
+                // (the forks' DLSS frame generation goes through Streamline, beside their program)
+                if if kind != Kind::Larp {
                     bin.join("streamline").join("sl.interposer.dll").is_file()
                 } else {
                     dlss.join("nvngx_dlssg.dll").is_file()
@@ -1218,7 +1131,7 @@ fn linux_env(ctx: &Ctx, bin: &Path, kind: Kind, env: &mut Vec<(String, String)>,
         // as larp's own linux/run.sh: RADV, and the breakable-glass prepass kept on it
         Vendor::Amd => {
             env.push(kv("AMD_VULKAN_ICD", "RADV"));
-            if !kind.ready() {
+            if !kind.sizes() {
                 env.push(kv(&var(pre, "AMD_GLASS_PREPASS"), "1"));
             }
         }
@@ -1231,8 +1144,16 @@ fn linux_env(ctx: &Ctx, bin: &Path, kind: Kind, env: &mut Vec<(String, String)>,
         env.push(kv(&var(pre, "PROMPTS"), ctx.cnf.prompts.as_str()));
     }
     // larp's opt-in for Linux since v1.3.0 (cnf.rs), off unless chosen
-    if ctx.cnf.heaps && !kind.ready() {
+    if ctx.cnf.heaps && !kind.sizes() {
         env.push(kv(&crate::cnf::HEAPS.0.replacen("LARP", pre, 1), crate::cnf::HEAPS.1));
+    }
+}
+
+/// Leila looks for NVIDIA's Streamline only where she is told to.
+fn streamline(ctx: &Ctx, bin: &Path, kind: Kind, env: &mut Vec<(String, String)>) {
+    let dir = bin.join("streamline");
+    if kind == Kind::Leila && ctx.gpu.vendor == Vendor::Nvidia && dir.join("sl.interposer.dll").is_file() {
+        env.push(kv(&var(kind.pre(), "STREAMLINE_DIR"), ctx.win(&dir)));
     }
 }
 
@@ -1257,20 +1178,21 @@ fn windows_env(
         // As Leila's own package has them: AMD's files in amd beside the program, NVIDIA's (DLSS and the
         // Streamline kit) in the nvidia folder of its install, else in PlayVice's. And the game's folder,
         // which Leila's own start names too.
-        let nvidia =
-            home.map(|a| a.root.join("nvidia")).filter(|d| d.join("nvngx_dlss.dll").is_file()).unwrap_or_else(|| ctx.nvidia());
+        let nvidia = home.map(|a| a.root.join("nvidia")).into_iter().chain([bin.join("dlss"), ctx.nvidia()]);
+        let nvidia = nvidia.into_iter().find(|d| d.join("nvngx_dlss.dll").is_file()).unwrap_or_else(|| ctx.nvidia());
         if ctx.gpu.vendor == Vendor::Nvidia && nvidia.join("nvngx_dlss.dll").is_file() {
             env.push(kv(&var(pre, "DLSS_PATH"), ctx.win(&nvidia)));
         }
         env.push(kv(&var(pre, "FSR_PATH"), ctx.win(&bin.join(if bin.join("amd").is_dir() { "amd" } else { "fsr" }))));
         env.push(kv(&var(pre, "GAME_DIR"), ctx.win(&ctx.game_dir)));
+        streamline(ctx, bin, kind, env);
     } else {
         env.extend([
             kv(&var(pre, "DLSS_PATH"), ctx.win(&bin.join("dlss"))),
             kv(&var(pre, "FSR_PATH"), ctx.win(&bin.join("fsr"))),
         ]);
     }
-    if !kind.ready() {
+    if !kind.sizes() {
         env.extend([
             kv(&var(pre, "DS_TRIGGERS"), "1"),
             kv(&var(pre, "PROMPTS"), if ctx.cnf.prompts.is_empty() { "auto" } else { ctx.cnf.prompts.as_str() }),
@@ -1284,7 +1206,7 @@ fn windows_env(
         env.push(kv(&var(pre, "CONTROLS_INI"), ctx.win(&controls)));
     }
     // (the forks' own starts give the game no words unless the player asked for them)
-    if !leila && !kind.ready() {
+    if !leila && !kind.sizes() {
         args.extend(s(&["--", "-skipToIIS"]));
     }
 }
@@ -1322,7 +1244,7 @@ fn add_options(ctx: &Ctx, id: &str, bin: &Path, kind: Kind, env: &mut Vec<(Strin
     }
 }
 
-/// Once: the release candidate's saves and settings start as a copy of v1.3.0's (those are only read), without their
+/// Once: LarpCity's saves and settings start as a copy of the older card's (those are only read), without their
 /// crash records, so its reports hold its own crashes only; with them a copy of the shader caches and of the Proton
 /// prefix's driver cache, so that what it can reuse is not compiled again.
 fn seed_step(ctx: &Ctx, shared: &Path, data: &Path, from: &[(PathBuf, PathBuf)]) -> Step {
@@ -1458,15 +1380,15 @@ mod tests {
         let mut c = ctx(Os::Linux);
         c.root = root.clone();
         c.game_dir = root.join("game");
-        for d in ["layers/cnf-1-3-1/bin/dlss", "data/cnf-1-3-1/data/7952987A"] {
+        for d in ["layers/cnf-larpcity/bin/dlss", "data/cnf-larpcity/data/7952987A"] {
             std::fs::create_dir_all(root.join(d)).unwrap();
         }
         for f in ["nvngx_dlss.dll", "nvngx_dlssg.dll"] {
-            std::fs::write(root.join("layers/cnf-1-3-1/bin/dlss").join(f), "x").unwrap();
+            std::fs::write(root.join("layers/cnf-larpcity/bin/dlss").join(f), "x").unwrap();
         }
         let get = |st: &Step, k: &str| st.env.iter().filter(|(a, _)| a == k).map(|(_, v)| v.clone()).collect::<Vec<_>>();
         // no settings file yet (a build's very first start): our choices as variables, which the menu cannot change
-        let steps = plan(&c, "cnf-1-3-1-s").unwrap();
+        let steps = plan(&c, "cnf-larpcity-s").unwrap();
         let game = steps.last().unwrap();
         assert_eq!(
             (get(game, "LARP_FRAME_RATE"), get(game, "LARP_FRAME_GENERATION"), get(game, "LARP_UPSCALER")),
@@ -1474,7 +1396,7 @@ mod tests {
         );
         assert!(game.defaults.as_ref().unwrap().1.is_empty());
         // larp has written its file: our choices go into it and not into the environment; the player's own stay
-        let ini = root.join("data/cnf-1-3-1/data/7952987A/settings.ini");
+        let ini = root.join("data/cnf-larpcity/data/7952987A/settings.ini");
         let option = |name: &str, values: &str, key: &str, value: &str| {
             format!("; {name}. What it does.\n; Values: {values}. Takes effect at once.\n{key} = {value}\n\n")
         };
@@ -1486,7 +1408,7 @@ mod tests {
             option("Frame generator", "default, fsr", "frame_generator", "default"),
         );
         std::fs::write(&ini, &text).unwrap();
-        let steps = plan(&c, "cnf-1-3-1-s").unwrap();
+        let steps = plan(&c, "cnf-larpcity-s").unwrap();
         let game = steps.last().unwrap();
         for var in [
             "LARP_FRAME_RATE",
@@ -1517,7 +1439,7 @@ mod tests {
         assert!(!now.contains("reflex") && !now.contains("upscaler_mode"));
         // once: `default` chosen in the menu afterwards stays the player's choice, in the file and in the environment
         std::fs::write(&ini, now.replace("frame_generation = 2x", "frame_generation = default")).unwrap();
-        let steps = plan(&c, "cnf-1-3-1-s").unwrap();
+        let steps = plan(&c, "cnf-larpcity-s").unwrap();
         let game = steps.last().unwrap();
         assert!(get(game, "LARP_FRAME_GENERATION").is_empty() && game.defaults.as_ref().unwrap().1.is_empty());
         assert!(write_defaults(&ini, &defaults).is_empty());
@@ -1530,7 +1452,7 @@ mod tests {
             if !there {
                 std::fs::remove_file(&ini).unwrap();
             }
-            let steps = plan(&c, "cnf-1-3-1-s").unwrap();
+            let steps = plan(&c, "cnf-larpcity-s").unwrap();
             let game = steps.last().unwrap();
             assert!(game.defaults.as_ref().unwrap().1.is_empty());
             for var in [
@@ -1550,61 +1472,37 @@ mod tests {
     }
 
     #[test]
-    fn a_release_found_later_is_a_larpcity_card_built_by_the_part_larp_release() {
-        use crate::larp::{Release, Version};
+    fn larpcity_starts_as_a_copy_of_the_newest_older_one() {
         let dir = std::env::temp_dir().join(format!("playvice-release-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        let release = |rc: u32, commit: &str| Release {
-            tag: format!("v1.3.2-rc.{rc}"),
-            commit: commit.repeat(40),
-            version: Version::new(1, 3, 2, Some(rc)),
-        };
         let mut c = ctx(Os::Windows);
         c.root = dir.clone();
         c.game_dir = PathBuf::from("G");
-        c.releases = vec![release(2, "b"), release(1, "a")];
-        // built by build-all's part larp-release, told the commit of this PC's build, the folder and the name
-        for (os, shell) in [(Os::Windows, "powershell.exe"), (Os::Linux, "bash")] {
-            c.os = os;
-            let st = build_step_with(&c, "cnf-1-3-2-rc-2-x", shell.into()).unwrap();
-            let value = |k: &str| st.env.iter().find(|(n, _)| n == k).map(|(_, v)| v.as_str());
-            assert!(
-                st.args.iter().any(|a| a == "larp-release") && st.args.iter().any(|a| a.contains("build-all")),
-                "{:?}",
-                st.args
-            );
-            assert_eq!(
-                (value("PLAY_LARP_COMMIT"), value("PLAY_LARP_FOLDER"), value("PLAY_LARP_NAME")),
-                (Some("b".repeat(40).as_str()), Some("cnf-1-3-2-rc-2"), Some("LarpCity v1.3.2 RC2"))
-            );
+        let save = |folder: &str| c.data(folder).join("data").join("7952987A").join("saves").join("slot1").join("save.bin");
+        for (folder, text) in [("cnf-1-3-1", "1.3.1"), ("cnf-1-3-2-rc-1", "rc1"), ("cnf-130", "1.3.0")] {
+            std::fs::create_dir_all(save(folder).parent().unwrap()).unwrap();
+            std::fs::write(save(folder), text).unwrap();
         }
-        // started as a LarpCity card, with its own folder; its saves begin as the newest older card's: here the
-        // candidate before it
-        c.os = Os::Windows;
-        let older = c.data("cnf-1-3-2-rc-1").join("data").join("7952987A");
-        std::fs::create_dir_all(older.join("saves").join("slot1")).unwrap();
-        std::fs::write(older.join("saves").join("slot1").join("save.bin"), "rc1 save").unwrap();
-        std::fs::create_dir_all(c.data("cnf-1-3-1").join("data").join("7952987A")).unwrap();
-        let steps = plan(&c, "cnf-1-3-2-rc-2-s").unwrap();
-        let st = steps.last().unwrap();
-        assert_eq!(st.exe, dir.join("layers").join("cnf-1-3-2-rc-2").join("bin").join("larp.exe"));
-        assert!(st.label.contains("1.3.2 RC2") && st.args.contains(&"series-s".to_string()));
-        let shared = c.data("cnf-1-3-2-rc-2");
-        assert_eq!(
-            st.env.iter().find(|(k, _)| k == "LARP_DATA_DIR").map(|(_, v)| v.clone()),
-            Some(shared.join("data").display().to_string())
-        );
-        assert_eq!(
-            std::fs::read_to_string(shared.join("data").join("7952987A").join("saves").join("slot1").join("save.bin")).unwrap(),
-            "rc1 save"
-        );
-        assert_eq!(crate::run::shared_data("cnf-1-3-2-rc-2-s"), Some("cnf-1-3-2-rc-2"));
-        assert_eq!(crate::run::shared_data("cnf-1-3-1-x"), Some("cnf-1-3-1"));
-        // Uninstall: its program and the source the part keeps; never its saves
-        std::fs::create_dir_all(dir.join("layers").join("cnf-1-3-2-rc-2").join("bin")).unwrap();
-        std::fs::create_dir_all(dir.join("work").join("src").join("larp-release")).unwrap();
-        let gone = uninstall_targets(&dir, Some(&dir.join("work")), "cnf-1-3-2-rc-2-s");
-        assert_eq!(gone, vec![dir.join("layers").join("cnf-1-3-2-rc-2"), dir.join("work").join("src").join("larp-release")]);
+        let steps = plan(&c, "cnf-larpcity-s").unwrap();
+        assert_eq!(steps[0].exe, dir.join("layers").join("cnf-larpcity").join("bin").join("larp.exe"));
+        assert!(steps[0].label == "LarpCity 1.4.3 (Series S)" && steps[0].args.contains(&"series-s".to_string()));
+        assert_eq!(std::fs::read_to_string(save("cnf-larpcity")).unwrap(), "rc1");
+        // the cards it took the place of, for who had one chosen
+        for (old, new) in [
+            ("cnf-rc-s", "cnf-larpcity-s"),
+            ("cnf-131-x", "cnf-larpcity-x"),
+            ("cnf-1-3-1-s", "cnf-larpcity-s"),
+            ("cnf-vodka-s", "cnf-vodka-s"),
+            ("leila-x", "leila-x"),
+            ("pengvin", "pengvin"),
+        ] {
+            assert_eq!(now(old), new);
+        }
+        // Vodka 0.9.0 is everybody's card, beside the one that goes on from it
+        let cards = all(&dir, None).0;
+        for id in ["cnf-vodka-s", "cnf-vodkac-s"] {
+            assert!(cards.iter().any(|l| l.id == id && l.linux && l.windows), "{id}");
+        }
         let _ = std::fs::remove_dir_all(&dir);
     }
 
@@ -1612,7 +1510,7 @@ mod tests {
     fn a_chosen_download_folder_reaches_the_build_scripts() {
         let mut c = ctx(Os::Linux);
         let work = |c: &Ctx| {
-            build_step_with(c, "cnf-1-3-1-s", PathBuf::from("bash"))
+            build_step_with(c, "cnf-larpcity-s", PathBuf::from("bash"))
                 .unwrap()
                 .env
                 .into_iter()
@@ -1625,7 +1523,7 @@ mod tests {
         assert_eq!(work(&c).as_deref(), Some("/big/disk/play-build"));
         // Windows: what Rust fetches and writes while it builds goes there too; Linux leaves Rust's own places alone
         let rust = |c: &Ctx| {
-            build_step_with(c, "cnf-1-3-1-s", PathBuf::from("x"))
+            build_step_with(c, "cnf-larpcity-s", PathBuf::from("x"))
                 .unwrap()
                 .env
                 .into_iter()
@@ -1701,7 +1599,7 @@ mod tests {
         assert_eq!((&st.exe, &st.cwd), (&leila.join("engine").join("leila.exe"), &leila.join("engine")));
         assert_eq!(st.args, ["run".to_string(), show(PathBuf::from("G").join(GAME_EXE)), "--execute".into()]);
         assert_eq!(plan(&c, "leila-s").unwrap()[0].args[3..], ["--console".to_string(), "series-s".into()]);
-        assert_eq!(st.label, "Leila 2.1.0 (Series X)");
+        assert_eq!(st.label, "Leila 2.5.1 (Series X)");
         assert_eq!(value(st, "LEILA_CACHE_DIR"), Some(show(leila.join("cache"))));
         assert_eq!(value(st, "LEILA_DATA_DIR"), Some(show(leila.join("data"))));
         assert_eq!(value(st, "LEILA_FSR_PATH"), Some(show(leila.join("engine").join("amd"))));
@@ -1759,11 +1657,6 @@ mod tests {
             build_jobs: None,
             installs: Vec::new(),
             work: None,
-            releases: vec![crate::larp::Release {
-                tag: "v1.3.1".into(),
-                commit: "a".repeat(40),
-                version: crate::larp::Version::new(1, 3, 1, None),
-            }],
             newest: Vec::new(),
             ask: None,
             places: Vec::new(),
@@ -1781,39 +1674,66 @@ mod tests {
         let _ = std::fs::remove_dir_all(&root);
         let (pkg, work) = (root.join("pkg"), root.join("work"));
         for d in [
-            "pkg/layers/cnf-131/bin",
-            "pkg/layers/cnf-rc/bin",
-            "pkg/data/cnf-131/data",
-            "work/src/cnf-131-amd/target",
-            "work/src/cnf-131-nvidia",
-            "work/src/cnf-1310-x",
+            "pkg/layers/leila/bin",
+            "pkg/layers/cnf-larpcity/bin",
+            "pkg/data/leila/data",
+            "work/src/leila-work/target",
+            "work/src/leila-repo",
+            "work/src/leilax",
             "work/src/cnf-linux",
             "work/dl",
         ] {
             std::fs::create_dir_all(root.join(d)).unwrap();
         }
-        let t = uninstall_targets(&pkg, Some(&work), "cnf-131-x");
-        assert_eq!(t, [pkg.join("layers/cnf-131"), work.join("src/cnf-131-amd"), work.join("src/cnf-131-nvidia")]);
-        // a download no script builds again, and names that are no card's
-        assert!(uninstall_targets(&pkg, Some(&work), "cnf-rc-s").is_empty());
+        let t = uninstall_targets(&pkg, Some(&work), "leila-x");
+        assert_eq!(t, [pkg.join("layers/leila"), work.join("src/leila-repo"), work.join("src/leila-work")]);
+        // names that are no card's
         assert!(
             uninstall_targets(&pkg, Some(&work), "../data").is_empty() && uninstall_targets(&pkg, Some(&work), "").is_empty()
         );
-        assert_eq!(uninstall(&pkg, Some(&work), "cnf-131-s").unwrap(), 3);
-        assert!(!pkg.join("layers/cnf-131").exists() && !work.join("src/cnf-131-amd").exists());
-        assert!(pkg.join("data/cnf-131/data").is_dir() && pkg.join("layers/cnf-rc").is_dir());
-        assert!(work.join("src/cnf-1310-x").is_dir() && work.join("src/cnf-linux").is_dir() && work.join("dl").is_dir());
+        assert_eq!(uninstall(&pkg, Some(&work), "leila-s").unwrap(), 3);
+        assert!(!pkg.join("layers/leila").exists() && !work.join("src/leila-work").exists());
+        assert!(pkg.join("data/leila/data").is_dir() && pkg.join("layers/cnf-larpcity").is_dir());
+        assert!(work.join("src/leilax").is_dir() && work.join("src/cnf-linux").is_dir() && work.join("dl").is_dir());
         // again: nothing left to take
-        assert_eq!(uninstall(&pkg, Some(&work), "cnf-131-s").unwrap(), 0);
+        assert_eq!(uninstall(&pkg, Some(&work), "leila-s").unwrap(), 0);
+        std::fs::remove_dir_all(&root).unwrap();
+    }
+
+    #[test]
+    fn only_what_no_card_uses_is_left_over() {
+        let root = std::env::temp_dir().join(format!("playvice-leftovers-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&root);
+        for d in [
+            "pkg/layers/cnf-1-3-1/bin",
+            "pkg/layers/cnf-131",
+            "pkg/layers/cnf-vodka",
+            "pkg/layers/cnf-larpcity",
+            "pkg/layers/victory-sandbar",
+            "pkg/layers/longroad",
+            "pkg/data/cnf-1-3-1/data",
+            "work/src/larp-release",
+            "work/src/vodka",
+            "work/src/mine",
+        ] {
+            std::fs::create_dir_all(root.join(d)).unwrap();
+        }
+        let (pkg, work) = (root.join("pkg"), root.join("work"));
+        let old = ["pkg/layers/cnf-1-3-1", "pkg/layers/cnf-131", "pkg/layers/victory-sandbar", "work/src/larp-release"];
+        assert_eq!(leftovers(&pkg, Some(&work), LAYERS), old.map(|d| root.join(d)));
+        // a fork the player added again by its address is a card
+        let mut cards = LAYERS.to_vec();
+        cards.push(Layer { id: "victory-sandbar", file: "victory-sandbar/BUILD.txt", ..LAYERS[0].clone() });
+        assert_eq!(leftovers(&pkg, None, &cards).len(), 2);
         std::fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]
     fn linux_builds_with_the_sh_scripts() {
         let c = ctx(Os::Linux);
-        let st = build_step_with(&c, "cnf-1-3-1-s", "bash".into()).unwrap();
+        let st = build_step_with(&c, "cnf-larpcity-s", "bash".into()).unwrap();
         assert!(st.args[0].ends_with("build-all.sh"));
-        assert_eq!(tail(&st, 3), ["--only", "larp-release", "pkg"]);
+        assert_eq!(tail(&st, 3), ["--only", "cnf-larpcity", "pkg"]);
         let st = build_step_with(&c, "longroad", "bash".into()).unwrap();
         assert!(st.args[0].ends_with("build-fork.sh"));
         assert_eq!(tail(&st, 3), ["--install", "pkg", "longroad"]);
@@ -1823,13 +1743,13 @@ mod tests {
     #[test]
     fn windows_builds_with_the_ps1_scripts_and_asks_nothing() {
         let c = ctx(Os::Windows);
-        let st = build_step_with(&c, "cnf-1-3-1-x", "powershell.exe".into()).unwrap();
+        let st = build_step_with(&c, "cnf-larpcity-x", "powershell.exe".into()).unwrap();
         assert_eq!(&st.args[..5], ["-NoProfile", "-NonInteractive", "-ExecutionPolicy", "Bypass", "-File"]);
         // a build that may ask is started so that it can: nothing that forbids a question
         assert_eq!(powershell_words(true), ["-NoProfile", "-ExecutionPolicy", "Bypass", "-File"]);
         assert_eq!(powershell_words(false)[1], "-NonInteractive");
         assert!(st.args[5].ends_with("build-all.ps1"));
-        assert_eq!(tail(&st, 4), ["-Only", "larp-release", "-NoAsk", "pkg"]);
+        assert_eq!(tail(&st, 4), ["-Only", "cnf-larpcity", "-NoAsk", "pkg"]);
         let st = build_step_with(&c, "longroad", "powershell.exe".into()).unwrap();
         assert!(st.args[5].ends_with("build-fork.ps1"));
         assert_eq!(tail(&st, 4), ["-Install", "pkg", "-NoAsk", "longroad"]);
@@ -1844,17 +1764,14 @@ mod tests {
         assert_eq!(jobs(&build_step_with(&c, "longroad", "bash".into()).unwrap()), None);
         c.build_jobs = Some(4);
         assert_eq!(jobs(&build_step_with(&c, "longroad", "bash".into()).unwrap()), Some("4".into()));
-        assert_eq!(jobs(&build_step_with(&c, "cnf-1-3-1-x", "bash".into()).unwrap()), Some("4".into()));
+        assert_eq!(jobs(&build_step_with(&c, "cnf-larpcity-x", "bash".into()).unwrap()), Some("4".into()));
         c.os = Os::Windows;
-        assert_eq!(jobs(&build_step_with(&c, "cnf-1-3-1-s", "powershell.exe".into()).unwrap()), Some("4".into()));
+        assert_eq!(jobs(&build_step_with(&c, "cnf-larpcity-s", "powershell.exe".into()).unwrap()), Some("4".into()));
     }
 
     #[test]
     fn a_layer_for_the_other_system_is_not_built() {
-        // no script builds a release candidate, on either system; PengVIn is for Linux, WingVIn for Windows
-        for os in [Os::Windows, Os::Linux] {
-            assert!(build_step_with(&ctx(os), "cnf-rc-x", "bash".into()).is_none());
-        }
+        // PengVIn is for Linux, WingVIn for Windows
         let part = |os, id: &str| build_step_with(&ctx(os), id, "x".into()).is_some();
         assert_eq!((part(Os::Linux, "pengvin"), part(Os::Windows, "pengvin")), (true, false));
         assert_eq!((part(Os::Linux, "wingvin"), part(Os::Windows, "wingvin")), (false, true));
@@ -1869,23 +1786,12 @@ mod tests {
     }
 
     #[test]
-    fn cnf_has_a_program_for_each_system_and_card() {
-        let file = |id: &str, os, card| LAYERS.iter().find(|l| l.id == id).unwrap().file_on(os, card);
-        assert_eq!(file("cnf-131-x", Os::Windows, Vendor::Other), "cnf-131/bin/larp.exe");
-        assert_eq!(file("cnf-rc-s", Os::Linux, Vendor::Nvidia), "cnf-rc/bin/larp-linux.exe");
-        assert_eq!(file("cnf-131-x", Os::Windows, Vendor::Nvidia), "cnf-131/bin/larp.exe");
-        assert_eq!(file("cnf-131-x", Os::Windows, Vendor::Amd), "cnf-131/bin/larp-amd.exe");
-    }
-
-    #[test]
     fn the_cnf_box_reaches_the_start_and_only_where_it_belongs() {
         let root = std::env::temp_dir().join(format!("playvice-layers-test-{}", std::process::id()));
         let mut c = ctx(Os::Linux);
         c.root = root.clone();
         c.game_dir = root.join("game");
-        for d in ["cnf-1-3-1/bin/shader-replace", "cnf-rc/bin/shader-replace"] {
-            std::fs::create_dir_all(root.join("layers").join(d)).unwrap();
-        }
+        std::fs::create_dir_all(root.join("layers/cnf-larpcity/bin/shader-replace")).unwrap();
         c.cnf = crate::cnf::Start {
             weak: true,
             prompts: "playstation".into(),
@@ -1895,9 +1801,9 @@ mod tests {
             ..Default::default()
         };
         let get = |st: &Step, k: &str| st.env.iter().filter(|(a, _)| a == k).map(|(_, v)| v.clone()).collect::<Vec<_>>();
-        let steps = plan(&c, "cnf-rc-x").unwrap();
+        let steps = plan(&c, "cnf-larpcity-x").unwrap();
         let game = steps.last().unwrap();
-        assert!(game.args[1].ends_with("data\\cnf-rc\\logs\\start-cnf-rc-x.cmd"));
+        assert!(game.args[1].ends_with("data\\cnf-larpcity\\logs\\start-cnf-larpcity-x.cmd"));
         // the weak-card preset: larp's two settings by name, once
         assert_eq!(get(game, "LARP_UPSCALER_SCALE"), ["ultra performance"]);
         assert_eq!(get(game, "LARP_TEXTURE_DETAIL"), ["2 levels down"]);
@@ -1910,106 +1816,84 @@ mod tests {
         // left to larp: the variables are not passed
         c.cnf.prompts = "auto".into();
         c.cnf.panel = String::new();
-        assert!(get(plan(&c, "cnf-rc-x").unwrap().last().unwrap(), "LARP_PROMPTS").is_empty());
-        assert!(get(plan(&c, "cnf-rc-x").unwrap().last().unwrap(), "LARP_PERF_OVERLAY").is_empty());
+        assert!(get(plan(&c, "cnf-larpcity-x").unwrap().last().unwrap(), "LARP_PROMPTS").is_empty());
+        assert!(get(plan(&c, "cnf-larpcity-x").unwrap().last().unwrap(), "LARP_PERF_OVERLAY").is_empty());
         assert_eq!(get(game, "LARP_DSTORAGE_WORKERS"), ["8"]);
         // with the box untouched a start has neither variable of the preset beyond its own default
         c.cnf = Default::default();
-        let steps = plan(&c, "cnf-rc-x").unwrap();
+        let steps = plan(&c, "cnf-larpcity-x").unwrap();
         assert!(get(steps.last().unwrap(), "LARP_TEXTURE_DETAIL").is_empty());
         std::fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]
-    fn the_release_candidate_is_a_card_of_its_own() {
+    fn larpcity_starts_from_its_own_folders() {
         let root = std::env::temp_dir().join(format!("playvice-rc-test-{}", std::process::id()));
         let mut c = ctx(Os::Linux);
         c.root = root.clone();
         c.game_dir = root.join("game");
-        for d in ["layers/cnf-rc/bin/shader-replace", "layers/cnf-130/bin", "data/cnf-130/data/7952987A"] {
+        for d in ["layers/cnf-larpcity/bin/shader-replace", "layers/cnf-130/bin", "data/cnf-130/data/7952987A"] {
             std::fs::create_dir_all(root.join(d)).unwrap();
         }
         // v1.3.0's settings: a saved frame rate is not overruled, for it and for the card that copies them
         std::fs::write(root.join("data/cnf-130/data/7952987A/settings.ini"), "frame_rate=30\n").unwrap();
         let get = |st: &Step, k: &str| st.env.iter().filter(|(a, _)| a == k).map(|(_, v)| v.clone()).collect::<Vec<_>>();
-        let steps = plan(&c, "cnf-rc-s").unwrap();
+        let steps = plan(&c, "cnf-larpcity-s").unwrap();
         // its saves, settings and caches start as a copy of v1.3.0's, once
         let (seed, game) = (&steps[steps.len() - 2], steps.last().unwrap());
-        assert!(seed.args[3].ends_with("data/cnf-rc") && seed.args[4].ends_with("data/cnf-rc-s") && seed.args[5] == "1");
+        assert!(
+            seed.args[3].ends_with("data/cnf-larpcity") && seed.args[4].ends_with("data/cnf-larpcity-s") && seed.args[5] == "1"
+        );
         assert!(matches!(seed.via, Via::Script) && seed.args.len() == 8);
         assert!(seed.args[6].ends_with("data/cnf-130") && seed.args[7].ends_with("data/cnf-130-s"));
-        assert!(seed.marker.as_ref().unwrap().0.ends_with("data/cnf-rc-s/seeded.txt"));
+        assert!(seed.marker.as_ref().unwrap().0.ends_with("data/cnf-larpcity-s/seeded.txt"));
         // the game through a batch file that keeps its output: its own program, shaders, caches and data
-        assert_eq!(game.label, "LarpCity 1.3.1 RC4 (Series S)");
+        assert_eq!(game.label, "LarpCity 1.4.3 (Series S)");
         assert_eq!((game.exe.to_str(), game.args[0].as_str()), (Some("cmd.exe"), "/c"));
-        assert!(game.args[1].ends_with("data\\cnf-rc\\logs\\start-cnf-rc-s.cmd"));
-        let batch = std::fs::read_to_string(root.join("data/cnf-rc/logs/start-cnf-rc-s.cmd")).unwrap();
+        assert!(game.args[1].ends_with("data\\cnf-larpcity\\logs\\start-cnf-larpcity-s.cmd"));
+        let batch = std::fs::read_to_string(root.join("data/cnf-larpcity/logs/start-cnf-larpcity-s.cmd")).unwrap();
         let start = batch.lines().nth(1).unwrap();
         assert!(
-            start.contains("layers\\cnf-rc\\bin\\larp-linux.exe\" run ")
+            start.contains("layers\\cnf-larpcity\\bin\\larp.exe\" run ")
                 && start.contains(" --execute --console series-s > \"Z:")
         );
-        assert!(start.contains("data\\cnf-rc\\logs\\play-cnf-rc-s-") && start.ends_with(".log\" 2>&1"));
-        assert!(get(game, "LARP_SHADER_REPLACE")[0].ends_with("layers\\cnf-rc\\bin\\shader-replace"));
-        assert!(get(game, "LARP_CACHE_DIR")[0].ends_with("data\\cnf-rc\\cache"));
-        assert!(get(game, "LARP_DATA_DIR")[0].ends_with("data\\cnf-rc\\data"));
+        assert!(start.contains("data\\cnf-larpcity\\logs\\play-cnf-larpcity-s-") && start.ends_with(".log\" 2>&1"));
+        assert!(get(game, "LARP_SHADER_REPLACE")[0].ends_with("layers\\cnf-larpcity\\bin\\shader-replace"));
+        assert!(get(game, "LARP_CACHE_DIR")[0].ends_with("data\\cnf-larpcity\\cache"));
+        assert!(get(game, "LARP_DATA_DIR")[0].ends_with("data\\cnf-larpcity\\data"));
         assert!(get(game, "LARP_FRAME_RATE").is_empty());
         assert!(get(game, "LARP_LOG_FILE").is_empty() && get(game, "LARP_JOBPOOL_SCALE").is_empty());
         assert_eq!(get(game, "VKD3D_CONFIG"), ["pipeline_library_app_cache"]);
         // an NVIDIA card: larp is answered 2048 MiB for the driver's shader heap
         assert_eq!(get(game, "DXVK_NVAPI_DRS_SETTINGS"), ["0x1ABC0F=0x80000000"]);
         // Series X: no console argument
-        let steps = plan(&c, "cnf-rc-x").unwrap();
-        let batch = std::fs::read_to_string(root.join("data/cnf-rc/logs/start-cnf-rc-x.cmd")).unwrap();
-        assert!(!batch.contains("--console") && steps.last().unwrap().args[1].ends_with("start-cnf-rc-x.cmd"));
-        // a later release's card: its own program and data folder; larp's option only when chosen
-        let steps = plan(&c, "cnf-1-3-1-s").unwrap();
-        assert_eq!(steps.len(), 2);
-        let game = steps.last().unwrap();
-        assert!(
-            game.label == "LarpCity 1.3.1 (Series S)" && game.args[1].ends_with("data\\cnf-1-3-1\\logs\\start-cnf-1-3-1-s.cmd")
-        );
-        let batch = std::fs::read_to_string(root.join("data/cnf-1-3-1/logs/start-cnf-1-3-1-s.cmd")).unwrap();
-        assert!(
-            batch.contains("layers\\cnf-1-3-1\\bin\\larp-linux.exe\" run ")
-                && batch.contains("data\\cnf-1-3-1\\logs\\play-cnf-1-3-1-s-")
-        );
-        assert!(get(game, "LARP_CACHE_DIR")[0].ends_with("data\\cnf-1-3-1\\cache"));
-        assert!(get(game, "LARP_DATA_DIR")[0].ends_with("data\\cnf-1-3-1\\data"));
-        assert!(get(game, "LARP_FRAME_RATE").is_empty());
-        assert!(get(game, "LARP_TITLE_TEXTURES_IN_HEAPS").is_empty());
+        let steps = plan(&c, "cnf-larpcity-x").unwrap();
+        let batch = std::fs::read_to_string(root.join("data/cnf-larpcity/logs/start-cnf-larpcity-x.cmd")).unwrap();
+        assert!(!batch.contains("--console") && steps.last().unwrap().args[1].ends_with("start-cnf-larpcity-x.cmd"));
         c.cnf.heaps = true;
-        assert_eq!(get(plan(&c, "cnf-1-3-1-x").unwrap().last().unwrap(), "LARP_TITLE_TEXTURES_IN_HEAPS"), ["1"]);
-        assert_eq!(get(plan(&c, "cnf-rc-x").unwrap().last().unwrap(), "LARP_TITLE_TEXTURES_IN_HEAPS"), ["1"]);
-        assert_eq!(crate::run::shared_data("cnf-1-3-1-s"), Some("cnf-1-3-1"));
+        assert_eq!(get(plan(&c, "cnf-larpcity-x").unwrap().last().unwrap(), "LARP_TITLE_TEXTURES_IN_HEAPS"), ["1"]);
+        assert_eq!(crate::run::shared_data("cnf-larpcity-s"), Some("cnf-larpcity"));
         // on Windows: the program for the card, with no copy step
         let mut w = ctx(Os::Windows);
         (w.root, w.game_dir, w.gpu.vendor) = (root.clone(), root.join("game"), Vendor::Amd);
         w.cnf.heaps = true;
-        std::fs::create_dir_all(root.join("layers/cnf-1-3-1/bin/shader-replace-amd")).unwrap();
-        let steps = plan(&w, "cnf-1-3-1-s").unwrap();
+        std::fs::create_dir_all(root.join("layers/cnf-larpcity/bin/shader-replace-amd")).unwrap();
+        let steps = plan(&w, "cnf-larpcity-s").unwrap();
         let game = steps.last().unwrap();
-        assert!(steps.len() == 1 && game.exe.ends_with("layers/cnf-1-3-1/bin/larp-amd.exe"));
+        assert!(steps.len() == 1 && game.exe.ends_with("layers/cnf-larpcity/bin/larp.exe"));
         assert_eq!(game.args[game.args.len() - 4..], ["--console", "series-s", "--", "-skipToIIS"]);
         assert!(
-            get(game, "LARP_CACHE_DIR")[0].ends_with("cnf-1-3-1/cache") && get(game, "LARP_TITLE_TEXTURES_IN_HEAPS").is_empty()
+            get(game, "LARP_CACHE_DIR")[0].ends_with("cnf-larpcity/cache")
+                && get(game, "LARP_TITLE_TEXTURES_IN_HEAPS").is_empty()
         );
         assert!(get(game, "LARP_SHADER_REPLACE")[0].ends_with("shader-replace-amd"));
         w.gpu.vendor = Vendor::Nvidia;
-        assert!(plan(&w, "cnf-1-3-1-x").unwrap().last().unwrap().exe.ends_with("layers/cnf-1-3-1/bin/larp.exe"));
-        // there without its folder too: a first Play builds it
-        assert!(all(&root, None).0.iter().any(|l| l.id == "cnf-vodkac-s"));
-        // its cards show only with its folder; one data folder for both
-        let shown = |root: &Path| all(root, None).0.iter().any(|l| l.id == "cnf-rc-s");
-        assert!(!shown(&root));
-        std::fs::write(root.join("layers/cnf-rc/bin/larp-linux.exe"), "").unwrap();
-        assert!(shown(&root));
-        assert_eq!(crate::run::shared_data("cnf-rc-x"), Some("cnf-rc"));
+        assert!(plan(&w, "cnf-larpcity-x").unwrap().last().unwrap().exe.ends_with("layers/cnf-larpcity/bin/larp.exe"));
         std::fs::remove_dir_all(&root).unwrap();
     }
 
     #[test]
-    fn the_windows_release_candidate_is_built_here_and_starts_with_the_1_3_0_saves() {
+    fn larpcity_on_windows_starts_with_the_1_3_0_saves() {
         let root = std::env::temp_dir().join(format!("playvice-131-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&root);
         let title = root.join("data").join("cnf-130").join("data").join("7952987A");
@@ -2020,27 +1904,21 @@ mod tests {
         std::fs::write(title.join("crashes.log"), "old").unwrap();
         let mut c = ctx(Os::Windows);
         c.root = root.clone();
-        let steps = plan(&c, "cnf-131-x").unwrap();
+        let steps = plan(&c, "cnf-larpcity-x").unwrap();
         let game = steps.last().unwrap();
-        assert_eq!(game.label, "LarpCity 1.3.1 RC4 (Series X)");
-        assert!(game.exe.ends_with("layers/cnf-131/bin/larp.exe"), "{}", game.exe.display());
+        assert_eq!(game.label, "LarpCity 1.4.3 (Series X)");
+        assert!(game.exe.ends_with("layers/cnf-larpcity/bin/larp.exe"), "{}", game.exe.display());
         assert!(!game.args.iter().any(|a| a == "series-s"));
         // its own data folder, begun as a copy of the 1.3.0 card's saves and settings; the frame cap of that file stays
-        let own = root.join("data").join("cnf-131").join("data").join("7952987A");
+        let own = root.join("data").join("cnf-larpcity").join("data").join("7952987A");
         assert_eq!(std::fs::read_to_string(own.join("saves").join("slot1")).unwrap(), "save");
         assert!(own.join("settings.ini").is_file() && !own.join("crashes.log").exists() && !own.join("temp").exists());
         assert!(title.join("crashes.log").is_file());
         assert!(!game.env.iter().any(|(k, _)| k == "LARP_FRAME_RATE"), "{:?}", game.env);
         // a second start copies nothing over what the card has by then
         std::fs::write(own.join("saves").join("slot1"), "newer").unwrap();
-        plan(&c, "cnf-131-x").unwrap();
+        plan(&c, "cnf-larpcity-x").unwrap();
         assert_eq!(std::fs::read_to_string(own.join("saves").join("slot1")).unwrap(), "newer");
-        // built by build-all.ps1's part cnf-131, for the card; not on Linux
-        let st = build_step_with(&c, "cnf-131-s", PathBuf::from("powershell.exe")).unwrap();
-        assert!(st.args.windows(2).any(|w| w[0] == "-Only" && w[1] == "cnf-131"), "{:?}", st.args);
-        assert!(build_step_with(&ctx(Os::Linux), "cnf-131-s", PathBuf::from("/bin/bash")).is_none());
-        let l = LAYERS.iter().find(|l| l.id == "cnf-131-s").unwrap();
-        assert_eq!(l.file_on(Os::Windows, Vendor::Amd), "cnf-131/bin/larp-amd.exe");
         std::fs::remove_dir_all(&root).unwrap();
     }
 
@@ -2052,7 +1930,7 @@ mod tests {
         c.root = root.clone();
         let steps = plan(&c, "leila-s").unwrap();
         let game = steps.last().unwrap();
-        assert_eq!(game.label, "Leila 2.1.0 (Series S)");
+        assert_eq!(game.label, "Leila 2.5.1 (Series S)");
         let has = |k: &str| game.env.iter().any(|(n, _)| n == k);
         assert!(has("LEILA_DATA_DIR") && has("LEILA_CACHE_DIR") && has("LEILA_SHADER_REPLACE"));
         assert!(!game.env.iter().any(|(n, _)| n.starts_with("LARP_")), "{:?}", game.env);
@@ -2065,12 +1943,13 @@ mod tests {
         assert!(!st.env.iter().any(|(n, _)| n == "PLAY_LEILA_COMMIT"));
         c.newest = vec![(
             "leila",
-            crate::larp::Release {
-                tag: "v2.2.0".into(),
+            crate::releases::Release {
+                tag: "v2.6.0".into(),
                 commit: "d".repeat(40),
-                version: crate::larp::Version::new(2, 2, 0, None),
+                version: crate::releases::Version::new(2, 6, 0, None),
             },
         )];
+        crate::offer::choose(&c.root, &format!("leila v2.6.0 {}", "d".repeat(40)), true);
         for (os, shell) in [(Os::Windows, "powershell.exe"), (Os::Linux, "bash")] {
             c.os = os;
             let st = build_step_with(&c, "leila-s", shell.into()).unwrap();
@@ -2078,13 +1957,13 @@ mod tests {
             assert!(st.args.iter().any(|a| a == "leila") && st.args.iter().any(|a| a.contains("build-all")), "{:?}", st.args);
             assert_eq!(
                 (value("PLAY_LEILA_COMMIT"), value("PLAY_LEILA_NAME")),
-                (Some("d".repeat(40).as_str()), Some("Leila 2.2.0"))
+                (Some("d".repeat(40).as_str()), Some("Leila 2.6.0"))
             );
         }
         // a LarpCity card is not told about Leila
-        assert!(!build_step_with(&c, "cnf-1-3-1-s", "bash".into()).unwrap().env.iter().any(|(n, _)| n == "PLAY_LEILA_COMMIT"));
+        assert!(!build_step_with(&c, "cnf-larpcity-s", "bash".into()).unwrap().env.iter().any(|(n, _)| n == "PLAY_LEILA_COMMIT"));
         c.os = Os::Linux;
-        assert_eq!(plan(&c, "leila-s").unwrap().last().unwrap().label, "Leila 2.2.0 (Series S)");
+        assert_eq!(plan(&c, "leila-s").unwrap().last().unwrap().label, "Leila 2.6.0 (Series S)");
         std::fs::remove_dir_all(&root).unwrap();
     }
 
@@ -2099,7 +1978,7 @@ mod tests {
             // no seed from another card: a save comes over as for any build
             assert_eq!(steps.len(), 1);
             let game = &steps[0];
-            assert_eq!(game.label, "Vodka 0.6.3 (Series S)");
+            assert_eq!(game.label, "Vodka 0.9.0 (Series S)");
             assert_eq!(game.watch.as_deref(), Some("vodka.exe"));
             let value = |k: &str| game.env.iter().find(|(n, _)| n == k).map(|(_, v)| v.replace('\\', "/"));
             assert!(value("LARP_DATA_DIR").is_some_and(|v| v.ends_with("data/cnf-vodka/data")), "{:?}", game.env);
@@ -2134,13 +2013,14 @@ mod tests {
                 assert_eq!(value("LARP_FRAME_GENERATOR").as_deref(), Some("dlss"), "{:?}", again[0].env);
                 assert!(value("LARP_FSR_PATH").is_some_and(|v| v.ends_with("cnf-vodka/bin/fsr")), "{:?}", again[0].env);
             }
-            // its source is gone: no script builds it, and no uninstall takes it
-            assert!(build_step_with(&c, "cnf-vodka-x", PathBuf::from("x")).is_none());
+            // built from its source by a part of its own
+            let st = build_step_with(&c, "cnf-vodka-x", PathBuf::from("x")).unwrap();
+            assert!(st.args.iter().any(|a| a == "cnf-vodka") && !ready("cnf-vodka-x"), "{:?}", st.args);
         }
         // a data folder and a line of its own: its pipelines are not another build's
         assert_eq!(crate::run::shared_data("cnf-vodka-x"), Some("cnf-vodka"));
         assert_eq!(crate::follow::Line::of("cnf-vodka"), crate::follow::Line::Vodka);
-        assert!(larp_like("cnf-vodka-s") && crate::larp::of(&[], "cnf-vodka-s").is_none());
+        assert!(larp_like("cnf-vodka-s"));
         let _ = std::fs::remove_dir_all(&root);
     }
 
@@ -2187,16 +2067,16 @@ mod tests {
         let mut c = ctx(Os::Windows);
         c.newest = vec![(
             "vodkac",
-            crate::larp::Release {
+            crate::releases::Release {
                 tag: "v1.1.6".into(),
                 commit: "b".repeat(40),
-                version: crate::larp::Version::new(1, 1, 6, None),
+                version: crate::releases::Version::new(1, 1, 6, None),
             },
         )];
         c.root = root.clone();
         let unasked = build_step_with(&c, "cnf-vodkac-s", "x".into()).unwrap();
         assert!(!unasked.env.iter().any(|(n, _)| n.starts_with("PLAY_VODKAC_")));
-        crate::offer::choose(&c.root, "vodkac v1.1.6", true);
+        crate::offer::choose(&c.root, &format!("vodkac v1.1.6 {}", "b".repeat(40)), true);
         let st = build_step_with(&c, "cnf-vodkac-s", "x".into()).unwrap();
         let value = |k: &str| st.env.iter().find(|(n, _)| n == k).map(|(_, v)| v.as_str());
         assert_eq!(
@@ -2245,12 +2125,12 @@ mod tests {
                 "-File",
                 r"C:\Users\A B\PlayVice\scripts\launcher\build-all.ps1",
                 "-Only",
-                "cnf-1-3-1",
+                "cnf-larpcity",
                 r"C:\Users\A B\PlayVice",
             ]),
         )
         .unwrap();
-        assert!(b.contains("\"C:\\Windows\\powershell.exe\" -File \"C:\\Users\\A B\\PlayVice\\scripts\\launcher\\build-all.ps1\" -Only cnf-1-3-1 \"C:\\Users\\A B\\PlayVice\" <CON >CON 2>&1\r\n"), "{b}");
+        assert!(b.contains("\"C:\\Windows\\powershell.exe\" -File \"C:\\Users\\A B\\PlayVice\\scripts\\launcher\\build-all.ps1\" -Only cnf-larpcity \"C:\\Users\\A B\\PlayVice\" <CON >CON 2>&1\r\n"), "{b}");
         assert!(b.contains("pause <CON >CON") && b.ends_with("exit /b 1\r\n"));
         assert!(setup_batch("p.exe", &s(&["100%"])).is_none());
     }
@@ -2273,8 +2153,8 @@ mod tests {
     fn a_windows_build_is_told_the_card() {
         let mut c = ctx(Os::Windows);
         let card = |st: &Step| st.env.iter().find(|(k, _)| k == "PLAY_CARD").map(|(_, v)| v.clone());
-        assert_eq!(card(&build_step_with(&c, "cnf-1-3-1-s", "powershell.exe".into()).unwrap()), Some("nvidia".into()));
+        assert_eq!(card(&build_step_with(&c, "cnf-larpcity-s", "powershell.exe".into()).unwrap()), Some("nvidia".into()));
         c.gpu.vendor = Vendor::Amd;
-        assert_eq!(card(&build_step_with(&c, "cnf-1-3-1-s", "powershell.exe".into()).unwrap()), Some("amd".into()));
+        assert_eq!(card(&build_step_with(&c, "cnf-larpcity-s", "powershell.exe".into()).unwrap()), Some("amd".into()));
     }
 }
